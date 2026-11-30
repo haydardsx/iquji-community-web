@@ -53,6 +53,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,6 +68,7 @@ jobs:
           test "$GITHUB_REF_TYPE" = tag
           node scripts/release-tag.mjs "$GITHUB_REF_NAME"
           commit=$(git rev-parse HEAD)
+          python3 .github/scripts/release_branch.py verify "$GITHUB_REF_NAME" "$commit"
           count=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&head_sha=$commit&per_page=100" --jq ".workflow_runs[] | select(.head_sha == \"$commit\" and .head_branch == \"main\" and .conclusion == \"success\") | .id" | wc -l)
           test "$count" -gt 0
       - uses: oven-sh/setup-bun@v2

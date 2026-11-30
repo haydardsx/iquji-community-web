@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 from community_guard import Scan
+from release_branch import release_version
 
 
 TYPES = r"(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)"
@@ -56,7 +57,8 @@ def check_message(path):
 def check_event(event_name, event, revision):
     if event_name == "pull_request":
         pull = event["pull_request"]
-        check_branch(pull["head"]["ref"])
+        if pull["base"]["ref"] != "main" or not release_version(pull["head"]["ref"]):
+            check_branch(pull["head"]["ref"])
         check(pull["title"])
         revision = pull["head"]["sha"]
     elif event_name == "merge_group":

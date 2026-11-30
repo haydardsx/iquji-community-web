@@ -31,6 +31,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -44,6 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$REVISION" = "$GITHUB_SHA"
+          python3 .github/scripts/release_branch.py verify "$TAG" "$REVISION"
           node scripts/tag-main.mjs "$TAG" "$REVISION"
 
   tag:
