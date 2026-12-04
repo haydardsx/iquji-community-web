@@ -53,9 +53,9 @@ jobs:
     if: *authorized
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    environment: release-control
+    environment: candidate-promotion
     permissions:
-      contents: write
+      contents: read
       actions: write
     env:
       TAG: ${{ inputs.tag }}
@@ -82,9 +82,17 @@ jobs:
                 length == 1 and (.[0] | .name == $name and .version == $version and
                 (.private == null or .private == false))' >/dev/null
           done
+      - id: tag-token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ vars.PROMOTION_APP_ID }}
+          private-key: ${{ secrets.PROMOTION_APP_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: iquji-community-web
+          permission-contents: write
       - name: 创建并回读受保护的版本标签
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.tag-token.outputs.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -93,6 +101,8 @@ jobs:
           repo=haydardsx/iquji-community-web
           api="repos/$repo"
           ref="refs/tags/$TAG"
+          gh api installation/repositories | jq -e --arg repo "$GITHUB_REPOSITORY" '
+            .total_count == 1 and .repositories[0].full_name == $repo' >/dev/null
           check_main() {
             gh api "$api/branches/main" | jq -e --arg head "$REVISION" '
               .protected == true and .commit.sha == $head' >/dev/null

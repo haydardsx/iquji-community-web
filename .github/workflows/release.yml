@@ -1,8 +1,6 @@
 name: Community Web npm
 
 on:
-  push:
-    tags: ["v*"]
   workflow_dispatch:
     inputs:
       verify_tag:
