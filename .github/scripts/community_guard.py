@@ -14,7 +14,7 @@ import sys
 
 MAX_FILE = 16 * 1024 * 1024
 MAX_ARCHIVE = 128 * 1024 * 1024
-DOC_NAMES = {"README.md", "README.zh-CN.md", "SECURITY.md", "LICENSE.md",
+DOC_NAMES = {"README.md", "README.zh-CN.md", "SECURITY.md", "LICENSE.md", "CHANGELOG.md",
              "NOTICE.md", "THIRD_PARTY_NOTICES.md", "THIRD-PARTY-NOTICES.md"}
 IGNORED_DIRS = {".cache", ".git", "node_modules", "coverage", "__pycache__", ".idea",
                 ".vscode", ".terraform", ".ssh", ".aws", ".gnupg", "target", ".next"}
