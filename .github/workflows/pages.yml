@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.event.repository.private == false
+    if: github.ref == 'refs/heads/main' && github.ref_protected && github.event.repository.private == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,5 +49,9 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: 核对待部署站点的主线版本
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$GITHUB_SHA"
       - uses: actions/deploy-pages@v4
         id: deployment
