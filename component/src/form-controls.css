@@ -206,7 +206,7 @@
 .iquji-select[data-disabled],
 .iquji-date-picker:disabled,
 .iquji-date-picker[data-disabled] {
-  background: var(--iquji-color-disabled-fill);
+  background: var(--iquji-color-surface-muted);
   color: var(--iquji-color-disabled-text);
   cursor: not-allowed;
 }
