@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- 修复禁用输入框、下拉框和日期控件在深色及跟随系统主题下的背景，保留按钮的浅灰禁用语义与正式禁用状态。
+
 ## Unreleased
 
 - Check contribution and release pull requests in this repository.
