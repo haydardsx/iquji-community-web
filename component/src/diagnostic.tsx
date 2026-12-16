@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from "react";
+import { createElement, type ReactNode, useState } from "react";
 import { IqujiIcon } from "@iquji-community/web-icons";
 import type { IqujiTone } from "./feedback.js";
 import { classNames } from "./utils.js";
@@ -9,6 +9,7 @@ export type IqujiDiagnosticBannerProps = {
   errorCode?: string | undefined;
   tone?: IqujiTone | undefined;
   compact?: boolean | undefined;
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined;
   action?: ReactNode | undefined;
   className?: string | undefined;
 };
@@ -19,6 +20,7 @@ export function IqujiDiagnosticBanner({
   compact = false,
   description,
   errorCode,
+  headingLevel = 4,
   title,
   tone = "danger",
 }: IqujiDiagnosticBannerProps) {
@@ -56,7 +58,11 @@ export function IqujiDiagnosticBanner({
           <span className="iquji-diagnostic-banner__icon">
             <IqujiIcon decorative name={iconName} size={compact ? 13 : 15} />
           </span>
-          <h4 className="iquji-diagnostic-banner__title">{title}</h4>
+          {createElement(
+            `h${headingLevel}`,
+            { className: "iquji-diagnostic-banner__title" },
+            title,
+          )}
         </div>
         {errorCode ? (
           <button
@@ -84,4 +90,3 @@ export function IqujiDiagnosticBanner({
     </div>
   );
 }
-

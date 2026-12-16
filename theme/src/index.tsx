@@ -7,13 +7,20 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
 } from "react";
 
 export const IQUJI_THEME_MODES = ["light", "dark", "system"] as const;
 
 export type ThemeMode = (typeof IQUJI_THEME_MODES)[number];
 export type ResolvedTheme = Exclude<ThemeMode, "system">;
-export type Density = "standard" | "compact";
+export type Density = "standard" | "compact" | "spacious";
+
+export function parseDensity(value: unknown): Density | undefined {
+  return value === "standard" || value === "compact" || value === "spacious"
+    ? value
+    : undefined;
+}
 
 export function parseThemeMode(value: unknown): ThemeMode | undefined {
   return IQUJI_THEME_MODES.find((mode) => mode === value);
@@ -28,6 +35,7 @@ export function resolveThemeMode(
 
 export type ThemePrepaintOptions = {
   storageKey?: string;
+  densityStorageKey?: string;
   defaultMode?: ThemeMode;
   density?: Density;
 };
@@ -41,16 +49,22 @@ function serializeInlineScriptValue(value: string): string {
 
 export function createThemePrepaintScript({
   storageKey,
+  densityStorageKey,
   defaultMode = "system",
   density = "standard",
 }: ThemePrepaintOptions): string {
-  if (!storageKey)
+  if (!storageKey && !densityStorageKey)
     return `(()=>{const e=document.documentElement,m=${serializeInlineScriptValue(defaultMode)},r=m==="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):m;e.dataset.theme=r;e.dataset.density=${serializeInlineScriptValue(density)};e.style.colorScheme=r})()`;
-  const serializedKey = serializeInlineScriptValue(storageKey);
+  const serializedKey = storageKey
+    ? serializeInlineScriptValue(storageKey)
+    : "null";
+  const serializedDensityKey = densityStorageKey
+    ? serializeInlineScriptValue(densityStorageKey)
+    : "null";
   const serializedDefault = serializeInlineScriptValue(defaultMode);
   const serializedDensity = serializeInlineScriptValue(density);
 
-  return `(()=>{const e=document.documentElement,d=${serializedDefault},a=()=>{const r=d==="system"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":d==="system"?"light":d;e.dataset.theme=r;e.dataset.density=${serializedDensity};e.style.colorScheme=r};try{const s=localStorage.getItem(${serializedKey});const m=s==="light"||s==="dark"||s==="system"?s:d;const r=m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":m==="system"?"light":m;e.dataset.theme=r;e.dataset.density=${serializedDensity};e.style.colorScheme=r}catch{a()}})();`;
+  return `(()=>{const e=document.documentElement,d=${serializedDefault},dd=${serializedDensity},a=()=>{const r=d==="system"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":d==="system"?"light":d;e.dataset.theme=r;e.dataset.density=dd;e.style.colorScheme=r};try{const s=${storageKey ? `localStorage.getItem(${serializedKey})` : "null"},q=${densityStorageKey ? `localStorage.getItem(${serializedDensityKey})` : "null"},m=s==="light"||s==="dark"||s==="system"?s:d,n=q==="compact"||q==="standard"||q==="spacious"?q:dd,r=m==="system"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":m==="system"?"light":m;e.dataset.theme=r;e.dataset.density=n;e.style.colorScheme=r}catch{a()}})();`;
 }
 
 export type IqujiThemePrepaintScriptProps = ThemePrepaintOptions &
@@ -75,6 +89,7 @@ export type IqujiThemeContextValue = {
   resolvedTheme: ResolvedTheme;
   density: Density;
   setMode: (mode: ThemeMode) => void;
+  setDensity: (density: Density) => void;
 };
 
 const ThemeContext = createContext<IqujiThemeContextValue | undefined>(
@@ -101,6 +116,7 @@ function initialResolvedTheme(mode: ThemeMode): ResolvedTheme {
 export type IqujiThemeProviderProps = {
   children: ReactNode;
   storageKey?: string;
+  densityStorageKey?: string;
   defaultMode?: ThemeMode;
   density?: Density;
 };
@@ -108,8 +124,9 @@ export type IqujiThemeProviderProps = {
 export function IqujiThemeProvider({
   children,
   storageKey,
+  densityStorageKey,
   defaultMode = "system",
-  density = "standard",
+  density: initialDensity = "standard",
 }: IqujiThemeProviderProps) {
   const [mode, setModeState] = useState<ThemeMode>(() => {
     if (typeof window === "undefined") {
@@ -125,6 +142,24 @@ export function IqujiThemeProvider({
       return defaultMode;
     }
   });
+  const [density, setDensityState] = useState<Density>(() => {
+    if (typeof window !== "undefined" && densityStorageKey) {
+      try {
+        return parseDensity(window.localStorage.getItem(densityStorageKey)) ?? initialDensity;
+      } catch {
+        return initialDensity;
+      }
+    }
+    return initialDensity;
+  });
+  const previousDensity = useRef(initialDensity);
+  useEffect(() => {
+    if (previousDensity.current !== initialDensity) {
+      previousDensity.current = initialDensity;
+      setDensityState(initialDensity);
+    }
+  }, [initialDensity]);
+
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() =>
     initialResolvedTheme(mode),
   );
@@ -158,9 +193,22 @@ export function IqujiThemeProvider({
     [storageKey],
   );
 
+  const setDensity = useCallback(
+    (nextDensity: Density) => {
+      setDensityState(nextDensity);
+      try {
+        if (densityStorageKey)
+          window.localStorage.setItem(densityStorageKey, nextDensity);
+      } catch {
+        // 浏览器可能禁止持久化，当前实例的密度仍然立即生效。
+      }
+    },
+    [densityStorageKey],
+  );
+
   const value = useMemo<IqujiThemeContextValue>(
-    () => ({ density, mode, resolvedTheme, setMode }),
-    [density, mode, resolvedTheme, setMode],
+    () => ({ density, mode, resolvedTheme, setDensity, setMode }),
+    [density, mode, resolvedTheme, setDensity, setMode],
   );
 
   return (

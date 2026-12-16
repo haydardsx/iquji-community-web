@@ -1,8 +1,8 @@
 .iquji-desktop-workbench {
-  --iquji-control-height-compact: 28px;
+  --iquji-density-control-height-compact: 28px;
   --iquji-desktop-workbench-title-height: 42px;
-  --iquji-workbench-content-inset-top: 8px;
-  --iquji-workbench-content-inset-end: 8px;
+  --iquji-workbench-content-inset-top: var(--iquji-density-space-2);
+  --iquji-workbench-content-inset-end: var(--iquji-density-space-2);
 }
 
 /* 卡片从窗口顶部起绘，标题栏叠在卡片上，正文与左侧导航从标题栏下方开始。 */
@@ -19,11 +19,11 @@
   margin-block-start: var(--iquji-desktop-workbench-title-height);
 }
 
+/* 工作区与左侧导航用画布/表面底色区分，不再在圆角卡片上勾画单侧边框。 */
 .iquji-desktop-workbench__layout > .iquji-workbench__workspace {
   margin: 0;
   border: 0;
-  border-inline-start: 1px solid var(--iquji-color-border);
-  border-start-start-radius: 15px;
+  border-start-start-radius: var(--iquji-radius-overlay);
   border-start-end-radius: 0;
   border-end-start-radius: 0;
   border-end-end-radius: 0;
@@ -34,14 +34,13 @@
 .iquji-desktop-workbench:not([data-left-visible="true"]),
 .iquji-desktop-workbench:not([data-left-visible="true"]) .iquji-desktop-rail,
 .iquji-desktop-workbench:not([data-left-visible="true"]) .iquji-desktop-workbench__layout {
-  background: var(--iquji-color-surface);
+  background: var(--iquji-appearance-surface);
 }
 
 /* 收起侧栏后，标题栏与正文连成同一表面，导航栏自身的分隔线从标题栏下方开始。 */
 .iquji-desktop-workbench:not([data-left-visible="true"])
   .iquji-desktop-workbench__layout[data-surface-mode="split-card"] > .iquji-workbench__workspace {
   margin-inline-start: 0;
-  border-inline-start: 0;
   border-start-start-radius: 0;
 }
 
@@ -82,11 +81,11 @@
 .iquji-desktop-workbench__title-left {
   align-items: center;
   display: flex;
-  gap: var(--iquji-space-2);
+  gap: var(--iquji-density-space-2);
   justify-content: space-between;
   min-width: 0;
-  padding-left: max(var(--iquji-space-2), var(--iquji-desktop-workbench-controls-space));
-  padding-right: var(--iquji-space-2);
+  padding-left: max(var(--iquji-density-space-2), var(--iquji-desktop-workbench-controls-space));
+  padding-right: var(--iquji-density-space-2);
 }
 
 .iquji-desktop-workbench__title-left-start,
@@ -96,7 +95,7 @@
   align-items: center;
   display: flex;
   flex: 0 0 auto;
-  gap: var(--iquji-space-1);
+  gap: var(--iquji-density-space-1);
 }
 
 .iquji-desktop-workbench__title-single,
@@ -105,7 +104,7 @@
 .iquji-desktop-workbench__title-unified {
   align-items: center;
   display: flex;
-  gap: var(--iquji-space-2);
+  gap: var(--iquji-density-space-2);
   height: 100%;
   min-width: 0;
   position: relative;
@@ -113,22 +112,22 @@
 
 .iquji-desktop-workbench__title-center {
   justify-content: space-between;
-  padding-inline: 12px 8px;
+  padding-inline: var(--iquji-density-space-3) var(--iquji-density-space-2);
 }
 
 .iquji-desktop-workbench__title-unified {
-  box-shadow: inset 0 -1px var(--iquji-color-border);
+  box-shadow: inset 0 -1px var(--iquji-appearance-border);
   justify-content: space-between;
-  padding-inline: 8px;
+  padding-inline: var(--iquji-density-space-2);
 }
 
 .iquji-desktop-workbench__title-right {
-  box-shadow: inset 0 -1px var(--iquji-color-border);
-  padding-inline: 8px;
+  box-shadow: inset 0 -1px var(--iquji-appearance-border);
+  padding-inline: var(--iquji-density-space-2);
 }
 
 .iquji-desktop-workbench__title-right::before {
-  background: var(--iquji-color-border);
+  background: var(--iquji-appearance-border);
   content: "";
   height: 100%;
   left: 0;
@@ -144,8 +143,8 @@
   display: flex;
   flex: 1 1 0;
   font-size: var(--iquji-font-size-body-md);
-  font-weight: 500;
-  gap: 6px;
+  font-weight: var(--iquji-font-weight-medium);
+  gap: var(--iquji-density-space-1-5);
   min-width: 0;
   overflow: hidden;
 }
@@ -178,18 +177,18 @@
 }
 
 .iquji-button.iquji-desktop-workbench__exit-fullscreen {
-  background: var(--iquji-color-surface-hover);
+  background: var(--iquji-appearance-surface-hover);
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--iquji-radius-pill);
   font-size: var(--iquji-font-size-body-sm);
-  gap: 6px;
+  gap: var(--iquji-density-space-1-5);
   height: 32px;
   min-height: 32px;
-  padding-inline: 12px;
+  padding-inline: var(--iquji-density-space-3);
 }
 
 .iquji-button.iquji-desktop-workbench__exit-fullscreen:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--iquji-color-text) 10%, var(--iquji-color-surface));
+  background: color-mix(in srgb, var(--iquji-color-text) 10%, var(--iquji-appearance-surface));
 }
 
 .iquji-desktop-workbench__center-body {
@@ -204,16 +203,16 @@
 
 .iquji-desktop-workbench__center-floating-actions {
   align-items: center;
-  background: var(--iquji-color-surface-raised);
-  border: 1px solid var(--iquji-color-border);
-  border-radius: 999px;
+  background: var(--iquji-appearance-surface-raised);
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border);
+  border-radius: var(--iquji-radius-pill);
   box-shadow: var(--iquji-shadow-raised);
   display: inline-flex;
-  gap: 2px;
-  padding: 2px;
+  gap: var(--iquji-density-space-0-5);
+  padding: var(--iquji-density-space-0-5);
   align-self: flex-end;
   flex: none;
-  margin-block: 7px 0;
+  margin-block: var(--iquji-density-space-1-5) 0;
   margin-inline-end: var(--iquji-workbench-content-inset-end);
 }
 

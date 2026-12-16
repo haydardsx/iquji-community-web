@@ -5,28 +5,28 @@
 .iquji-form-steps ol {
   display: flex;
   align-items: center;
-  gap: var(--iquji-space-3);
+  gap: var(--iquji-density-space-3);
   list-style: none;
   margin: 0;
   overflow-x: auto;
-  padding: var(--iquji-space-1);
+  padding: var(--iquji-density-space-1);
 }
 .iquji-form-steps li {
   align-items: center;
   display: flex;
   flex: 1 0 auto;
-  gap: var(--iquji-space-3);
+  gap: var(--iquji-density-space-3);
   min-width: max-content;
 }
 .iquji-form-steps li:last-child {
   flex: 0 0 auto;
 }
 .iquji-form-steps li:not(:last-child)::after {
-  background: var(--iquji-color-border);
+  background: var(--iquji-appearance-border);
   content: "";
   flex: 1;
   height: 1px;
-  min-width: var(--iquji-space-5);
+  min-width: var(--iquji-density-space-5);
 }
 .iquji-form-steps__step {
   align-items: center;
@@ -38,9 +38,9 @@
   display: flex;
   flex: none;
   font: inherit;
-  gap: var(--iquji-space-2);
-  min-height: var(--iquji-control-height-compact);
-  padding: var(--iquji-space-1) var(--iquji-space-2);
+  gap: var(--iquji-density-space-2);
+  min-height: var(--iquji-density-control-height-compact);
+  padding: var(--iquji-density-space-1) var(--iquji-density-space-2);
   text-align: start;
 }
 .iquji-form-steps__step:hover:not(:disabled) {
@@ -56,12 +56,12 @@
 }
 .iquji-form-steps__step:focus-visible {
   outline: var(--iquji-focus-ring);
-  outline-offset: 2px;
+  outline-offset: var(--iquji-focus-offset);
 }
 .iquji-form-steps__marker {
   align-items: center;
-  border: 1px solid var(--iquji-color-border-strong);
-  border-radius: 50%;
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border-strong);
+  border-radius: var(--iquji-radius-circle);
   display: flex;
   flex: 0 0 22px;
   font-size: var(--iquji-font-size-caption);
@@ -80,22 +80,22 @@
 .iquji-form-steps__step[aria-current="step"] .iquji-form-steps__marker {
   background: var(--iquji-color-accent-soft);
   border-color: var(--iquji-color-accent);
-  color: var(--iquji-color-accent);
-  font-weight: 600;
+  color: var(--iquji-color-accent-strong);
+  font-weight: var(--iquji-font-weight-semibold);
 }
 .iquji-form-steps__text {
   display: grid;
   flex: 0 0 auto;
-  gap: var(--iquji-space-1);
+  gap: var(--iquji-density-space-1);
   min-width: max-content;
 }
 .iquji-form-steps__label {
   font-size: var(--iquji-font-size-body-sm);
-  font-weight: 500;
+  font-weight: var(--iquji-font-weight-medium);
   white-space: nowrap;
 }
 .iquji-form-steps__step[aria-current="step"] .iquji-form-steps__label {
-  font-weight: 600;
+  font-weight: var(--iquji-font-weight-semibold);
 }
 .iquji-form-steps__description {
   font-size: var(--iquji-font-size-caption);
@@ -115,11 +115,11 @@
 @media (max-width: 520px) {
   .iquji-form-steps ol,
   .iquji-form-steps li {
-    gap: var(--iquji-space-2);
+    gap: var(--iquji-density-space-2);
   }
   .iquji-form-steps__step {
-    gap: var(--iquji-space-1);
-    padding-inline: var(--iquji-space-1);
+    gap: var(--iquji-density-space-1);
+    padding-inline: var(--iquji-density-space-1);
   }
 }
 

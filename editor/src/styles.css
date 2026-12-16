@@ -4,16 +4,16 @@
   flex-direction: column;
   min-height: 0;
   min-width: 0;
-  background: var(--iquji-color-surface, #fff);
-  color: var(--iquji-color-text-primary, #171717);
+  background: var(--iquji-appearance-surface, #ffffff);
+  color: var(--iquji-color-text, #222428);
 }
 .iquji-editor-toolbar {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--iquji-color-border, #e5e5e5);
+  gap: var(--iquji-density-space-1-5);
+  padding: var(--iquji-density-space-1-5) var(--iquji-density-space-3);
+  border-bottom: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border, rgb(0 0 0 / 6%));
 }
 .iquji-editor-body {
   flex: 1;
@@ -33,35 +33,33 @@
   background: transparent;
 }
 .iquji-text-editor .cm-scroller {
-  font:
-    13px / 1.7 ui-monospace,
-    SFMono-Regular,
-    Consolas,
-    monospace;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: var(--iquji-font-size-body-sm);
+  line-height: var(--iquji-line-height-relaxed);
 }
 .iquji-text-editor .cm-gutters {
-  background: var(--iquji-color-surface-subtle, #f5f5f5);
-  color: var(--iquji-color-text-secondary, #666);
+  background: var(--iquji-appearance-surface-muted, #f5f5f4);
+  color: var(--iquji-color-muted, #5a5f68);
   border-right: none;
 }
 .iquji-text-editor .cm-content {
-  padding: 16px 0;
+  padding: var(--iquji-density-space-4) 0;
 }
 .iquji-text-editor[hidden] {
   display: none;
 }
 .iquji-editor-preview,
 .iquji-rich-editor {
-  padding: 24px;
+  padding: var(--iquji-density-space-6);
   min-height: 360px;
-  line-height: 1.8;
+  line-height: var(--iquji-line-height-relaxed);
   overflow-wrap: anywhere;
 }
 .iquji-editor-preview pre {
   overflow: auto;
-  padding: 16px;
-  border-radius: 8px;
-  background: var(--iquji-color-surface-subtle, #f5f5f5);
+  padding: var(--iquji-density-space-4);
+  border-radius: var(--iquji-radius-control);
+  background: var(--iquji-appearance-surface-muted, #f5f5f4);
 }
 .iquji-editor-preview table {
   border-collapse: collapse;
@@ -69,12 +67,12 @@
 }
 .iquji-editor-preview td,
 .iquji-editor-preview th {
-  border: 1px solid var(--iquji-color-border, #ddd);
-  padding: 6px 10px;
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border, rgb(0 0 0 / 6%));
+  padding: var(--iquji-density-space-1-5) var(--iquji-density-space-2-5);
 }
 .iquji-editor-error {
-  padding: 8px 16px;
-  color: var(--iquji-color-text-danger, #b91c1c);
+  padding: var(--iquji-density-space-2) var(--iquji-density-space-4);
+  color: var(--iquji-color-critical-text, #8e2029);
 }
 
 .ProseMirror mark {
@@ -83,19 +81,19 @@
 }
 .ProseMirror mark:not([data-editor-highlight]),
 [data-editor-highlight="yellow"] {
-  background-color: var(--iquji-color-warning-fill, #fef08a);
+  background-color: var(--iquji-color-highlight-yellow, #fef08a);
 }
 [data-editor-highlight="green"] {
-  background-color: var(--iquji-color-positive-fill, #bbf7d0);
+  background-color: var(--iquji-color-highlight-green, #bbf7d0);
 }
 [data-editor-highlight="blue"] {
-  background-color: var(--iquji-color-info-fill, #bfdbfe);
+  background-color: var(--iquji-color-highlight-blue, #bfdbfe);
 }
 [data-editor-highlight="purple"] {
-  background-color: #ddd6fe;
+  background-color: var(--iquji-color-highlight-purple, #ddd6fe);
 }
 [data-editor-highlight="pink"] {
-  background-color: var(--iquji-color-accent-soft, #fbcfe8);
+  background-color: var(--iquji-color-highlight-pink, #fbcfe8);
 }
 .iquji-editor-workspace {
   display: flex;
@@ -128,5 +126,5 @@
   padding: 0;
   margin: 0;
   display: flex;
-  gap: 4px;
+  gap: var(--iquji-density-space-1);
 }

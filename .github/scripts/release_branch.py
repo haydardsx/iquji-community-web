@@ -117,9 +117,10 @@ def main():
 def check_version(version):
     names = json.loads(subprocess.check_output(["node", "--input-type=module", "-e",
         'import {packages} from "./scripts/package.mjs"; console.log(JSON.stringify(packages))']))
+    suffixes = {"appearance": "theme-appearance"}
     for name in names:
         package = json.loads((Path(name) / "package.json").read_bytes())
-        if package.get("private") or package["version"] != version or package["name"] != "@iquji-community/web-" + name:
+        if package.get("private") or package["version"] != version or package["name"] != "@iquji-community/web-" + suffixes.get(name, name):
             raise ValueError("Web package identities and versions must match the release branch.")
 
 

@@ -102,4 +102,12 @@ export const CATEGORY_METADATA: Record<ComponentCategory, CategoryMeta> = {
     descEn: "Design tokens, theme modes, and prepaint scripts",
     iconName: "sun",
   },
+  外观: {
+    nameZh: "外观",
+    nameEn: "Appearance",
+    descZh: "可组合的平面、磨砂外观和界面密度",
+    descEn:
+      "Composable flat and frosted appearance presets and interface density",
+    iconName: "sparkles",
+  },
 };

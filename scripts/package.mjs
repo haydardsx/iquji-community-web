@@ -8,7 +8,10 @@ import { fileURLToPath } from "node:url";
 import { isPackageFile } from "./package-content.mjs";
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const packages = ["icons", "theme", "motion", "i18n", "query", "network", "component", "editor", "terminal"];
+export const packages = ["icons", "theme", "appearance", "motion", "i18n", "query", "network", "component", "editor", "terminal"];
+const packageSuffix = { appearance: "theme-appearance" };
+export const packageName = (directory) => `@iquji-community/web-${packageSuffix[directory] ?? directory}`;
+export const packageArchiveBase = (directory) => packageName(directory).replace(/^@/, "").replaceAll("/", "-");
 
 export function packPackages(output) {
   mkdirSync(output, { recursive: true });
@@ -20,7 +23,7 @@ export function packPackages(output) {
       const target = join(staging, directory);
       mkdirSync(target);
       const manifest = JSON.parse(readFileSync(join(source, "package.json"), "utf8"));
-      if (manifest.private || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(manifest.version)) throw new Error(`${directory} 缺少有效公开版本。`);
+      if (manifest.name !== packageName(directory) || manifest.private || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(manifest.version)) throw new Error(`${directory} 缺少有效公开身份或版本。`);
       for (const key of ["devDependencies", "overrides", "scripts", "packageManager", "engines"]) delete manifest[key];
       for (const dependencies of [manifest.dependencies, manifest.peerDependencies]) {
         if (Object.values(dependencies ?? {}).some((value) => /^(?:file:|link:|workspace:|git\+|\.\.?\/)/.test(value))) throw new Error(`${directory} 的正式依赖必须使用公共注册表版本。`);

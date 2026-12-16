@@ -112,6 +112,7 @@ const packageIcons = {
   query: "refresh",
   terminal: "terminal",
   theme: "sun",
+  appearance: "sparkles",
 } as const;
 
 export default function HomeShowcase({

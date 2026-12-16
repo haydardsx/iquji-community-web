@@ -61,7 +61,7 @@ test("每个 Community 包及正式出口都由实际预览条目覆盖", () => 
     for (const preview of componentPreviews.filter(
       (item) => (item.packageId ?? "component") === packageId,
     )) {
-      expect(coverage["."]).toContain(preview.id);
+      expect(Object.values(coverage).flat()).toContain(preview.id);
     }
     for (const [exportPath, ids] of Object.entries(coverage)) {
       expect(ids.length).toBeGreaterThan(0);
@@ -129,6 +129,7 @@ test("所有包运行时导出都在 Community preview 中被实际使用", () =
     const mainExport = manifest.exports["."] as
       | string
       | { types?: string; import?: string };
+    if (mainExport === undefined) return undefined;
     const declarationPath =
       typeof mainExport === "string" ? undefined : mainExport.types;
     expect(declarationPath).toBeDefined();
@@ -138,7 +139,7 @@ test("所有包运行时导出都在 Community preview 中被实际使用", () =
       declarationPath ?? "",
     );
     return { packageId, manifest, entryPath };
-  });
+  }).filter((entry) => entry !== undefined);
   const program = ts.createProgram(
     packageEntries.map((entry) => entry.entryPath),
     {

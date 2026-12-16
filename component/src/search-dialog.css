@@ -16,7 +16,7 @@
 }
 
 .iquji-search-dialog .iquji-dialog__surface {
-  border-radius: 20px;
+  border-radius: var(--iquji-radius-2xl);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -30,7 +30,7 @@
   inset: 0 0 auto;
   padding: 0;
   position: absolute;
-  z-index: 1;
+  z-index: var(--iquji-z-content, 1);
 }
 
 .iquji-search-dialog .iquji-dialog__heading {
@@ -44,14 +44,14 @@
 
 .iquji-search-dialog .iquji-dialog__header-actions {
   position: absolute;
-  right: var(--iquji-space-3);
-  top: var(--iquji-space-3);
+  right: var(--iquji-density-space-3);
+  top: var(--iquji-density-space-3);
 }
 
 .iquji-search-dialog .iquji-dialog__header-actions > button {
-  height: var(--iquji-control-height-compact);
-  min-height: var(--iquji-control-height-compact);
-  width: var(--iquji-control-height-compact);
+  height: var(--iquji-density-control-height-compact);
+  min-height: var(--iquji-density-control-height-compact);
+  width: var(--iquji-density-control-height-compact);
 }
 
 .iquji-search-dialog .iquji-dialog__body {
@@ -66,10 +66,10 @@
   align-items: center;
   display: flex;
   flex: 0 0 auto;
-  gap: var(--iquji-space-3);
+  gap: var(--iquji-density-space-3);
   min-height: 60px;
-  padding: var(--iquji-space-3) calc(var(--iquji-space-4) * 4)
-    var(--iquji-space-3) var(--iquji-space-5);
+  padding: var(--iquji-density-space-3) calc(var(--iquji-density-space-4) * 4)
+    var(--iquji-density-space-3) var(--iquji-density-space-5);
 }
 
 .iquji-search-dialog__query > svg {
@@ -98,7 +98,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 0 var(--iquji-space-2) var(--iquji-space-3);
+  padding: 0 var(--iquji-density-space-2) var(--iquji-density-space-3);
 }
 
 .iquji-search-dialog__group {
@@ -109,20 +109,20 @@
 }
 
 .iquji-search-dialog__group + .iquji-search-dialog__group {
-  margin-top: var(--iquji-space-3);
+  margin-top: var(--iquji-density-space-3);
 }
 
 .iquji-search-dialog__group-label {
-  background: var(--iquji-color-surface);
+  background: var(--iquji-appearance-surface);
   box-sizing: border-box;
   color: var(--iquji-color-muted);
   display: block;
   font-size: var(--iquji-font-size-caption);
-  padding: var(--iquji-space-2) var(--iquji-space-3);
+  padding: var(--iquji-density-space-2) var(--iquji-density-space-3);
   position: sticky;
   top: 0;
   width: 100%;
-  z-index: 1;
+  z-index: var(--iquji-z-content, 1);
 }
 
 .iquji-search-dialog__option {
@@ -133,18 +133,19 @@
   color: inherit;
   cursor: pointer;
   display: flex;
-  gap: var(--iquji-space-2);
+  gap: var(--iquji-density-space-2);
   font: inherit;
   min-height: 36px;
   min-width: 0;
-  padding: var(--iquji-space-1) var(--iquji-space-3);
+  padding: var(--iquji-density-space-1) var(--iquji-density-space-3);
+  /* 与吸顶分组标题的实测高度一致，避免滚动定位被标题遮住。 */
   scroll-margin-top: 34px;
   text-align: left;
   width: 100%;
 }
 
 .iquji-search-dialog__option[aria-selected="true"] {
-  background: var(--iquji-color-surface-muted);
+  background: var(--iquji-appearance-surface-muted);
 }
 
 .iquji-search-dialog__option[aria-disabled="true"] {
@@ -162,7 +163,7 @@
   align-items: baseline;
   display: flex;
   flex: 1 1 auto;
-  gap: var(--iquji-space-2);
+  gap: var(--iquji-density-space-2);
   min-width: 0;
 }
 
@@ -177,7 +178,7 @@
 .iquji-search-dialog__item-title {
   flex: 0 1 auto;
   font-size: var(--iquji-font-size-body-md);
-  font-weight: 500;
+  font-weight: var(--iquji-font-weight-medium);
   min-width: 0;
 }
 
@@ -199,5 +200,5 @@
 .iquji-search-dialog__empty {
   color: var(--iquji-color-muted);
   margin: 0;
-  padding: var(--iquji-space-5) var(--iquji-space-3);
+  padding: var(--iquji-density-space-5) var(--iquji-density-space-3);
 }

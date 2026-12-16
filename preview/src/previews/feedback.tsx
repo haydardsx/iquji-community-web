@@ -79,6 +79,7 @@ function AlertDemo() {
           "请先选择导出格式。",
           "Choose an export format to continue.",
         )}
+        headingLevel={3}
         title={text("导出设置待补充", "Export settings incomplete")}
         tone="warning"
       />

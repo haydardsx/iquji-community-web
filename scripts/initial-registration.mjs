@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { readPackageFiles, verifyPublishedArtifact } from "./package-content.mjs";
-import { packPackages, packages, root } from "./package.mjs";
+import { packPackages, packageArchiveBase, packageName, packages, root } from "./package.mjs";
 import { publisherEmail, verifyPublisher } from "./npm-publisher.mjs";
 import { verifyReleaseTag } from "./release-tag.mjs";
 
@@ -92,8 +92,8 @@ async function register(runId, tag) {
     command("gh", ["run", "download", runId, "-R", repository, "-n", "initial-registration", "-D", directory]);
     const version = tag.slice(1);
     const items = packages.map((item) => ({
-      name: `@iquji-community/web-${item}`, version,
-      filename: join(directory, `iquji-community-web-${item}-${version}.tgz`),
+      name: packageName(item), version,
+      filename: join(directory, `${packageArchiveBase(item)}-${version}.tgz`),
     }));
     const names = readdirSync(directory).sort();
     if (JSON.stringify(names) !== JSON.stringify(items.map((item) => basename(item.filename)).sort())) {

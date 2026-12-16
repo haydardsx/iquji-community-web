@@ -70,7 +70,7 @@ for (const language of ["en", "zh"] as const) {
     const readme = readFileSync(resolve(root, pkg, filename), "utf8");
     const [, , , , ...body] = readme.trimEnd().split("\n");
     const description = body[0] ?? "";
-    const title = `@iquji-community/web-${pkg}`;
+    const title = `@iquji-community/web-${pkg === "appearance" ? "theme-appearance" : pkg}`;
     const examples = componentPreviews.filter(
       (item) => (item.packageId ?? "component") === pkg,
     );

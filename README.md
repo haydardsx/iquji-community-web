@@ -16,6 +16,7 @@ Explore the [component documentation and interactive examples](https://community
 | [`@iquji-community/web-terminal`](terminal/README.md) | Interactive React terminal with an injectable byte-stream connection. |
 | [`@iquji-community/web-editor`](editor/README.md) | Rich text and code editors for React. The text editor supports Markdown, JSON, YAML, TOML, Shell and plain text. |
 | [`@iquji-community/web-theme`](theme/README.md) | CSS tokens, a React theme provider and light, dark and system modes. |
+| [`@iquji-community/web-theme-appearance`](appearance/README.md) | Optional flat and frosted styles that work with all three densities. |
 | [`@iquji-community/web-icons`](icons/README.md) | React icons with explicit decorative and accessible label options. |
 | [`@iquji-community/web-motion`](motion/README.md) | Animation presets and a React provider that respects reduced motion preferences. |
 | [`@iquji-community/web-i18n`](i18n/README.md) | English and Chinese locale selection, message dictionaries and string interpolation. |

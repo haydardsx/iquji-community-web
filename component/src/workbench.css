@@ -2,7 +2,7 @@
   --iquji-workbench-left-width: 240px;
   --iquji-workbench-right-width: 420px;
   --iquji-workbench-center-min-width: 480px;
-  background: var(--iquji-color-surface);
+  background: var(--iquji-appearance-surface);
   display: grid;
   grid-template-columns:
     minmax(0, var(--iquji-workbench-left-width))
@@ -31,8 +31,8 @@
 }
 
 .iquji-workbench__workspace {
-  background: var(--iquji-color-surface);
-  border: 1px solid var(--iquji-color-border);
+  background: var(--iquji-appearance-surface);
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border);
   border-radius: var(--iquji-radius-overlay);
   box-shadow: var(--iquji-shadow-surface);
   display: grid;
@@ -40,7 +40,7 @@
   grid-template-columns:
     minmax(var(--iquji-workbench-center-min-width), 1fr)
     minmax(0, var(--iquji-workbench-right-width));
-  margin: 0 var(--iquji-space-2) var(--iquji-space-2) 0;
+  margin: 0 var(--iquji-density-space-2) var(--iquji-density-space-2) 0;
   min-height: 0;
   min-width: 0;
   overflow: hidden;
@@ -48,7 +48,7 @@
 
 .iquji-workbench[data-surface-mode="split-card"]:not([data-left-visible="true"])
   .iquji-workbench__workspace {
-  margin-left: var(--iquji-space-1);
+  margin-left: var(--iquji-density-space-1);
 }
 
 .iquji-workbench[data-surface-mode="split-card"][data-display-mode="fullscreen-right"]
@@ -77,7 +77,7 @@
 }
 
 .iquji-workbench__pane--left {
-  background: var(--iquji-color-surface);
+  background: var(--iquji-appearance-surface);
   grid-column: 1;
 }
 
@@ -86,12 +86,12 @@
 }
 
 .iquji-workbench__pane--center {
-  background: var(--iquji-color-surface);
+  background: var(--iquji-appearance-surface);
   grid-column: 2;
 }
 
 .iquji-workbench__pane--right {
-  background: var(--iquji-color-surface);
+  background: var(--iquji-appearance-surface);
   grid-column: 3;
 }
 
@@ -123,7 +123,7 @@
   top: 0;
   touch-action: none;
   width: 10px;
-  z-index: 10;
+  z-index: var(--iquji-z-sticky);
 }
 
 .iquji-workbench__resizer--left {
@@ -137,7 +137,7 @@
 }
 
 .iquji-workbench__resizer::after {
-  background: var(--iquji-color-border);
+  background: var(--iquji-appearance-border);
   content: "";
   height: 100%;
   transition:
@@ -155,7 +155,7 @@
 .iquji-workbench__resizer:hover::after,
 .iquji-workbench__resizer:focus-visible::after,
 .iquji-workbench[data-resizing] .iquji-workbench__resizer::after {
-  background: var(--iquji-color-border-strong);
+  background: var(--iquji-appearance-border-strong);
   width: 2px;
 }
 

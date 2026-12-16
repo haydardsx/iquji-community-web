@@ -2,18 +2,19 @@
   box-sizing: border-box;
   height: clamp(12rem, 55dvh, 32rem);
   min-width: 0;
-  padding: var(--iquji-space-2, 8px);
-  color: #e1e4ea;
-  background: #101216;
-  border: 1px solid var(--iquji-color-border-strong, #686d76);
-  border-radius: var(--iquji-radius-control, 6px);
+  padding: var(--iquji-density-space-2, var(--iquji-space-2, 8px));
+  color: var(--iquji-color-terminal-text, #e1e4ea);
+  background: var(--iquji-color-terminal-bg, #101216);
+  border: var(--iquji-border-width, 1px) var(--iquji-border-style, solid) var(--iquji-color-terminal-border, #2f333c);
+  border-radius: var(--iquji-radius-control, 8px);
   font-family: var(--iquji-font-mono, monospace);
+  font-size: var(--iquji-font-size-terminal, 14px);
   direction: ltr;
 }
 
 .iquji-terminal:focus-within {
   outline: var(--iquji-focus-ring, 2px solid #7c9ef5);
-  outline-offset: 2px;
+  outline-offset: var(--iquji-focus-offset, 2px);
 }
 
 .iquji-terminal__surface {

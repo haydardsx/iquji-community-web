@@ -16,6 +16,7 @@ npm install @iquji-community/web-component @iquji-community/web-theme
 | [`@iquji-community/web-terminal`](terminal/README.zh-CN.md) | 支持注入字节流连接的 React 交互式终端。 |
 | [`@iquji-community/web-editor`](editor/README.zh-CN.md) | 适用于 React 的富文本和代码编辑器。代码编辑器支持 Markdown、JSON、YAML、TOML、Shell 和纯文本。 |
 | [`@iquji-community/web-theme`](theme/README.zh-CN.md) | 提供 CSS 主题变量和 React 主题上下文，支持浅色、深色和跟随系统。 |
+| [`@iquji-community/web-theme-appearance`](appearance/README.zh-CN.md) | 可选平面和磨砂外观，可独立搭配三档密度。 |
 | [`@iquji-community/web-icons`](icons/README.zh-CN.md) | React 图标。装饰图标可设置 decorative，表达含义的图标可设置无障碍标签。 |
 | [`@iquji-community/web-motion`](motion/README.zh-CN.md) | 提供动画预设和 React 动效上下文，支持系统的减少动态效果偏好。 |
 | [`@iquji-community/web-i18n`](i18n/README.zh-CN.md) | 支持中英文切换、词典和文本插值。 |
