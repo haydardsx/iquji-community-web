@@ -3,6 +3,7 @@ import {
   type CommunityPackage,
   type ComponentPreview,
 } from "../catalog";
+import { appearancePreviews } from "./appearance";
 import { basicPreviews } from "./basic";
 import { desktopWorkbenchPreviews } from "./desktop-workbench";
 import { editorPreviews } from "./editor";
@@ -21,6 +22,7 @@ import { terminalPreviews } from "./terminal";
 import { themePreviews } from "./theme";
 
 export const componentPreviews: readonly ComponentPreview[] = [
+  ...appearancePreviews,
   ...basicPreviews,
   ...formPreviews,
   ...navigationPreviews,

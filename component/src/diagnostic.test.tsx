@@ -26,3 +26,17 @@ test("IqujiDiagnosticBanner 渲染错误标题、说明与错误码", () => {
     document.querySelector(".iquji-diagnostic-banner__code")?.textContent,
   ).toContain("SAMPLE_EXPORT_FAILED");
 });
+
+test("IqujiDiagnosticBanner 允许调用方匹配页面标题层级", () => {
+  const markup = renderToStaticMarkup(
+    <IqujiDiagnosticBanner
+      description="说明"
+      headingLevel={3}
+      title="标题"
+    />,
+  );
+  const document = new DOMParser().parseFromString(markup, "text/html");
+  expect(
+    document.querySelector(".iquji-diagnostic-banner__title")?.tagName,
+  ).toBe("H3");
+});

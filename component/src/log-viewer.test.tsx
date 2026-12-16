@@ -204,6 +204,7 @@ test("IqujiLogViewer 与异常气泡在日间与夜间主题下正确切换配�
 
   const readThemeTokens = (theme: "light" | "dark") => {
     document.documentElement.dataset.theme = theme;
+    const rootStyle = getComputedStyle(document.documentElement);
     const viewer = document.createElement("div");
     viewer.className = "iquji-log-viewer";
     const popover = document.createElement("div");
@@ -217,6 +218,10 @@ test("IqujiLogViewer 与异常气泡在日间与夜间主题下正确切换配�
         .getPropertyValue("--iquji-log-popover-title")
         .trim(),
       text: viewerStyle.getPropertyValue("--iquji-log-text").trim(),
+      surface: rootStyle.getPropertyValue("--iquji-color-surface").trim(),
+      criticalText: rootStyle
+        .getPropertyValue("--iquji-color-critical-text")
+        .trim(),
     };
     viewer.remove();
     popover.remove();
@@ -226,9 +231,11 @@ test("IqujiLogViewer 与异常气泡在日间与夜间主题下正确切换配�
   const light = readThemeTokens("light");
   const dark = readThemeTokens("dark");
 
+  expect(light.bg).toBe(light.surface);
+  expect(dark.bg).toBe(dark.surface);
+  expect(light.popoverTitle).toBe(light.criticalText);
+  expect(dark.popoverTitle).toBe(dark.criticalText);
   expect(light.bg).not.toBe(dark.bg);
   expect(light.text).not.toBe(dark.text);
-  expect(dark.bg).toBe("#101216");
   expect(light.popoverTitle).not.toBe(dark.popoverTitle);
-  expect(dark.popoverTitle).toBe("#fca5a5");
 });

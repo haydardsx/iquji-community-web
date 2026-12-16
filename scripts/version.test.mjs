@@ -5,12 +5,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { packages } from "./package.mjs";
+import { packageName, packages } from "./package.mjs";
 import { updateVersion } from "./version.mjs";
 
-const name = (directory) => `@iquji-community/web-${directory}`;
+const name = packageName;
 const internal = (directory) => directory === "component" ? { [name("icons")]: "0.1.0", [name("theme")]: "0.1.0" }
   : directory === "editor" ? { [name("component")]: "0.1.0", [name("icons")]: "0.1.0", [name("theme")]: "0.1.0" } : {};
+const peers = (directory) => directory === "appearance" ? { [name("theme")]: "0.1.0" } : {};
 
 function fixture(context) {
   const root = mkdtempSync(join(tmpdir(), "iquji-version-test-"));
@@ -20,12 +21,13 @@ function fixture(context) {
   for (const directory of [...packages, "preview"]) {
     mkdirSync(join(root, directory));
     const deps = directory === "preview" ? Object.fromEntries(packages.map((item) => [name(item), `file:../${item}`])) : internal(directory);
-    const overrides = Object.fromEntries(Object.keys(deps).map((item) => [item, `file:../${item.slice("@iquji-community/web-".length)}`]));
-    write(`${directory}/package.json`, { name: name(directory), version: "0.1.0", ...(directory === "preview" ? { private: true } : {}), dependencies: deps, overrides });
+    const peerDeps = peers(directory);
+    const overrides = Object.fromEntries(Object.keys(deps).map((item) => [item, `file:../${packages.find((dir) => name(dir) === item)}`]));
+    write(`${directory}/package.json`, { name: name(directory), version: "0.1.0", ...(directory === "preview" ? { private: true } : {}), dependencies: deps, ...(Object.keys(peerDeps).length ? { peerDependencies: peerDeps } : {}), overrides });
     const records = { external: ["external@0.1.0", "https://registry.example.invalid", { description: '字面内容 ,} 和 \\"、0.1.0 均不改变' }, "sha512-original"] };
     if (["editor", "preview"].includes(directory)) records[name("component")] = [`${name("component")}@file:../component`, { dependencies: internal("component") }];
     if (directory === "preview") records[name("editor")] = [`${name("editor")}@file:../editor`, { dependencies: internal("editor") }];
-    const lock = { lockfileVersion: 1, configVersion: 1, workspaces: { "": { name: name(directory), dependencies: deps } }, overrides, packages: records };
+    const lock = { lockfileVersion: 1, configVersion: 1, workspaces: { "": { name: name(directory), dependencies: deps, ...(Object.keys(peerDeps).length ? { peerDependencies: peerDeps } : {}) } }, overrides, packages: records };
     write(`${directory}/bun.lock`, `// 保留注释："${name("icons")}": "0.1.0"\n${JSON.stringify(lock, null, 2).replace(/\n}$/, ",\n}")}\n`);
   }
   return { root, write, json: (path) => JSON.parse(readFileSync(join(root, path), "utf8")), text: (path) => readFileSync(join(root, path), "utf8") };
@@ -40,7 +42,7 @@ test("同步全部版本和正式内部依赖，保留私有身份、本地路�
   const before = snapshot(value);
   const result = updateVersion(value.root, "0.1.1");
   assert.equal(result.previousVersion, "0.1.0");
-  assert.deepEqual(result.changedFiles.filter((path) => path.endsWith("bun.lock")), ["component/bun.lock", "editor/bun.lock", "preview/bun.lock"]);
+  assert.deepEqual(result.changedFiles.filter((path) => path.endsWith("bun.lock")), ["appearance/bun.lock", "component/bun.lock", "editor/bun.lock", "preview/bun.lock"]);
   for (const directory of ["", ...packages, "preview"]) {
     const file = directory ? `${directory}/package.json` : "package.json";
     const manifest = value.json(file);
@@ -53,12 +55,15 @@ test("同步全部版本和正式内部依赖，保留私有身份、本地路�
       assert.equal(version, "0.1.0");
       assert.equal(manifest.dependencies[dependency], "0.1.1");
     }
+    for (const dependency of Object.keys(peers(directory))) assert.equal(manifest.peerDependencies[dependency], "0.1.1");
   }
   for (const directory of [...packages, "preview"]) {
     const path = `${directory}/bun.lock`;
     // 仅内部包键对应的版本字符串应变化，注释和第三方值必须逐字保留。
-    const expected = before[path].split("\n").map((line) => line.startsWith("//") ? line : line.replace(/("@iquji-community\/web-[a-z]+": )"0\.1\.0"/g, '$1"0.1.1"')).join("\n");
-    assert.equal(value.text(path), expected);
+    const split = before[path].indexOf("\n") + 1;
+    let expected = before[path].slice(split);
+    for (const item of packages) expected = expected.replaceAll(`${JSON.stringify(name(item))}: "0.1.0"`, `${JSON.stringify(name(item))}: "0.1.1"`);
+    assert.equal(value.text(path), before[path].slice(0, split) + expected);
   }
   assert.deepEqual(value.json("preview/package.json").dependencies, JSON.parse(before["preview/package.json"]).dependencies);
 });

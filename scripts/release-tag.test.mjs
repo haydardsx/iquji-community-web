@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { packages } from "./package.mjs";
+import { packageName, packages } from "./package.mjs";
 import { verifyReleaseTag } from "./release-tag.mjs";
 import { checkMainTag } from "./tag-main.mjs";
 
@@ -15,7 +15,7 @@ test("发布标签必须固定主线中的提交，并与公开包的版本一�
   git("init","-q","-b","main");
   for (const item of packages) {
     mkdirSync(join(cwd,item));
-    writeFileSync(join(cwd,item,"package.json"), JSON.stringify({name:`@iquji-community/web-${item}`, version:"1.0.0"}));
+    writeFileSync(join(cwd,item,"package.json"), JSON.stringify({name:packageName(item), version:"1.0.0"}));
   }
   git("add","."); git("commit","-qm","test: add manifests");
   git("tag","v1.0.0");
@@ -58,7 +58,7 @@ function preflightFixture({ passes = true, protectedMain = true, head = revision
       assert.ok(manifest, "出现预检不支持的写入或读取端点");
       const [, directory, sha] = manifest;
       assert.equal(sha, revision);
-      const value = { name: `@iquji-community/web-${directory}`, version: directory === wrongPackage ? "1.0.1" : "1.0.0" };
+      const value = { name: packageName(directory), version: directory === wrongPackage ? "1.0.1" : "1.0.0" };
       return { type: "file", encoding: "base64", path: `${directory}/package.json`,
         content: Buffer.from(JSON.stringify(value)).toString("base64") };
     },

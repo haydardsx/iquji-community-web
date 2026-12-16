@@ -11,3 +11,5 @@ coverage/
 .cache/
 preview/doc_build/
 preview/.rspress/
+
+.idea

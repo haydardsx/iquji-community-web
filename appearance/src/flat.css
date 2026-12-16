@@ -1,0 +1,30 @@
+:root[data-appearance="flat"] {
+  --iquji-radius-xs: 0px;
+  --iquji-radius-sm: 0px;
+  --iquji-radius-md: 0px;
+  --iquji-radius-lg: 0px;
+  --iquji-radius-xl: 0px;
+  --iquji-radius-2xl: 0px;
+  --iquji-radius-control: 0px;
+  --iquji-radius-panel: 0px;
+  --iquji-radius-overlay: 0px;
+  --iquji-shadow-surface: none;
+  --iquji-shadow-control: none;
+  --iquji-shadow-raised: none;
+  --iquji-shadow-overlay: none;
+  --iquji-shadow-modal: none;
+  --iquji-shadow-edge-start: none;
+  --iquji-shadow-edge-end: none;
+  --iquji-blur-sm: none;
+  --iquji-blur-md: none;
+  --iquji-blur-lg: none;
+  --iquji-blur-xl: none;
+  --iquji-appearance-surface: var(--iquji-color-surface);
+  --iquji-appearance-surface-raised: var(--iquji-color-surface-raised);
+  --iquji-appearance-surface-muted: var(--iquji-color-surface-muted);
+  --iquji-appearance-surface-hover: var(--iquji-color-surface-hover);
+  --iquji-appearance-border: var(--iquji-color-border-strong);
+  --iquji-appearance-border-strong: var(--iquji-color-border-strong);
+  --iquji-border-style: solid;
+  --iquji-surface-backdrop-filter: none;
+}

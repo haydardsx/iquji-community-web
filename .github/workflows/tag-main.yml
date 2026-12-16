@@ -76,9 +76,11 @@ jobs:
             jq -e --arg head "$REVISION" 'any(.workflow_runs[];
               .event == "push" and .head_sha == $head and .head_branch == "main" and
               .status == "completed" and .conclusion == "success")' >/dev/null
-          for directory in icons theme motion i18n query network component editor terminal; do
+          for directory in icons theme appearance motion i18n query network component editor terminal; do
+            package_suffix=$directory
+            if [ "$directory" = appearance ]; then package_suffix=theme-appearance; fi
             gh api -H 'Accept: application/vnd.github.raw+json' "$api/contents/$directory/package.json?ref=$REVISION" |
-              jq -es --arg name "@iquji-community/web-$directory" --arg version "${TAG#v}" '
+              jq -es --arg name "@iquji-community/web-$package_suffix" --arg version "${TAG#v}" '
                 length == 1 and (.[0] | .name == $name and .version == $version and
                 (.private == null or .private == false))' >/dev/null
           done

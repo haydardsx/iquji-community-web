@@ -5,7 +5,7 @@
   display: flex;
   flex-wrap: wrap;
   font-size: var(--iquji-font-size-caption);
-  gap: var(--iquji-space-3);
+  gap: var(--iquji-density-space-3);
   justify-content: space-between;
   line-height: var(--iquji-line-height-caption);
 }
@@ -20,19 +20,19 @@
 .iquji-pagination__controls {
   align-items: center;
   display: inline-flex;
-  gap: 6px;
+  gap: var(--iquji-density-space-1-5);
 }
 
 .iquji-button.iquji-pagination__btn {
-  background: var(--iquji-color-surface);
+  background: var(--iquji-appearance-surface);
   border-color: var(--iquji-color-control-border);
   box-shadow: var(--iquji-shadow-surface);
   color: var(--iquji-color-text);
   font-size: var(--iquji-font-size-caption);
-  font-weight: 500;
-  gap: 4px;
+  font-weight: var(--iquji-font-weight-medium);
+  gap: var(--iquji-density-space-1);
   min-height: 30px;
-  padding-inline: 10px;
+  padding-inline: var(--iquji-density-space-2-5);
   transition:
     background var(--iquji-motion-control) var(--iquji-ease-standard),
     border-color var(--iquji-motion-control) var(--iquji-ease-standard),
@@ -40,21 +40,21 @@
 }
 
 .iquji-button.iquji-pagination__btn:not(:disabled):hover {
-  background: var(--iquji-color-surface-hover);
+  background: var(--iquji-appearance-surface-hover);
   border-color: var(--iquji-color-control-hover-border);
 }
 
 .iquji-button.iquji-pagination__btn:disabled {
-  background: var(--iquji-color-surface-muted);
-  border-color: var(--iquji-color-border);
+  background: var(--iquji-appearance-surface-muted);
+  border-color: var(--iquji-appearance-border);
   box-shadow: none;
   color: var(--iquji-color-subtle);
 }
 
 .iquji-pagination__indicator {
   align-items: center;
-  background: var(--iquji-color-surface-muted);
-  border: 1px solid var(--iquji-color-border);
+  background: var(--iquji-appearance-surface-muted);
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border);
   border-radius: var(--iquji-radius-control);
   box-sizing: border-box;
   color: var(--iquji-color-muted);
@@ -64,13 +64,13 @@
   height: 30px;
   justify-content: center;
   min-width: 58px;
-  padding: 0 10px;
+  padding: 0 var(--iquji-density-space-2-5);
   user-select: none;
 }
 
 .iquji-pagination__current {
   color: var(--iquji-color-text);
-  font-weight: 600;
+  font-weight: var(--iquji-font-weight-semibold);
 }
 
 .iquji-pagination__divider {
@@ -80,5 +80,5 @@
 
 .iquji-pagination__total {
   color: var(--iquji-color-muted);
-  font-weight: 500;
+  font-weight: var(--iquji-font-weight-medium);
 }

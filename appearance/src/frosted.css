@@ -1,0 +1,38 @@
+:root[data-appearance="frosted"] {
+  --iquji-radius-xs: 6px;
+  --iquji-radius-sm: 8px;
+  --iquji-radius-md: 12px;
+  --iquji-radius-lg: 18px;
+  --iquji-radius-xl: 24px;
+  --iquji-radius-2xl: 30px;
+  --iquji-radius-control: var(--iquji-radius-md);
+  --iquji-radius-panel: var(--iquji-radius-lg);
+  --iquji-radius-overlay: var(--iquji-radius-xl);
+  --iquji-appearance-surface: color-mix(in srgb, var(--iquji-color-surface) 92%, transparent);
+  --iquji-appearance-surface-raised: color-mix(in srgb, var(--iquji-color-surface-raised) 96%, transparent);
+  --iquji-appearance-surface-muted: color-mix(in srgb, var(--iquji-color-surface-muted) 94%, transparent);
+  --iquji-appearance-surface-hover: color-mix(in srgb, var(--iquji-color-surface-hover) 94%, transparent);
+  --iquji-appearance-border: color-mix(in srgb, var(--iquji-color-border) 70%, var(--iquji-color-text) 30%);
+  --iquji-appearance-border-strong: var(--iquji-color-border-strong);
+  --iquji-shadow-surface: 0 8px 24px color-mix(in srgb, var(--iquji-color-text) 8%, transparent);
+  --iquji-shadow-control: 0 2px 8px color-mix(in srgb, var(--iquji-color-text) 10%, transparent);
+  --iquji-shadow-raised: 0 12px 32px color-mix(in srgb, var(--iquji-color-text) 12%, transparent);
+  --iquji-shadow-overlay: 0 20px 56px color-mix(in srgb, var(--iquji-color-text) 18%, transparent);
+  --iquji-shadow-modal: 0 28px 72px color-mix(in srgb, var(--iquji-color-text) 22%, transparent);
+  --iquji-blur-sm: blur(10px);
+  --iquji-blur-md: blur(18px);
+  --iquji-blur-lg: blur(28px);
+  --iquji-blur-xl: blur(40px);
+  --iquji-border-style: solid;
+  --iquji-surface-backdrop-filter: saturate(1.25) var(--iquji-blur-md);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-appearance="frosted"] {
+    --iquji-appearance-surface: var(--iquji-color-surface);
+    --iquji-appearance-surface-raised: var(--iquji-color-surface-raised);
+    --iquji-appearance-surface-muted: var(--iquji-color-surface-muted);
+    --iquji-appearance-surface-hover: var(--iquji-color-surface-hover);
+    --iquji-surface-backdrop-filter: none;
+  }
+}
