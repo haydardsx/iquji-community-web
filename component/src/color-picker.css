@@ -3,22 +3,22 @@
   box-sizing: border-box;
   margin: 0;
   display: grid;
-  gap: 8px;
+  gap: var(--iquji-density-space-2);
   min-width: 0;
   width: min(224px, calc(100vw - 32px));
-  padding: 4px;
+  padding: var(--iquji-density-space-1);
 }
 .iquji-color-presets {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
+  gap: var(--iquji-density-space-1);
 }
 .iquji-color-swatch {
   display: inline-block;
   width: 18px;
   height: 18px;
-  border-radius: 4px;
-  border: 1px solid var(--iquji-color-border, #ddd);
+  border-radius: var(--iquji-radius-xs);
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border, rgb(0 0 0 / 6%));
 }
 .iquji-color-spectrum {
   width: 100%;
@@ -27,22 +27,22 @@
 }
 .iquji-color-hex {
   display: grid;
-  gap: 4px;
-  font-size: 12px;
+  gap: var(--iquji-density-space-1);
+  font-size: var(--iquji-font-size-caption);
 }
 .iquji-color-hex input {
   width: 100%;
   box-sizing: border-box;
-  padding: 8px;
-  border: 1px solid var(--iquji-color-border, #ddd);
-  border-radius: 6px;
+  padding: var(--iquji-density-space-2);
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border, rgb(0 0 0 / 6%));
+  border-radius: var(--iquji-radius-sm);
   background: transparent;
   color: inherit;
 }
 .iquji-color-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--iquji-density-space-2);
 }
 .iquji-color-name {
   position: absolute;

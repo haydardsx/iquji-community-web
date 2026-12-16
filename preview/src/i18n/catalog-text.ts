@@ -9,6 +9,12 @@ type ComponentI18nInfo = {
 };
 
 const COMPONENT_I18N: Record<ComponentPreviewId, ComponentI18nInfo> = {
+  "theme-appearance": {
+    nameZh: "主题外观",
+    nameEn: "Theme Appearance",
+    descEn:
+      "Switch optional flat or frosted CSS presets and independently choose interface density.",
+  },
   "data-table": {
     nameZh: "数据表格",
     nameEn: "IqujiDataTable",

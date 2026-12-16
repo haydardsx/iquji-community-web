@@ -51,7 +51,7 @@ afterEach(async () => {
 });
 
 function Preference() {
-  const { mode, resolvedTheme, density, setMode } = useIqujiTheme();
+  const { mode, resolvedTheme, density, setDensity, setMode } = useIqujiTheme();
   return (
     <>
       <output>{`${mode}/${resolvedTheme}/${density}`}</output>
@@ -61,11 +61,20 @@ function Preference() {
       <button onClick={() => setMode("light")} type="button">
         light
       </button>
+      <button onClick={() => setDensity("spacious")} type="button">
+        spacious
+      </button>
+      <button onClick={() => setDensity("standard")} type="button">
+        standard
+      </button>
     </>
   );
 }
 
-async function mount(storageKey?: string) {
+async function mount(options: {
+  storageKey?: string;
+  densityStorageKey?: string;
+} = {}) {
   const element = document.createElement("div");
   document.body.append(element);
   const root = createRoot(element);
@@ -74,7 +83,7 @@ async function mount(storageKey?: string) {
     root.render(
       <IqujiThemeProvider
         density="compact"
-        {...(storageKey === undefined ? {} : { storageKey })}
+        {...options}
       >
         <Preference />
       </IqujiThemeProvider>,
@@ -136,7 +145,7 @@ test("持久化只使用应用明确注入的存储键", async () => {
       },
     }),
   });
-  const element = await mount("consumer.theme");
+  const element = await mount({ storageKey: "consumer.theme" });
   expect(element.querySelector("output")?.textContent).toBe(
     "dark/dark/compact",
   );
@@ -154,7 +163,7 @@ test("存储拒绝时仍能切换主题", async () => {
       throw new Error("storage disabled");
     },
   });
-  const element = await mount("consumer.theme");
+  const element = await mount({ storageKey: "consumer.theme" });
   await choose(element, 0);
   expect(element.querySelector("output")?.textContent).toBe(
     "dark/dark/compact",
@@ -183,6 +192,34 @@ test("系统主题变化同步DOM，明确选择后不再跟随系统", async ()
   expect(document.documentElement.dataset.density).toBe("compact");
 });
 
+test("密度支持标准、紧凑和宽松，可使用应用自有键持久化", async () => {
+  const values = new Map([["consumer.density", "spacious"]]);
+  const writes: Array<[string, string]> = [];
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    value: {
+      getItem(key: string) {
+        return values.get(key) ?? null;
+      },
+      setItem(key: string, value: string) {
+        writes.push([key, value]);
+        values.set(key, value);
+      },
+    },
+  });
+  const element = await mount({ densityStorageKey: "consumer.density" });
+  expect(element.querySelector("output")?.textContent).toBe(
+    "system/light/spacious",
+  );
+  expect(document.documentElement.dataset.density).toBe("spacious");
+  await choose(element, 3);
+  expect(element.querySelector("output")?.textContent).toBe(
+    "system/light/standard",
+  );
+  expect(document.documentElement.dataset.density).toBe("standard");
+  expect(writes).toEqual([["consumer.density", "standard"]]);
+});
+
 test("首帧脚本无存储键不读存储，受限存储时按系统降级", () => {
   device.prefersColorScheme = "dark";
   let reads = 0;
@@ -206,4 +243,17 @@ test("首帧脚本无存储键不读存储，受限存储时按系统降级", ()
   );
   expect(reads).toBe(1);
   expect(document.documentElement.dataset.theme).toBe("dark");
+});
+
+test("父组件更新密度时同步使用者和根元素", async () => {
+  const element = await mount();
+  await act(async () => {
+    roots[0]?.render(
+      <IqujiThemeProvider density="spacious">
+        <Preference />
+      </IqujiThemeProvider>,
+    );
+  });
+  expect(element.querySelector("output")?.textContent).toBe("system/light/spacious");
+  expect(document.documentElement.dataset.density).toBe("spacious");
 });

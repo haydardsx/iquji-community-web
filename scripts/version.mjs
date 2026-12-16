@@ -2,10 +2,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
-import { packages, root as repositoryRoot } from "./package.mjs";
+import { packageName, packages, root as repositoryRoot } from "./package.mjs";
 
 const stableVersion = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
-const packageDirectories = new Map(packages.map((directory) => [`@iquji-community/web-${directory}`, directory]));
+const packageDirectories = new Map(packages.map((directory) => [packageName(directory), directory]));
 const dependencyFields = new Set(["dependencies", "devDependencies", "peerDependencies", "optionalDependencies", "overrides"]);
 
 // 保留原始位置，仅忽略 JSONC 注释和尾逗号；字符串内容交给 JSON.parse 校验。
@@ -103,7 +103,7 @@ export function updateVersion(directory, version) {
     const localDirectory = dirname(item.filename);
     const publicManifest = packages.includes(localDirectory);
     if (manifest.version !== previousVersion) throw new Error(`${item.filename} 的当前版本不一致。`);
-    if (publicManifest ? ![undefined, false].includes(manifest.private) || manifest.name !== `@iquji-community/web-${localDirectory}` : manifest.private !== true || typeof manifest.name !== "string" || !manifest.name) {
+    if (publicManifest ? ![undefined, false].includes(manifest.private) || manifest.name !== packageName(localDirectory) : manifest.private !== true || typeof manifest.name !== "string" || !manifest.name) {
       throw new Error(`${item.filename} 的包身份或 private 标记无效。`);
     }
     const expected = structuredClone(manifest);

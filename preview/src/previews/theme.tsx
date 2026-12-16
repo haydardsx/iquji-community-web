@@ -3,6 +3,7 @@ import {
   createThemePrepaintScript,
   IQUJI_THEME_MODES,
   IqujiThemePrepaintScript,
+  parseDensity,
   parseThemeMode,
   resolveThemeMode,
   useIqujiTheme,
@@ -13,7 +14,7 @@ import { usePreviewText } from "../i18n/use-preview-text";
 
 function ThemeDemo() {
   const text = usePreviewText();
-  const { mode, resolvedTheme, setMode, density } = useIqujiTheme();
+  const { mode, resolvedTheme, setDensity, setMode, density } = useIqujiTheme();
   const modes = {
     light: text("浅色", "Light"),
     dark: text("深色", "Dark"),
@@ -22,6 +23,7 @@ function ThemeDemo() {
   const densities = {
     standard: text("标准", "Standard"),
     compact: text("紧凑", "Compact"),
+    spacious: text("宽松", "Spacious"),
   };
   const nextMode =
     IQUJI_THEME_MODES[
@@ -29,7 +31,7 @@ function ThemeDemo() {
     ] ?? "light";
   const script = createThemePrepaintScript({
     defaultMode: parseThemeMode(nextMode),
-    density,
+    density: parseDensity(density) ?? "standard",
   });
   const prepaintElement = (
     <IqujiThemePrepaintScript
@@ -44,6 +46,15 @@ function ThemeDemo() {
       <div className="catalog-preview-grid">
         <IqujiButton onClick={() => setMode(nextMode)} variant="secondary">
           {text(`切换到${modes[nextMode]}`, `Switch to ${modes[nextMode]}`)}
+        </IqujiButton>
+        <IqujiButton onClick={() => setDensity("compact")} variant="ghost">
+          {densities.compact}
+        </IqujiButton>
+        <IqujiButton onClick={() => setDensity("standard")} variant="ghost">
+          {densities.standard}
+        </IqujiButton>
+        <IqujiButton onClick={() => setDensity("spacious")} variant="ghost">
+          {densities.spacious}
         </IqujiButton>
         <span className="catalog-preview-copy">
           {text(

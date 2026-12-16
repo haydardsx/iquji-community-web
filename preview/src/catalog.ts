@@ -14,6 +14,7 @@ export const CATEGORIES = [
   "网络",
   "查询",
   "主题",
+  "外观",
 ] as const;
 
 export type ComponentCategory = (typeof CATEGORIES)[number];
@@ -28,6 +29,7 @@ export const COMMUNITY_PACKAGES = [
   "query",
   "terminal",
   "theme",
+  "appearance",
 ] as const;
 
 export type CommunityPackage = (typeof COMMUNITY_PACKAGES)[number];
@@ -126,13 +128,23 @@ const previewCoverage = {
     ".": ["theme-preferences"],
     "./tokens.css": ["theme-preferences"],
   },
+  appearance: {
+    "./flat.css": ["theme-appearance"],
+    "./frosted.css": ["theme-appearance"],
+  },
 } as const satisfies CommunityPreviewCoverage;
 
 export const COMMUNITY_PREVIEW_COVERAGE: CommunityPreviewCoverage =
   previewCoverage;
 
-export type ComponentPreviewId =
-  (typeof previewCoverage)[CommunityPackage]["."][number];
+type PreviewIds<T> =
+  T extends Readonly<Record<string, readonly (infer Id extends string)[]>>
+    ? Id
+    : never;
+
+export type ComponentPreviewId = PreviewIds<
+  (typeof previewCoverage)[CommunityPackage]
+>;
 
 export type ComponentPreview = {
   id: ComponentPreviewId;

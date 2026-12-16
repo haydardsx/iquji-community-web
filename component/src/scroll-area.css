@@ -4,7 +4,7 @@
   overscroll-behavior: contain;
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-color: var(--iquji-color-border-strong) transparent;
+  scrollbar-color: var(--iquji-appearance-border-strong) transparent;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
 }
@@ -20,7 +20,7 @@
 
 .iquji-scroll-area:focus-visible {
   outline: var(--iquji-focus-ring);
-  outline-offset: 2px;
+  outline-offset: var(--iquji-focus-offset);
 }
 
 .iquji-scroll-area::-webkit-scrollbar {
@@ -29,8 +29,8 @@
 }
 
 .iquji-scroll-area::-webkit-scrollbar-thumb {
-  background: var(--iquji-color-border-strong);
-  border-radius: 999px;
+  background: var(--iquji-appearance-border-strong);
+  border-radius: var(--iquji-radius-pill);
 }
 
 .iquji-scroll-area::-webkit-scrollbar-track {

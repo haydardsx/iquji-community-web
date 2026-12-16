@@ -1,21 +1,21 @@
 .iquji-tag {
   align-items: center;
   background: var(--iquji-color-neutral-fill);
-  border: 1px solid transparent;
-  border-radius: 999px;
+  border: var(--iquji-border-width) var(--iquji-border-style) transparent;
+  border-radius: var(--iquji-radius-pill);
   box-sizing: border-box;
   color: var(--iquji-color-neutral-text);
   display: inline-flex;
   flex: 0 0 auto;
   font-family: inherit;
   font-size: var(--iquji-font-size-caption);
-  font-weight: 550;
-  gap: 5px;
-  line-height: 1.35;
+  font-weight: var(--iquji-font-weight-medium);
+  gap: var(--iquji-density-space-1);
+  line-height: var(--iquji-line-height-tight);
   max-width: 100%;
   min-height: 24px;
   min-width: 0;
-  padding: 0 9px;
+  padding: 0 var(--iquji-density-space-2);
   transition:
     background var(--iquji-motion-control) var(--iquji-ease-standard),
     border-color var(--iquji-motion-control) var(--iquji-ease-standard),
@@ -26,9 +26,9 @@
 
 .iquji-tag[data-size="md"] {
   font-size: var(--iquji-font-size-body-sm);
-  gap: 6px;
+  gap: var(--iquji-density-space-1-5);
   min-height: 28px;
-  padding: 0 11px;
+  padding: 0 var(--iquji-density-space-2-5);
 }
 
 .iquji-tag[data-tone="info"] {
@@ -57,7 +57,7 @@
 
 .iquji-tag[data-variant="outline"] {
   background: transparent;
-  border-color: var(--iquji-color-border-strong);
+  border-color: var(--iquji-appearance-border-strong);
   color: var(--iquji-color-text);
 }
 
@@ -86,7 +86,7 @@
 }
 
 .iquji-tag--interactive:not(:disabled):hover {
-  background: var(--iquji-color-surface-hover);
+  background: var(--iquji-appearance-surface-hover);
   border-color: var(--iquji-color-control-hover-border);
 }
 
@@ -111,8 +111,8 @@
 }
 
 .iquji-tag--interactive[data-selected="true"][data-tone="neutral"] {
-  background: color-mix(in srgb, var(--iquji-color-text) 9%, var(--iquji-color-surface));
-  border-color: var(--iquji-color-border-strong);
+  background: color-mix(in srgb, var(--iquji-color-text) 9%, var(--iquji-appearance-surface));
+  border-color: var(--iquji-appearance-border-strong);
   color: var(--iquji-color-text);
 }
 
@@ -126,7 +126,7 @@
 
 .iquji-tag--interactive:focus-visible {
   outline: var(--iquji-focus-ring);
-  outline-offset: 2px;
+  outline-offset: var(--iquji-focus-offset);
 }
 
 .iquji-tag[data-disabled="true"],

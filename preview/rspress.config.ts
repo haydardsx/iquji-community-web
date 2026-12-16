@@ -18,6 +18,16 @@ export default defineConfig({
   siteOrigin: origin,
   sitemap: { siteUrl: origin },
   builderConfig: {
+    html: {
+      tags: [
+        {
+          tag: "script",
+          append: false,
+          head: true,
+          children: `(()=>{const root=document.documentElement;const apply=()=>{const theme=root.classList.contains("rp-dark")?"dark":"light";if(root.dataset.theme!==theme)root.dataset.theme=theme;root.style.colorScheme=theme;};apply();new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:["class"]});})();`,
+        },
+      ],
+    },
     resolve: {
       alias: {
         // 本地 Query 包和预览共用同一个 React Query 上下文。

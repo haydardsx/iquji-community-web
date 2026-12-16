@@ -12,9 +12,9 @@
 
 .iquji-timeline__item {
   display: grid;
-  gap: 10px;
+  gap: var(--iquji-density-space-2-5);
   grid-template-columns: 20px minmax(0, 1fr);
-  padding-bottom: var(--iquji-space-4);
+  padding-bottom: var(--iquji-density-space-4);
   position: relative;
 }
 
@@ -23,25 +23,27 @@
 }
 
 .iquji-timeline__item:not(:last-child)::before {
-  border-left: 1px solid var(--iquji-color-border-strong);
+  border-left: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border-strong);
   bottom: 0;
   content: "";
+  /* 与 20px 标记居中对齐的光学偏移，不参与间距刻度映射。 */
   left: 9px;
   position: absolute;
+  /* 从 20px 标记下方留出 2px 间隙。 */
   top: 22px;
 }
 
 .iquji-timeline__marker {
   align-items: center;
   background: var(--iquji-color-neutral-fill);
-  border-radius: 999px;
+  border-radius: var(--iquji-radius-pill);
   color: var(--iquji-color-neutral-text);
   display: inline-flex;
   height: 20px;
   justify-content: center;
   position: relative;
   width: 20px;
-  z-index: 1;
+  z-index: var(--iquji-z-content, 1);
 }
 
 .iquji-timeline__item[data-tone="info"] .iquji-timeline__marker {
@@ -71,7 +73,7 @@
 .iquji-timeline__heading {
   align-items: baseline;
   display: flex;
-  gap: var(--iquji-space-2);
+  gap: var(--iquji-density-space-2);
   justify-content: space-between;
   min-width: 0;
 }
@@ -79,7 +81,7 @@
 .iquji-timeline__title {
   color: var(--iquji-color-text);
   font-size: var(--iquji-font-size-body-sm);
-  font-weight: 600;
+  font-weight: var(--iquji-font-weight-semibold);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -94,19 +96,19 @@
   color: var(--iquji-color-muted);
   font-size: var(--iquji-font-size-body-sm);
   line-height: var(--iquji-line-height-body-sm);
-  margin-top: 2px;
+  margin-top: var(--iquji-density-space-0-5);
   overflow-wrap: anywhere;
 }
 
 .iquji-timeline__status {
   color: var(--iquji-color-muted);
   font-size: var(--iquji-font-size-caption);
-  margin-top: var(--iquji-space-1);
+  margin-top: var(--iquji-density-space-1);
 }
 
 .iquji-timeline__empty {
   color: var(--iquji-color-muted);
   font-size: var(--iquji-font-size-body-sm);
   margin: 0;
-  padding: var(--iquji-space-3) 0;
+  padding: var(--iquji-density-space-3) 0;
 }

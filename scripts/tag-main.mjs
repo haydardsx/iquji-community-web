@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { packages } from "./package.mjs";
+import { packageName, packages } from "./package.mjs";
 
 const repo = "repos/haydardsx/iquji-community-web";
 const stable = /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
@@ -38,7 +38,7 @@ export async function checkMainTag(tag, revision, request = api) {
       throw new Error(`${directory} 的包清单不是预期的发布文件`);
     }
     const manifest = JSON.parse(Buffer.from(data.content, "base64").toString("utf8"));
-    if (manifest.private || manifest.name !== `@iquji-community/web-${directory}` || tag !== `v${manifest.version}`) {
+    if (manifest.private || manifest.name !== packageName(directory) || tag !== `v${manifest.version}`) {
       throw new Error(`${directory} 的包身份或版本不符`);
     }
   }
