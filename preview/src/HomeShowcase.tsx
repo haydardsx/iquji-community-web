@@ -1,29 +1,24 @@
 import {
-  IconButton,
-  IqujiButton,
-  IqujiDataTable,
+  IqujiBadge,
+  IqujiIconButton,
   IqujiSwitch,
-  StatusBadge,
 } from "@iquji-community/web-component";
+import { IqujiDataTable } from "@iquji-community/web-component/data-table";
 import { IqujiIcon } from "@iquji-community/web-icons";
 import { useState } from "react";
-import {
-  CATEGORIES,
-  type CommunityPackage,
-  type ComponentCategory,
-} from "./catalog";
-import { CATEGORY_METADATA } from "./i18n/locales";
+import type { CommunityPackage } from "./catalog";
+import { componentGroups } from "./navigation";
+
 import "@iquji-community/web-theme/tokens.css";
 import "@iquji-community/web-component/styles.css";
 
 type HomeShowcaseProps = {
   language: "en" | "zh";
+
   packages: { id: CommunityPackage; description: string }[];
   examples: {
     id: string;
     name: string;
-    category: ComponentCategory;
-    packageId: CommunityPackage;
   }[];
 };
 
@@ -45,14 +40,12 @@ function WorkbenchPreview({ language }: Pick<HomeShowcaseProps, "language">) {
       <div className="home-workbench__bar">
         <IqujiIcon decorative name="layout-dashboard" size={15} />
         {chinese ? "项目工作台" : "Project workbench"}
-        <StatusBadge tone="positive">
-          {chinese ? "已同步" : "Synced"}
-        </StatusBadge>
+        <IqujiBadge tone="success">{chinese ? "已同步" : "Synced"}</IqujiBadge>
       </div>
       <div className="home-workbench__body">
         <div className="home-workbench__toolbar">
           <strong>{chinese ? "项目" : "Projects"}</strong>
-          <IconButton
+          <IqujiIconButton
             compact
             aria-expanded={showDetails}
             label={chinese ? "表格说明" : "About this table"}
@@ -86,13 +79,13 @@ function WorkbenchPreview({ language }: Pick<HomeShowcaseProps, "language">) {
               header: chinese ? "状态" : "Status",
               cell: ({ row }) =>
                 row.original.active ? (
-                  <StatusBadge tone="neutral">
+                  <IqujiBadge tone="neutral">
                     {chinese ? "进行中" : "In progress"}
-                  </StatusBadge>
+                  </IqujiBadge>
                 ) : (
-                  <StatusBadge tone="positive">
+                  <IqujiBadge tone="success">
                     {chinese ? "已完成" : "Complete"}
-                  </StatusBadge>
+                  </IqujiBadge>
                 ),
             },
           ]}
@@ -122,9 +115,7 @@ export default function HomeShowcase({
 }: HomeShowcaseProps) {
   const chinese = language === "zh";
   const base = chinese ? "/zh/" : "/";
-  const [category, setCategory] = useState<ComponentCategory | "all">("all");
-  const groups = category === "all" ? CATEGORIES : [category];
-
+  const [query, setQuery] = useState("");
   return (
     <main className="community-home" id="main-content">
       <section className="community-home__hero">
@@ -145,15 +136,32 @@ export default function HomeShowcase({
               {chinese ? "浏览组件" : "Browse components"}
               <IqujiIcon decorative name="arrow-down" size={15} />
             </a>
-            <a className="community-home__button" href={`${base}component`}>
+            <a className="community-home__button" href={`${base}start`}>
               {chinese ? "快速开始" : "Get started"}
               <IqujiIcon decorative name="arrow-right" size={15} />
             </a>
           </div>
         </div>
-        <WorkbenchPreview language={language} />
+        <div className="home-demo">
+          <WorkbenchPreview language={language} />
+          <a href={`${base}review-full`}>
+            {chinese ? "打开文档审阅工作台" : "Open the document workbench"}
+            <IqujiIcon decorative name="arrow-right" size={16} />
+          </a>
+        </div>
       </section>
-
+      <nav
+        className="home-guides"
+        aria-label={chinese ? "开发指南" : "Developer guides"}
+      >
+        <a href={`${base}consumer`}>
+          {chinese ? "使用组件设计页面" : "Designing pages"}
+        </a>
+        <a href={`${base}patterns`}>{chinese ? "页面示例" : "Page examples"}</a>
+        <a href={`${base}example-theme-preferences`}>
+          {chinese ? "主题与显示密度" : "Theme and density"}
+        </a>
+      </nav>
       <section className="community-home__section" aria-labelledby="packages">
         <h2 id="packages">{chinese ? "软件包" : "Packages"}</h2>
         <div className="community-home__packages">
@@ -167,7 +175,9 @@ export default function HomeShowcase({
                 <IqujiIcon decorative name={packageIcons[id]} size={18} />
               </span>
               <div>
-                <strong>web-{id}</strong>
+                <strong>
+                  web-{id === "appearance" ? "theme-appearance" : id}
+                </strong>
                 <p>{description}</p>
               </div>
               <IqujiIcon
@@ -183,51 +193,50 @@ export default function HomeShowcase({
 
       <section className="community-home__section" aria-labelledby="components">
         <h2 id="components">{chinese ? "组件目录" : "Component catalog"}</h2>
-        <div className="community-home__filters">
-          <IqujiButton
-            aria-pressed={category === "all"}
-            onClick={() => setCategory("all")}
-            variant="secondary"
-          >
-            {chinese ? "全部" : "All"}
-          </IqujiButton>
-          {CATEGORIES.map((item) => (
-            <IqujiButton
-              key={item}
-              aria-pressed={category === item}
-              onClick={() => setCategory(item)}
-              variant="secondary"
-            >
-              <IqujiIcon
-                decorative
-                name={CATEGORY_METADATA[item].iconName}
-                size={15}
-              />
-              {CATEGORY_METADATA[item][chinese ? "nameZh" : "nameEn"]}
-            </IqujiButton>
-          ))}
-        </div>
+        <input
+          type="search"
+          value={query}
+          aria-label={chinese ? "筛选组件" : "Filter components"}
+          placeholder={chinese ? "筛选组件" : "Filter components"}
+          onChange={(e) => setQuery(e.currentTarget.value)}
+        />
         <div className="community-home__groups">
-          {groups.map((item) => (
-            <section key={item} className="community-home__group">
-              <h3>{CATEGORY_METADATA[item][chinese ? "nameZh" : "nameEn"]}</h3>
-              <ul>
-                {examples
-                  .filter((example) => example.category === item)
-                  .map((example) => (
-                    <li key={example.id}>
-                      <a
-                        href={`${base}${example.packageId}#example-${example.id}`}
-                      >
-                        {example.name}{" "}
-                        <IqujiIcon decorative name="chevron-right" size={14} />
-                      </a>
-                    </li>
-                  ))}
-              </ul>
-            </section>
-          ))}
+          {componentGroups.map(([label, ids]) => {
+            const items = ids
+              .map((id) => examples.find((ex) => ex.id === id))
+              .filter(
+                (item) =>
+                  item &&
+                  `${item.id} ${item.name}`
+                    .toLowerCase()
+                    .includes(query.toLowerCase()),
+              );
+            return (
+              items.length > 0 && (
+                <section key={label[1]} className="community-home__group">
+                  <h3>{label[chinese ? 0 : 1]}</h3>
+                  <ul>
+                    {items.map(
+                      (item) =>
+                        item && (
+                          <li key={item.id}>
+                            <a href={`${base}example-${item.id}`}>
+                              {item.name}
+                            </a>
+                          </li>
+                        ),
+                    )}
+                  </ul>
+                </section>
+              )
+            );
+          })}
         </div>
+        <p className="home-empty">
+          {chinese
+            ? "没有匹配的组件。试试顶部的全站搜索。"
+            : "No matches. Try searching all docs above."}
+        </p>
       </section>
     </main>
   );

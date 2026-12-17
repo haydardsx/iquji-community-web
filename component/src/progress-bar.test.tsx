@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { IqujiProgressBar } from "./progress-bar.js";
+import { IqujiProgressBar } from "./data-display/progress-bar.js";
 
 test("确定进度暴露正式 aria 数值并裁剪越界值", () => {
   const markup = renderToStaticMarkup(

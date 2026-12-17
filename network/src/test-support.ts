@@ -1,14 +1,14 @@
-import type { FetchImplementation } from "./index.js";
+import type { IqujiFetchImplementation } from "./http-transport.js";
 
-export type FetchRecord = {
+export type IqujiFetchRecord = {
   request: Request;
 };
 
-export function createFetchRecorder(
+export function createIqujiFetchRecorder(
   responder: (request: Request) => Response | Promise<Response>,
 ) {
-  const records: FetchRecord[] = [];
-  const fetchImplementation: FetchImplementation = async (input, init) => {
+  const records: IqujiFetchRecord[] = [];
+  const fetchImplementation: IqujiFetchImplementation = async (input, init) => {
     const request = new Request(input, init);
     records.push({ request });
     return responder(request);

@@ -2,10 +2,10 @@ import { afterEach, expect, test } from "bun:test";
 import { fileURLToPath } from "node:url";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
-import { IqujiDesktopRail } from "./desktop-rail.js";
-import { IqujiDrawer } from "./drawer.js";
-import { IqujiOverlayProvider } from "./overlay-layer.js";
-import { IqujiDialog } from "./overlays.js";
+import { IqujiNavigationRail } from "./navigation/rail.js";
+import { IqujiDrawer } from "./overlays/drawer.js";
+import { IqujiOverlayProvider } from "./internal/overlay/overlay-layer.js";
+import { IqujiDialog } from "./overlays/overlays.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -63,7 +63,7 @@ test("图标栏分隔线可隐藏和恢复，保持宽度与导航行为", async
   const render = async (showDivider?: boolean) => {
     await act(async () => {
       root.render(
-        createElement(IqujiDesktopRail, {
+        createElement(IqujiNavigationRail, {
           items: [
             {
               icon: createElement("span", null, "D"),
@@ -170,3 +170,32 @@ for (const kind of ["抽屉", "对话框"] as const) {
     }
   });
 }
+
+test.each([
+  ["compact", "36px"],
+  ["standard", "44px"],
+  ["spacious", "52px"],
+])("独立主题作用域内的表单与操作控件同高 %s", async (density, height) => {
+  await applyStyles("@iquji-community/web-theme/tokens.css");
+  await applyStyles("@iquji-community/web-component/core.css");
+  const host = document.createElement("section");
+  host.dataset.iqujiThemeScope = "";
+  host.dataset.density = density;
+  document.body.append(host);
+  for (const [tag, name] of [
+    ["button", "button"],
+    ["a", "button-link"],
+    ["fieldset", "segmented"],
+    ["div", "tabs tabs--segmented"],
+    ["input", "input"],
+    ["button", "select"],
+    ["button", "date-picker"],
+  ] as const) {
+    const item = document.createElement(tag);
+    item.className = name.split(" ").map((part) => "iquji-" + part).join(" ");
+    host.append(item);
+    const style = getComputedStyle(item);
+    expect(style.boxSizing).toBe("border-box");
+    expect(style.height || style.minHeight).toBe(height);
+  }
+});

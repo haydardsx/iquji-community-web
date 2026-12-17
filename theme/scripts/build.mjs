@@ -1,3 +1,4 @@
+import { IQUJI_TOKENS } from "../src/tokens.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,14 +7,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = path.join(root, "src");
 const outdir = path.join(root, "dist");
 fs.rmSync(outdir, { recursive: true, force: true });
-const entrypoints = [
-  path.join(
-    source,
-    fs.existsSync(path.join(source, "index.tsx")) ? "index.tsx" : "index.ts",
-  ),
-];
-if (fs.existsSync(path.join(source, "test-support.ts")))
-  entrypoints.push(path.join(source, "test-support.ts"));
+const entrypoints = ["index.tsx", "tokens.ts"].map((file) =>
+  path.join(source, file),
+);
 const built = await Bun.build({
   entrypoints,
   outdir,
@@ -49,3 +45,8 @@ for (const stylesheet of ["styles.css", "tokens.css"]) {
   if (!styles.success)
     throw new AggregateError(styles.logs, "CSS 产物构建失败");
 }
+
+fs.writeFileSync(
+  path.join(outdir, "tokens.json"),
+  JSON.stringify(IQUJI_TOKENS, null, 2) + "\n",
+);

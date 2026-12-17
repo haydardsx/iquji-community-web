@@ -1,8 +1,10 @@
-:root {
+/* Generated from theme/src/tokens.ts by bun run generate. */
+:root,
+[data-iquji-theme-scope] {
   color-scheme: light;
-  --iquji-font-sans:
-    Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --iquji-workbench-toolbar-height: var(--iquji-density-control-height);
+  --iquji-workbench-divider-size: 10px;
+  --iquji-font-sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --iquji-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --iquji-color-canvas: #f8f9f7;
   --iquji-color-surface: #ffffff;
@@ -15,18 +17,17 @@
   --iquji-color-inverse-text: #ffffff;
   --iquji-color-border: rgb(0 0 0 / 6%);
   --iquji-color-border-strong: rgb(0 0 0 / 12%);
-  /* 输入控件使用独立的中性描边，聚焦时不叠加品牌色粗环。 */
-  --iquji-color-control-border: #d8dce2;
-  --iquji-color-control-hover-border: #abb1bb;
-  --iquji-color-control-focus-border: #737b88;
-  --iquji-control-focus-shadow: 0 0 0 1px rgb(55 65 81 / 12%);
+  --iquji-color-control-border: #767e89;
+  --iquji-color-control-hover-border: #525b67;
+  --iquji-color-control-focus-border: #8c1c21;
+  --iquji-control-focus-shadow: 0 0 0 1px var(--iquji-color-focus);
   --iquji-color-sidebar: #191b20;
   --iquji-color-sidebar-active: #2b2e35;
-  --iquji-color-accent: #cf2634;
-  --iquji-color-accent-strong: #a71928;
+  --iquji-color-accent: #8c1c21;
+  --iquji-color-accent-strong: #721317;
   --iquji-color-accent-contrast: #ffffff;
-  --iquji-color-accent-soft: #f7e9ea;
-  --iquji-color-selection: rgb(207 38 52 / 18%);
+  --iquji-color-accent-soft: #faedec;
+  --iquji-color-selection: rgb(140 28 33 / 18%);
   --iquji-color-highlight-yellow: #fef08a;
   --iquji-color-highlight-green: #bbf7d0;
   --iquji-color-highlight-blue: #bfdbfe;
@@ -37,11 +38,10 @@
   --iquji-color-terminal-border: #2f333c;
   --iquji-color-terminal-cursor: #e4515d;
   --iquji-color-terminal-selection: rgb(228 81 93 / 35%);
-  /* 填充操作色独立于阅读用强调色，深色主题也保持红底白字与足够对比度。 */
-  --iquji-color-action-primary: #cf2634;
-  --iquji-color-action-primary-hover: #a71928;
-  --iquji-color-action-danger: #8e2029;
-  --iquji-color-action-danger-hover: #701923;
+  --iquji-color-action-primary: #8c1c21;
+  --iquji-color-action-primary-hover: #721317;
+  --iquji-color-action-danger: #b31e31;
+  --iquji-color-action-danger-hover: #951629;
   --iquji-color-action-contrast: #ffffff;
   --iquji-color-neutral-fill: #eceef1;
   --iquji-color-neutral-text: #5f646d;
@@ -58,9 +58,8 @@
   --iquji-color-critical-text: #8e2029;
   --iquji-color-critical-border: #e6babc;
   --iquji-color-disabled-fill: #e4e6e9;
-  --iquji-color-disabled-text: #777c84;
+  --iquji-color-disabled-text: #585f69;
   --iquji-color-overlay: rgb(20 22 26 / 52%);
-
   --iquji-appearance-surface: var(--iquji-color-surface);
   --iquji-appearance-surface-raised: var(--iquji-color-surface-raised);
   --iquji-appearance-surface-muted: var(--iquji-color-surface-muted);
@@ -74,6 +73,12 @@
   --iquji-surface-backdrop-filter: none;
   --iquji-border-style: solid;
   --iquji-border-width: 1px;
+  --iquji-control-shadow: none;
+  --iquji-field-shadow: none;
+  --iquji-control-sheen: none;
+  --iquji-control-edge: transparent;
+  --iquji-surface-sheen: none;
+  --iquji-canvas-image: none;
   --iquji-focus-offset: 2px;
   --iquji-focus-offset-wide: 3px;
   --iquji-font-size-terminal: var(--iquji-font-size-body-md);
@@ -91,8 +96,6 @@
   --iquji-motion-pulse: 1.6s;
   --iquji-motion-notification: 320ms;
   --iquji-ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
-
-  /* 字号与行高成对提供，正文放宽便于阅读，标题收紧避免松散。 */
   --iquji-font-size-micro: 11px;
   --iquji-font-size-caption: 12px;
   --iquji-font-size-body-sm: 13px;
@@ -123,8 +126,6 @@
   --iquji-font-weight-medium: 500;
   --iquji-font-weight-semibold: 600;
   --iquji-font-weight-bold: 700;
-
-  /* 基础间距单位为 4px，带半档用于紧凑的桌面界面。 */
   --iquji-space-0-5: 2px;
   --iquji-space-1: 4px;
   --iquji-space-1-5: 6px;
@@ -184,7 +185,6 @@
   --iquji-radius-control: var(--iquji-radius-md);
   --iquji-radius-panel: var(--iquji-radius-lg);
   --iquji-radius-overlay: var(--iquji-radius-xl);
-  /* 浮层阴影。 */
   --iquji-shadow-surface: 0 1px 2px rgb(0 0 0 / 2%);
   --iquji-shadow-control: 0 1px 3px rgb(24 27 33 / 10%);
   --iquji-shadow-edge-start: 2px 0 6px rgb(0 0 0 / 5%);
@@ -198,7 +198,7 @@
   --iquji-ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --iquji-ease-enter: cubic-bezier(0, 0, 0, 1);
   --iquji-ease-exit: cubic-bezier(0.3, 0, 1, 1);
-  --iquji-focus-ring: 3px solid rgb(207 38 52 / 24%);
+  --iquji-focus-ring: 2px solid var(--iquji-color-focus);
   --iquji-z-content: 1;
   --iquji-z-sticky: 10;
   --iquji-z-shell: 20;
@@ -207,9 +207,11 @@
   --iquji-z-window: 1000;
   --iquji-z-popover: 1200;
   --iquji-z-toast: 2100;
+  --iquji-color-focus: #8c1c21;
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+[data-iquji-theme-scope][data-theme="dark"] {
   color-scheme: dark;
   --iquji-color-canvas: #111216;
   --iquji-color-surface: #191b20;
@@ -222,14 +224,13 @@
   --iquji-color-inverse-text: #191b20;
   --iquji-color-border: rgb(255 255 255 / 6%);
   --iquji-color-border-strong: rgb(255 255 255 / 12%);
-  --iquji-color-control-border: #424750;
-  --iquji-color-control-hover-border: #626a77;
-  --iquji-color-control-focus-border: #a1a9b6;
-  --iquji-control-focus-shadow: 0 0 0 1px rgb(195 204 218 / 16%);
+  --iquji-color-control-border: #7e8896;
+  --iquji-color-control-hover-border: #a6b0bf;
+  --iquji-color-control-focus-border: #ffaaa9;
   --iquji-color-sidebar: #111216;
   --iquji-color-sidebar-active: #292c33;
-  --iquji-color-accent: #e4515d;
-  --iquji-color-accent-strong: #f0717b;
+  --iquji-color-accent: #ff979a;
+  --iquji-color-accent-strong: #ffb5b8;
   --iquji-color-accent-contrast: #17181c;
   --iquji-color-accent-soft: #3b2227;
   --iquji-color-selection: rgb(240 113 123 / 32%);
@@ -238,11 +239,6 @@
   --iquji-color-highlight-blue: #1d3557;
   --iquji-color-highlight-purple: #382c5c;
   --iquji-color-highlight-pink: #52283a;
-  --iquji-color-terminal-bg: #101216;
-  --iquji-color-terminal-text: #e1e4ea;
-  --iquji-color-terminal-border: #2f333c;
-  --iquji-color-terminal-cursor: #e4515d;
-  --iquji-color-terminal-selection: rgb(228 81 93 / 35%);
   --iquji-color-neutral-fill: #2b2e35;
   --iquji-color-neutral-text: #c7cbd2;
   --iquji-color-info-fill: #172b48;
@@ -257,10 +253,9 @@
   --iquji-color-critical-fill: #402126;
   --iquji-color-critical-text: #f3a2a9;
   --iquji-color-critical-border: #7b3940;
-  --iquji-color-disabled-fill: #e4e6e9;
-  --iquji-color-disabled-text: #777d87;
+  --iquji-color-disabled-fill: #33373f;
+  --iquji-color-disabled-text: #a7aeb8;
   --iquji-color-overlay: rgb(0 0 0 / 68%);
-
   --iquji-shadow-surface: 0 1px 2px rgb(0 0 0 / 10%);
   --iquji-shadow-control: 0 1px 3px rgb(0 0 0 / 28%);
   --iquji-shadow-edge-start: 2px 0 6px rgb(0 0 0 / 18%);
@@ -268,10 +263,11 @@
   --iquji-shadow-raised: 0 4px 16px rgb(0 0 0 / 16%);
   --iquji-shadow-overlay: 0 10px 32px rgb(0 0 0 / 24%);
   --iquji-shadow-modal: 0 16px 48px rgb(0 0 0 / 30%);
-  --iquji-focus-ring: 3px solid rgb(240 113 123 / 38%);
+  --iquji-color-focus: #ffaaa9;
 }
 
-:root[data-density="compact"] {
+:root[data-density="compact"],
+[data-iquji-theme-scope][data-density="compact"] {
   --iquji-density-scale: 0.85;
   --iquji-control-height: 36px;
   --iquji-control-height-compact: 32px;
@@ -284,7 +280,8 @@
   --iquji-density-navigation-row-height: 36px;
 }
 
-:root[data-density="spacious"] {
+:root[data-density="spacious"],
+[data-iquji-theme-scope][data-density="spacious"] {
   --iquji-density-scale: 1.2;
   --iquji-control-height: 52px;
   --iquji-control-height-compact: 44px;
@@ -298,7 +295,8 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
+  :root:not([data-theme]),
+  [data-iquji-theme-scope]:not([data-theme]) {
     color-scheme: dark;
     --iquji-color-canvas: #111216;
     --iquji-color-surface: #191b20;
@@ -311,14 +309,13 @@
     --iquji-color-inverse-text: #191b20;
     --iquji-color-border: rgb(255 255 255 / 6%);
     --iquji-color-border-strong: rgb(255 255 255 / 12%);
-    --iquji-color-control-border: #424750;
-    --iquji-color-control-hover-border: #626a77;
-    --iquji-color-control-focus-border: #a1a9b6;
-    --iquji-control-focus-shadow: 0 0 0 1px rgb(195 204 218 / 16%);
+    --iquji-color-control-border: #7e8896;
+    --iquji-color-control-hover-border: #a6b0bf;
+    --iquji-color-control-focus-border: #ffaaa9;
     --iquji-color-sidebar: #111216;
     --iquji-color-sidebar-active: #292c33;
-    --iquji-color-accent: #e4515d;
-    --iquji-color-accent-strong: #f0717b;
+    --iquji-color-accent: #ff979a;
+    --iquji-color-accent-strong: #ffb5b8;
     --iquji-color-accent-contrast: #17181c;
     --iquji-color-accent-soft: #3b2227;
     --iquji-color-selection: rgb(240 113 123 / 32%);
@@ -327,11 +324,6 @@
     --iquji-color-highlight-blue: #1d3557;
     --iquji-color-highlight-purple: #382c5c;
     --iquji-color-highlight-pink: #52283a;
-    --iquji-color-terminal-bg: #101216;
-    --iquji-color-terminal-text: #e1e4ea;
-    --iquji-color-terminal-border: #2f333c;
-    --iquji-color-terminal-cursor: #e4515d;
-    --iquji-color-terminal-selection: rgb(228 81 93 / 35%);
     --iquji-color-neutral-fill: #2b2e35;
     --iquji-color-neutral-text: #c7cbd2;
     --iquji-color-info-fill: #172b48;
@@ -346,10 +338,9 @@
     --iquji-color-critical-fill: #402126;
     --iquji-color-critical-text: #f3a2a9;
     --iquji-color-critical-border: #7b3940;
-    --iquji-color-disabled-fill: #e4e6e9;
-    --iquji-color-disabled-text: #777d87;
+    --iquji-color-disabled-fill: #33373f;
+    --iquji-color-disabled-text: #a7aeb8;
     --iquji-color-overlay: rgb(0 0 0 / 68%);
-
     --iquji-shadow-surface: 0 1px 2px rgb(0 0 0 / 10%);
     --iquji-shadow-control: 0 1px 3px rgb(0 0 0 / 28%);
     --iquji-shadow-edge-start: 2px 0 6px rgb(0 0 0 / 18%);
@@ -357,15 +348,19 @@
     --iquji-shadow-raised: 0 4px 16px rgb(0 0 0 / 16%);
     --iquji-shadow-overlay: 0 10px 32px rgb(0 0 0 / 24%);
     --iquji-shadow-modal: 0 16px 48px rgb(0 0 0 / 30%);
-    --iquji-focus-ring: 3px solid rgb(240 113 123 / 38%);
+    --iquji-color-focus: #ffaaa9;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root {
+  :root,
+  [data-iquji-theme-scope] {
     --iquji-motion-control: 0.01ms;
     --iquji-motion-overlay: 0.01ms;
     --iquji-motion-route: 0.01ms;
     --iquji-motion-notification: 0.01ms;
+    --iquji-motion-spin: 0.01ms;
+    --iquji-motion-progress: 0.01ms;
+    --iquji-motion-pulse: 0.01ms;
   }
 }

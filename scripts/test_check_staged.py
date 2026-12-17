@@ -1,146 +1,149 @@
-"""以真实 Git 提交验证暂存快照、钩子顺序和失败结果。"""
+"""模拟 Git 的只读结果和隔离检出过程，测试不创建仓库或写入 Git 对象。"""
 
-import json
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, call, patch
 
 
-ROOT = Path(__file__).resolve().parents[1]
-CI = """from pathlib import Path
-import subprocess
-import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_staged as staged
+import check_subjects as subjects
 
-if (Path('example.txt').read_text() != 'accepted\\n'
-        or Path('untracked.txt').exists()
-        or subprocess.check_output(['git', 'status', '--porcelain']).strip()):
-    sys.exit('staged fixture rejected')
-"""
+
+HEAD = "1" * 40
+TREE = "2" * 40
+COMMIT = "3" * 40
+BRANCH = "test/staged-checks"
+SNAPSHOT = Path("snapshot")
 
 
 class StagedCheckTests(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.TemporaryDirectory(prefix="staged-check-test-")
-        self.addCleanup(self.directory.cleanup)
-        self.repo = Path(self.directory.name)
-        self.env = os.environ.copy()
-        local_variables = subprocess.check_output(["git", "rev-parse", "--local-env-vars"], text=True)
-        for name in local_variables.splitlines():
-            self.env.pop(name, None)
-        for role in ("AUTHOR", "COMMITTER"):
-            for attribute in ("NAME", "EMAIL", "DATE"):
-                self.env.pop(f"GIT_{role}_{attribute}", None)
-        self.env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull)
-        self.git("init", "--quiet", "--template=", "--initial-branch=feat/staged-checks")
-        self.git("config", "user.name", "IQuji Community")
-        self.git("config", "user.email", "community@iqu.lol")
-        for name in ("scripts/check_staged.py", ".github/scripts/check_subjects.py",
-                     ".github/scripts/community_guard.py", ".github/scripts/release_branch.py"):
-            destination = self.repo / name
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / name, destination)
-        self.tools = self.repo.parent / (self.repo.name + "-tools")
-        self.tools.mkdir()
-        self.addCleanup(shutil.rmtree, self.tools)
-        bun = self.tools / "bun"
-        bun.write_text("#!/bin/sh\nexec python3 scripts/staged_fixture.py\n")
-        bun.chmod(0o755)
-        self.env["PATH"] = str(self.tools) + os.pathsep + self.env["PATH"]
-        self.write("scripts/staged_fixture.py", CI)
-        self.write("example.txt", "original\n")
-        self.write("other.txt", "original\n")
-        self.write("README.md", "[简体中文](README.zh-CN.md)\n")
-        self.write("README.zh-CN.md", "[English](README.md)\n")
-        self.git("add", ".")
-        self.git("commit", "--quiet", "-m", "test(test): prepare staged checks")
-        self.run_command(sys.executable, "scripts/check_staged.py", "--install")
+        self.git = self.start(patch.object(staged, "git"))
+        self.run = self.start(patch.object(subprocess, "run"))
+        self.output = self.start(patch.object(subprocess, "check_output"))
 
-    def run_command(self, *command, check=True, env=None):
-        return subprocess.run(command, cwd=self.repo, env=env or self.env,
-                              capture_output=True, text=True, check=check)
+    def start(self, patcher):
+        self.addCleanup(patcher.stop)
+        return patcher.start()
 
-    def git(self, *args, check=True):
-        return self.run_command("git", *args, check=check)
+    def prepare_snapshot(self, *, tree=TREE, head=HEAD, branch=BRANCH):
+        directory = self.start(patch.object(staged.tempfile, "TemporaryDirectory"))
+        directory.return_value.__enter__.return_value = str(SNAPSHOT)
+        self.start(patch.dict(os.environ, {
+            "GIT_INDEX_FILE": "selected-index", "GIT_DIR": "active-repo", "PATH": "tools",
+        }, clear=True))
 
-    def write(self, name, contents):
-        (self.repo / name).write_text(contents)
+        self.git.side_effect = [
+            BRANCH, HEAD, TREE, "GIT_INDEX_FILE\nGIT_DIR",
+            "", "", "", COMMIT, "",
+            tree, head, branch,
+        ]
 
-    def stage(self, content):
-        self.write("example.txt", content)
-        self.git("add", "example.txt")
+    def test_isolates_staged_snapshot_and_uses_alternate_index_only_for_source(self):
+        self.prepare_snapshot()
+        staged.check_staged()
+        clean = {"PATH": "tools"}
+        identity = dict(clean, GIT_AUTHOR_NAME="IQuji Community", GIT_AUTHOR_EMAIL="community@iqu.lol",
+                        GIT_COMMITTER_NAME="IQuji Community", GIT_COMMITTER_EMAIL="community@iqu.lol")
+        self.assertEqual(self.git.call_args_list, [
+            call("symbolic-ref", "--short", "HEAD"),
+            call("rev-parse", "HEAD"),
+            call("write-tree"),
+            call("rev-parse", "--local-env-vars"),
+            call("clone", "--quiet", "--shared", "--no-checkout", "--template=", "--",
+                 str(staged.ROOT), str(SNAPSHOT), env=clean),
+            call("read-tree", TREE, cwd=SNAPSHOT, env=clean),
+            call("checkout-index", "--all", "--force", cwd=SNAPSHOT, env=clean),
+            call("-c", "commit.gpgsign=false", "commit-tree", TREE, "-p", HEAD,
+                 "-m", "ci(ci): check staged snapshot", cwd=SNAPSHOT, env=identity),
+            call("update-ref", "HEAD", COMMIT, cwd=SNAPSHOT, env=clean),
+            call("write-tree"),
+            call("rev-parse", "HEAD"),
+            call("symbolic-ref", "--short", "HEAD"),
+        ])
+        self.assertEqual(self.run.call_args_list, [
+            call([sys.executable, ".github/scripts/community_guard.py", "--repo", ".",
+                  "--tree", "HEAD", "--since", HEAD], cwd=SNAPSHOT, env=clean, check=True),
+            call(["bun", "install", "--frozen-lockfile"], cwd=SNAPSHOT, env=clean, check=True),
+            call(["bun", "run", "check"], cwd=SNAPSHOT, env=clean, check=True),
+        ])
+        self.assertEqual(os.environ["GIT_INDEX_FILE"], "selected-index")
 
-    def commit_objects(self):
-        return self.git("cat-file", "--batch-all-objects", "--batch-check=%(objecttype)").stdout.splitlines().count("commit")
+    def test_failed_guard_stops_before_dependency_install(self):
+        self.prepare_snapshot()
+        self.run.side_effect = subprocess.CalledProcessError(1, "guard")
+        with self.assertRaises(subprocess.CalledProcessError):
+            staged.check_staged()
+        self.run.assert_called_once()
+        self.assertEqual(self.run.call_args.kwargs["cwd"], SNAPSHOT)
+        self.assertEqual(self.git.call_args.args, ("update-ref", "HEAD", COMMIT))
+        self.assertEqual(self.git.call_args.kwargs["cwd"], SNAPSHOT)
 
-    def test_uses_partially_staged_file_and_ignores_worktree_scripts(self):
-        self.stage("accepted\n")
-        self.write("example.txt", "accepted\nunstaged line\n")
-        self.write("scripts/staged_fixture.py", "raise SystemExit(1)\n")
-        self.write("untracked.txt", "ignored fixture\n")
-        self.git("commit", "--quiet", "-m", "test(test): record only staged content")
-        self.assertEqual(self.git("show", "HEAD:example.txt").stdout, "accepted\n")
-        self.assertEqual((self.repo / "example.txt").read_text(), "accepted\nunstaged line\n")
-        self.assertEqual((self.repo / "scripts/staged_fixture.py").read_text(), "raise SystemExit(1)\n")
+    def test_rejects_changed_branch_head_or_tree_during_validation(self):
+        for change in ({"branch": "test/changed"}, {"head": COMMIT}, {"tree": HEAD}):
+            with self.subTest(change=change):
+                self.prepare_snapshot(**change)
+                with self.assertRaisesRegex(ValueError, "检查期间变化"):
+                    staged.check_staged()
 
-    def test_failed_check_preserves_index_and_creates_no_candidate_commit(self):
-        self.stage("blocked\n")
-        self.write("example.txt", "accepted\n")
-        head, tree, count = self.git("rev-parse", "HEAD").stdout, self.git("write-tree").stdout, self.commit_objects()
-        result = self.git("commit", "-m", "test(test): refuse a failed check", check=False)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("staged fixture rejected", result.stderr)
-        self.assertEqual(self.git("rev-parse", "HEAD").stdout, head)
-        self.assertEqual(self.git("write-tree").stdout, tree)
-        self.assertEqual(self.commit_objects(), count)
+    def check_message(self, title, author="community@iqu.lol", committer="community@iqu.lol"):
+        path = Mock(spec=Path)
+        path.read_text.return_value = title + "\n# comment\n"
+        self.output.side_effect = [
+            title + "\n",
+            f"Example <{author}> 1234567890 +0000\n",
+            f"Example <{committer}> 1234567890 +0000\n",
+        ]
+        subjects.check_message(path)
 
-    def test_respects_the_alternate_index_used_by_git_commit_only(self):
-        self.write("example.txt", "accepted\n")
-        self.write("other.txt", "pending\n")
-        self.git("add", "other.txt")
-        self.git("commit", "--only", "-m", "test(test): check the selected path", "example.txt")
-        self.assertEqual(self.git("show", "HEAD:example.txt").stdout, "accepted\n")
-        self.assertEqual(self.git("show", "HEAD:other.txt").stdout, "original\n")
-        self.assertEqual(self.git("show", ":other.txt").stdout, "pending\n")
+    def test_commit_message_checks_author_committer_and_title(self):
+        for role in ("author", "committer"):
+            with self.subTest(role=role), self.assertRaisesRegex(SystemExit, "maintenance identity"):
+                self.check_message("test(test): verify identity", **{role: "person@example.invalid"})
+        with self.assertRaisesRegex(SystemExit, "Conventional Commits"):
+            self.check_message("fix(ci): fix")
 
-    def test_commit_message_hook_checks_real_author_and_subject(self):
-        self.stage("accepted\n")
-        head = self.git("rev-parse", "HEAD").stdout
-        invalid_author = self.git("commit", "--author", "Example Person <person@example.invalid>",
-                                  "-m", "test(test): verify author identity", check=False)
-        invalid_title = self.git("commit", "-m", "fix(ci): fix", check=False)
-        self.assertNotEqual(invalid_author.returncode, 0)
-        self.assertIn("maintenance identity", invalid_author.stderr)
-        self.assertNotEqual(invalid_title.returncode, 0)
-        self.assertIn("Conventional Commits", invalid_title.stderr)
-        self.assertEqual(self.git("rev-parse", "HEAD").stdout, head)
+    def test_noreply_contributor_identity_and_scopes(self):
+        for title in ("fix(terminal): refresh hidden surface", "test(appearance): verify scoped theme"):
+            self.output.reset_mock()
+            self.check_message(title, author="123+contributor@users.noreply.github.com")
+            self.assertEqual(self.output.call_args_list, [
+                call(["git", "stripspace", "--strip-comments"], input=title + "\n# comment\n", text=True),
+                call(["git", "var", "GIT_AUTHOR_IDENT"], text=True),
+                call(["git", "var", "GIT_COMMITTER_IDENT"], text=True),
+            ])
 
     def test_pull_request_checks_its_branch_and_each_commit_title(self):
-        base = self.git("rev-parse", "HEAD").stdout.strip()
-        self.stage("accepted\n")
-        self.git("commit", "--quiet", "-m", "test(test): verify the pull request")
-        head = self.git("rev-parse", "HEAD").stdout.strip()
-        path = self.repo / "event.json"
-        event = {"pull_request": {"base": {"ref": "main", "sha": base}, "head": {"ref": "test/staged-checks", "sha": head},
-                                 "title": "test(test): verify the pull request"}}
-        environment = dict(self.env, GITHUB_EVENT_PATH=str(path), GITHUB_SHA=head, GITHUB_EVENT_NAME="pull_request")
-        command = (sys.executable, ".github/scripts/check_subjects.py")
-        path.write_text(json.dumps(event))
-        self.run_command(*command, env=environment)
-        for invalid_branch in ("reviewed/abcdef", "feat/uppercase-Slug", "test/" + "s" * 60):
-            event["pull_request"]["head"]["ref"] = invalid_branch
-            path.write_text(json.dumps(event))
-            self.assertNotEqual(self.run_command(*command, env=environment, check=False).returncode, 0)
+        pull = {"base": {"ref": "main", "sha": HEAD}, "head": {"ref": BRANCH, "sha": COMMIT},
+                "title": "test(test): verify the pull request"}
+        event = {"pull_request": pull}
+        self.output.return_value = b"test(test): verify fixture\0"
+        subjects.check_event("pull_request", event, HEAD)
+        self.output.assert_called_once_with(["git", "log", "--no-merges", "-z", "--format=%s",
+                                             HEAD + ".." + COMMIT, "--"])
+        self.output.return_value += b"fix(ci): fix\0"
+        with self.assertRaisesRegex(SystemExit, "Conventional Commits"):
+            subjects.check_event("pull_request", event, HEAD)
+        for branch in ("reviewed/abcdef", "feat/uppercase-Slug", "test/" + "s" * 60):
+            pull["head"]["ref"] = branch
+            with self.subTest(branch=branch), self.assertRaisesRegex(SystemExit, "Use a branch"):
+                subjects.check_event("pull_request", event, HEAD)
 
     def test_installer_preserves_an_existing_hook(self):
-        hook = self.repo / ".git/hooks/pre-commit"
-        hook.write_text("#!/bin/sh\nexit 0\n")
-        result = self.run_command(sys.executable, "scripts/check_staged.py", "--install", check=False)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(hook.read_text(), "#!/bin/sh\nexit 0\n")
+        with tempfile.TemporaryDirectory() as temp, patch.object(staged, "ROOT", Path(temp)):
+            self.git.side_effect = ["pre-commit", "commit-msg"]
+            self.run.return_value.returncode = 1
+            hook = Path(temp) / "pre-commit"
+            hook.write_text("#!/bin/sh\nexit 0\n")
+            with self.assertRaisesRegex(ValueError, "已有 pre-commit"):
+                staged.install()
+            self.assertEqual(hook.read_text(), "#!/bin/sh\nexit 0\n")
+            self.assertFalse((Path(temp) / "commit-msg").exists())
 
 
 if __name__ == "__main__":

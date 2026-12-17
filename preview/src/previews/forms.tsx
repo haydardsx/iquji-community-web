@@ -1,5 +1,5 @@
 import {
-  formatCalendarDate,
+  formatIqujiCalendarDate,
   IqujiCalendar,
   IqujiCheckbox,
   IqujiColorPicker,
@@ -14,7 +14,7 @@ import {
   IqujiSwitch,
   IqujiTextarea,
   normalizeIqujiColor,
-  parseCalendarDate,
+  parseIqujiCalendarDate,
 } from "@iquji-community/web-component";
 import { useIqujiLocale } from "@iquji-community/web-i18n";
 import { useState } from "react";
@@ -254,7 +254,7 @@ function CalendarPreview() {
   const text = usePreviewText();
   const { locale } = useIqujiLocale();
   const [value, setValue] = useState<string | null>("2030-01-15");
-  const parsed = parseCalendarDate(value);
+  const parsed = parseIqujiCalendarDate(value);
   return (
     <div className="catalog-preview-stack">
       <IqujiCalendar
@@ -275,7 +275,7 @@ function CalendarPreview() {
         {value ?? text("未选择", "None selected")}
         {text("，解析后格式化：", ". Parsed date: ")}
         {parsed
-          ? formatCalendarDate(parsed)
+          ? formatIqujiCalendarDate(parsed)
           : text("无有效日期", "No valid date")}
       </p>
     </div>

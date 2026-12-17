@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { IqujiBadge } from "./feedback.js";
+import { IqujiBadge } from "./feedback/feedback.js";
 
 test("状态圆点保留语义颜色和可访问名称，不生成额外文字", () => {
   const html = renderToStaticMarkup(

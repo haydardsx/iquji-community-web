@@ -1,0 +1,142 @@
+.pattern-example .catalog-preview {
+  padding: 0;
+  min-height: 0;
+}
+.pattern-gallery {
+  background: var(--iquji-color-surface);
+  color: var(--iquji-color-text);
+  font-size: var(--iquji-font-size-body-md);
+  line-height: 1.55;
+  border-radius: var(--iquji-radius-md);
+  border: 1px solid var(--iquji-color-border-strong);
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.pattern-picker {
+  background: var(--iquji-color-canvas);
+  border-bottom: 1px solid var(--iquji-color-border-strong);
+  border-radius: var(--iquji-radius-md) var(--iquji-radius-md) 0 0;
+  padding: 12px 20px;
+}
+.pattern-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 16px;
+}
+.pattern-stage {
+  padding: 20px;
+}
+.pattern-body strong {
+  font-size: var(--iquji-font-size-body-lg);
+  font-weight: var(--iquji-font-weight-semibold);
+}
+.pattern-gallery .iquji-select {
+  min-width: 0;
+  max-width: 100%;
+}
+.pattern-meta {
+  color: var(--iquji-color-muted);
+  font-size: var(--iquji-font-size-body-sm);
+}
+.pattern-copy {
+  white-space: pre-wrap;
+}
+.pattern-toolbar,
+.pattern-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pattern-toolbar {
+  justify-content: space-between;
+}
+.pattern-toolbar > .iquji-select,
+.pattern-actions > .iquji-select {
+  width: auto;
+}
+.pattern-picker .iquji-select {
+  width: min(220px, 100%);
+}
+.pattern-actions > .iquji-input {
+  min-width: 0;
+  flex: 1 1 160px;
+}
+.pattern-actions .iquji-button {
+  max-width: 100%;
+}
+.pattern-rows {
+  min-width: 0;
+  border-block-start: 1px solid var(--iquji-color-border);
+}
+.pattern-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: start;
+  gap: 12px;
+  background: transparent;
+  border: none;
+  border-block-end: 1px solid var(--iquji-color-border);
+  padding: 12px 8px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  justify-content: space-between;
+}
+.pattern-row:hover {
+  background: var(--iquji-color-surface-hover);
+}
+.pattern-row[aria-current="true"] {
+  color: var(--iquji-color-accent);
+  background: var(--iquji-color-accent-soft);
+}
+.pattern-row:focus-visible,
+.pattern-body:focus-visible {
+  outline: 2px solid var(--iquji-color-focus);
+  outline-offset: -2px;
+}
+.pattern-row .iquji-badge {
+  flex-shrink: 0;
+}
+.pattern-metric {
+  font-size: var(--iquji-font-size-title-lg);
+  font-weight: var(--iquji-font-weight-semibold);
+}
+.pattern-master {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 16px;
+}
+.pattern-master .pattern-body {
+  padding: 8px;
+}
+.pattern-master .pattern-rows {
+  max-height: 250px;
+  overflow: auto;
+}
+.pattern-master .pattern-back {
+  display: none;
+}
+@container (width < 500px) {
+  .pattern-master {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pattern-master[data-reading="true"] .pattern-rows,
+  .pattern-master[data-reading="false"] .pattern-body {
+    display: none;
+  }
+  .pattern-master .pattern-back {
+    display: inline-flex;
+    align-self: start;
+  }
+  .pattern-picker,
+  .pattern-stage {
+    padding: 12px;
+  }
+  .pattern-picker .iquji-select {
+    width: 100%;
+  }
+}

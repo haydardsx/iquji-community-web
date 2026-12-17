@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { IqujiScrollArea } from "./scroll-area.js";
+import { IqujiScrollArea } from "./data-display/scroll-area.js";
 
 test("滚动区域暴露命名区域、可聚焦容器与尺寸", () => {
   const markup = renderToStaticMarkup(

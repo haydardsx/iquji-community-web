@@ -1,0 +1,36 @@
+.iquji-emoji-picker {
+  display: grid;
+  gap: var(--iquji-density-space-inline);
+  width: min(18rem, 78vw);
+  max-width: 100%;
+}
+
+.iquji-emoji-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--iquji-density-space-1);
+  max-height: 15rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.iquji-emoji-picker__grid button {
+  font-size: var(--iquji-font-size-title-md);
+  min-width: 0;
+  padding: 0;
+}
+
+.iquji-emoji-picker__grid button:focus-visible {
+  outline-offset: calc(-1 * var(--iquji-focus-offset));
+}
+
+.iquji-emoji-picker__categories {
+  display: flex;
+  gap: var(--iquji-density-space-1);
+  flex-wrap: wrap;
+}
+
+.iquji-emoji-picker button[aria-pressed="true"] {
+  background: var(--iquji-color-accent-soft);
+  color: var(--iquji-color-accent-strong);
+}

@@ -1,14 +1,19 @@
-import { IqujiButton } from "@iquji-community/web-component";
 import {
-  createThemePrepaintScript,
+  IqujiInput,
+  IqujiSegmentedControl,
+  IqujiSwitch,
+} from "@iquji-community/web-component";
+import {
+  createIqujiThemePrepaintScript,
   IQUJI_THEME_MODES,
   IqujiThemePrepaintScript,
-  parseDensity,
-  parseThemeMode,
-  resolveThemeMode,
+  IqujiThemeProvider,
+  parseIqujiDensity,
+  parseIqujiThemeMode,
+  resolveIqujiThemeMode,
   useIqujiTheme,
 } from "@iquji-community/web-theme";
-import { renderToStaticMarkup } from "react-dom/server";
+
 import type { ComponentPreview } from "../catalog";
 import { usePreviewText } from "../i18n/use-preview-text";
 
@@ -25,64 +30,75 @@ function ThemeDemo() {
     compact: text("紧凑", "Compact"),
     spacious: text("宽松", "Spacious"),
   };
-  const nextMode =
-    IQUJI_THEME_MODES[
-      (IQUJI_THEME_MODES.indexOf(mode) + 1) % IQUJI_THEME_MODES.length
-    ] ?? "light";
-  const script = createThemePrepaintScript({
-    defaultMode: parseThemeMode(nextMode),
-    density: parseDensity(density) ?? "standard",
-  });
-  const prepaintElement = (
-    <IqujiThemePrepaintScript
-      defaultMode={nextMode}
-      density={density}
-      nonce="preview-nonce"
-    />
-  );
-  const prepaintMarkup = renderToStaticMarkup(prepaintElement);
   return (
-    <div className="catalog-preview-stack">
-      <div className="catalog-preview-grid">
-        <IqujiButton onClick={() => setMode(nextMode)} variant="secondary">
-          {text(`切换到${modes[nextMode]}`, `Switch to ${modes[nextMode]}`)}
-        </IqujiButton>
-        <IqujiButton onClick={() => setDensity("compact")} variant="ghost">
-          {densities.compact}
-        </IqujiButton>
-        <IqujiButton onClick={() => setDensity("standard")} variant="ghost">
-          {densities.standard}
-        </IqujiButton>
-        <IqujiButton onClick={() => setDensity("spacious")} variant="ghost">
-          {densities.spacious}
-        </IqujiButton>
-        <span className="catalog-preview-copy">
-          {text(
-            `模式：${modes[mode]}，实际主题：${modes[resolvedTheme]}，密度：${densities[density]}`,
-            `Mode: ${modes[mode]}. Resolved theme: ${modes[resolvedTheme]}. Density: ${densities[density]}.`,
-          )}
-        </span>
-      </div>
-      <p className="catalog-preview-copy">
+    <div className="catalog-preview-stack theme-demo">
+      <strong>{text("主题", "Theme")}</strong>
+      <IqujiSegmentedControl
+        label={text("主题", "Theme")}
+        options={IQUJI_THEME_MODES.map((value) => ({
+          value,
+          label: modes[value],
+        }))}
+        value={mode}
+        onChange={(value) => setMode(parseIqujiThemeMode(value) ?? "system")}
+      />
+      <strong>{text("显示密度", "Density")}</strong>
+      <IqujiSegmentedControl
+        label={text("显示密度", "Density")}
+        options={Object.entries(densities).map(([value, label]) => ({
+          value,
+          label,
+        }))}
+        value={density}
+        onChange={(value) => setDensity(parseIqujiDensity(value) ?? "standard")}
+      />
+      <hr />
+      <IqujiInput
+        aria-label={text("文档名称", "Document name")}
+        defaultValue={text("设计指南", "Design guide")}
+      />
+      <IqujiSwitch
+        label={text("显示最近打开的文档", "Show recent documents")}
+        defaultChecked
+      />
+      <span className="catalog-preview-copy" role="status">
         {text(
-          `跟随系统时，深色偏好会启用${modes[resolveThemeMode("system", true)]}。`,
-          `System mode applies the ${modes[resolveThemeMode("system", true)]} theme when dark mode is preferred.`,
+          `当前示例使用${modes[resolvedTheme]}主题和${densities[density]}间距。`,
+          `This preview uses the ${modes[resolvedTheme]} theme and ${densities[density]} spacing.`,
         )}
-      </p>
-      <code className="catalog-code-block">{prepaintMarkup}</code>
-      <code className="catalog-code-block">{script.slice(0, 160)}…</code>
+      </span>
     </div>
   );
+}
+
+// Render only in the document head of a server-rendered application.
+export function ThemeDocument({ dark }: { dark: boolean }) {
+  const mode = resolveIqujiThemeMode("system", dark);
+  return (
+    <html lang="en" data-theme={mode}>
+      <head>
+        <IqujiThemePrepaintScript defaultMode="system" />
+      </head>
+      <body>
+        <IqujiThemeProvider defaultMode="system">
+          <ThemeDemo />
+        </IqujiThemeProvider>
+      </body>
+    </html>
+  );
+}
+export function themeScriptForStaticSite() {
+  return createIqujiThemePrepaintScript({ defaultMode: "system" });
 }
 
 export const themePreviews: readonly ComponentPreview[] = [
   {
     id: "theme-preferences",
-    name: "主题与首帧脚本",
+    name: "主题与显示密度",
     packageId: "theme",
     packageName: "@iquji-community/web-theme",
     category: "主题",
-    description: "切换主题模式并查看主题首帧脚本和密度状态。",
+    description: "选择主题并调整示例中控件的间距。",
     keywords: "theme dark light system prepaint density",
     render: () => <ThemeDemo />,
   },

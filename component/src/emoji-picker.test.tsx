@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { IqujiEmojiPicker } from "./emoji-picker.js";
+import { IqujiEmojiPicker } from "./forms/emoji-picker.js";
 describe("Emoji 选择器", () => {
   it("禁用状态和可访问名称由调用方控制", () => {
     const html = renderToStaticMarkup(<IqujiEmojiPicker value="🤖" disabled onChange={() => {}} label="选择头像" searchLabel="搜索" emptyLabel="没有结果" clearLabel="恢复默认" options={[{ value: "🤖", label: "机器人" }]} />);
@@ -16,7 +16,7 @@ describe("Emoji 选择器", () => {
 
 import { act } from "react";
 import { createRoot } from "react-dom/client";
-import { IqujiOverlayProvider } from "./overlay-layer.js";
+import { IqujiOverlayProvider } from "./internal/overlay/overlay-layer.js";
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 it("搜索分类、方向键导航与完整组合序列选择", async () => {
   const host = document.createElement("div"); document.body.append(host);

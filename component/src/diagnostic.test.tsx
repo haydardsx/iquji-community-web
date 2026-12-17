@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { IqujiDiagnosticBanner } from "./diagnostic.js";
+import { IqujiDiagnosticBanner } from "./feedback/diagnostic.js";
 
 test("IqujiDiagnosticBanner 渲染错误标题、说明与错误码", () => {
   const markup = renderToStaticMarkup(

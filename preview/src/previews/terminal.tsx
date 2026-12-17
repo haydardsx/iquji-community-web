@@ -1,18 +1,11 @@
-import {
-  IqujiButton,
-  IqujiField,
-  IqujiInput,
-} from "@iquji-community/web-component";
-import {
-  createTerminalConnection,
-  type TerminalConnection,
-} from "@iquji-community/web-network";
+import { IqujiButton } from "@iquji-community/web-component";
 import {
   IqujiTerminal,
+  type IqujiTerminalSize,
   type IqujiTerminalSurface,
 } from "@iquji-community/web-terminal";
 import "@iquji-community/web-terminal/styles.css";
-import { type FormEvent, useState } from "react";
+import { useCallback, useState } from "react";
 import type { ComponentPreview } from "../catalog";
 import { usePreviewText } from "../i18n/use-preview-text";
 
@@ -56,84 +49,63 @@ function TerminalDemo() {
   );
 }
 
-type TerminalOutcome = CloseEvent | "failed" | "stopped";
-
 function TerminalConnectionDemo() {
   const text = usePreviewText();
-  const [path, setPath] = useState("");
-  const [ticket, setTicket] = useState("");
-  const [connect, setConnect] = useState<TerminalConnection>();
-  const [outcome, setOutcome] = useState<TerminalOutcome>();
-  const start = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const endpoint = path.trim();
-    const connectionTicket = ticket.trim();
-    if (!endpoint || !connectionTicket) return;
-    const connection = createTerminalConnection(
-      endpoint,
-      { ticket: connectionTicket },
-      setOutcome,
-    );
-    setOutcome(undefined);
-    setConnect(() => connection);
-    setTicket("");
-  };
-  const stop = () => {
-    setConnect(undefined);
-    setOutcome("stopped");
-  };
-  let status: string | undefined;
-  if (outcome === "failed") {
-    status = text("无法初始化终端连接。", "Terminal connection setup failed.");
-  } else if (outcome === "stopped") {
-    status = text("连接已关闭。", "Connection closed.");
-  } else if (outcome) {
-    const code = outcome.code;
-    status = text(`连接已关闭（${code}）。`, `Connection closed (${code}).`);
-    if (outcome.reason) status += ` ${outcome.reason}`;
-  }
+  const [running, setRunning] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [size, setSize] = useState<IqujiTerminalSize>();
+  const connect = useCallback((surface: IqujiTerminalSurface) => {
+    const output = new TextEncoder();
+    surface.write(output.encode("Demo > ready\r\n"));
+    setSize(surface.getSize());
+    const unsubscribe = surface.onResize(setSize);
+    const disconnect = localEcho(surface);
+    return () => {
+      unsubscribe();
+      disconnect();
+    };
+  }, []);
   return (
     <div className="catalog-preview-stack catalog-preview-wide">
       <p className="catalog-preview-copy">
         {text(
-          "连接需要同源终端服务和该服务签发的一次性票据。",
-          "A connection requires a same-origin terminal service and a ticket issued by that service.",
+          "本地模拟输入与输出。调整预览区大小可查看行列变化。",
+          "Simulate input and output in memory. Resize the preview to see the current dimensions.",
         )}
       </p>
-      <form className="catalog-preview-stack" onSubmit={start}>
-        <IqujiField label={text("同源路径", "Same-origin path")}>
-          <IqujiInput
-            autoComplete="off"
-            placeholder="/terminal-stream"
-            value={path}
-            onChange={(event) => setPath(event.currentTarget.value)}
-          />
-        </IqujiField>
-        <IqujiField label={text("一次性票据", "One-time ticket")}>
-          <IqujiInput
-            type="password"
-            autoComplete="off"
-            value={ticket}
-            onChange={(event) => setTicket(event.currentTarget.value)}
-          />
-        </IqujiField>
-        <div className="catalog-preview-grid">
-          <IqujiButton type="submit" disabled={!path.trim() || !ticket.trim()}>
-            {text("连接", "Connect")}
-          </IqujiButton>
-          <IqujiButton variant="secondary" disabled={!connect} onClick={stop}>
-            {text("关闭终端", "Close terminal")}
-          </IqujiButton>
-        </div>
-      </form>
-      {connect && (
+      <div className="catalog-preview-grid">
+        <IqujiButton
+          onClick={() => {
+            setFailed(false);
+            setSize(undefined);
+            setRunning(!running);
+          }}
+        >
+          {running
+            ? text("关闭终端", "Close terminal")
+            : text("启动模拟终端", "Start demo terminal")}
+        </IqujiButton>
+        <output>
+          {failed
+            ? text("终端初始化失败。", "Terminal setup failed.")
+            : running && size
+              ? text(
+                  `${size.cols} 列，${size.rows} 行`,
+                  `${size.cols} columns, ${size.rows} rows`,
+                )
+              : null}
+        </output>
+      </div>
+      {running && (
         <IqujiTerminal
-          label={text("同源终端", "Same-origin terminal")}
+          label={text("模拟终端", "Demo terminal")}
           connect={connect}
-          onError={() => setOutcome("failed")}
+          onError={() => {
+            setFailed(true);
+            setRunning(false);
+          }}
         />
       )}
-      {status && <p role="status">{status}</p>}
     </div>
   );
 }
@@ -151,12 +123,12 @@ export const terminalPreviews: readonly ComponentPreview[] = [
   },
   {
     id: "terminal-connection",
-    name: "createTerminalConnection",
-    packageId: "network",
-    packageName: "@iquji-community/web-network",
-    category: "网络",
-    description: "通过一次性票据连接同源终端服务，显示连接关闭状态。",
-    keywords: "终端 传输 terminal websocket ticket",
+    name: "模拟终端会话",
+    packageId: "terminal",
+    packageName: "@iquji-community/web-terminal",
+    category: "反馈",
+    description: "在内存中模拟会话、输入与输出，并跟踪终端尺寸。",
+    keywords: "终端 会话 terminal session size",
     render: () => <TerminalConnectionDemo />,
   },
 ];

@@ -4,7 +4,7 @@
     "name": "IQuji Community",
     "email": "community@iqu.lol"
   },
-  "version": "0.4.2",
+  "version": "1.0.0",
   "license": "MIT",
   "type": "module",
   "files": [
@@ -22,13 +22,18 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./transport": {
+      "types": "./dist/transport.d.ts",
+      "import": "./dist/transport.js"
+    },
+    "./design.json": "./dist/design.json"
   },
   "sideEffects": [
     "./dist/styles.css"
   ],
   "scripts": {
-    "build": "bun ./scripts/build.mjs",
+    "build": "bun ./scripts/build.mjs && node ../scripts/design.mjs terminal",
     "test": "bun test ./src",
     "typecheck": "bun --bun tsc --noEmit -p tsconfig.json",
     "check": "bun run build && bun run typecheck && bun run test"
@@ -60,7 +65,7 @@
     "url": "git+https://github.com/haydardsx/iquji-community-web.git",
     "directory": "terminal"
   },
-  "homepage": "https://haydardsx.github.io/iquji-community-web/",
+  "homepage": "https://community-web.iquji.com/terminal",
   "bugs": {
     "url": "https://github.com/haydardsx/iquji-community-web/issues"
   }

@@ -1,12 +1,12 @@
 import { afterEach, expect, test } from "bun:test";
 import { act, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { IqujiConfirmDialog } from "./confirmation.js";
-import { IqujiDrawer } from "./drawer.js";
-import { IqujiDropdownMenu } from "./floating.js";
-import { IqujiSelect } from "./forms.js";
-import { IqujiOverlayProvider } from "./overlay-layer.js";
-import { IqujiDialog } from "./overlays.js";
+import { IqujiConfirmDialog } from "./patterns/confirmation.js";
+import { IqujiDrawer } from "./overlays/drawer.js";
+import { IqujiDropdownMenu } from "./overlays/floating.js";
+import { IqujiSelect } from "./forms/forms.js";
+import { IqujiOverlayProvider } from "./internal/overlay/overlay-layer.js";
+import { IqujiDialog } from "./overlays/overlays.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: Root[] = [];

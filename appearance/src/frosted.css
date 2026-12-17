@@ -1,4 +1,6 @@
-:root[data-appearance="frosted"] {
+/* Generated from theme/src/tokens.ts by bun run generate. */
+:root[data-appearance="frosted"],
+[data-iquji-theme-scope][data-appearance="frosted"] {
   --iquji-radius-xs: 6px;
   --iquji-radius-sm: 8px;
   --iquji-radius-md: 12px;
@@ -28,7 +30,8 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root[data-appearance="frosted"] {
+  :root[data-appearance="frosted"],
+  [data-iquji-theme-scope][data-appearance="frosted"] {
     --iquji-appearance-surface: var(--iquji-color-surface);
     --iquji-appearance-surface-raised: var(--iquji-color-surface-raised);
     --iquji-appearance-surface-muted: var(--iquji-color-surface-muted);

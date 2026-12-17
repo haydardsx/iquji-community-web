@@ -2,12 +2,12 @@ import { afterEach, expect, test } from "bun:test";
 import { act, useRef, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { IqujiButton } from "./index.js";
-import { IqujiDrawer } from "./drawer.js";
-import { IqujiDropdownMenu, IqujiPopover } from "./floating.js";
-import { IqujiSelect } from "./forms.js";
-import { IqujiOverlayProvider } from "./overlay-layer.js";
-import { IqujiDialog } from "./overlays.js";
-import { IqujiTour } from "./tour.js";
+import { IqujiDrawer } from "./overlays/drawer.js";
+import { IqujiDropdownMenu, IqujiPopover } from "./overlays/floating.js";
+import { IqujiSelect } from "./forms/forms.js";
+import { IqujiOverlayProvider } from "./internal/overlay/overlay-layer.js";
+import { IqujiDialog } from "./overlays/overlays.js";
+import { IqujiTour } from "./patterns/tour.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: Root[] = [];
@@ -245,7 +245,7 @@ test("两层抽屉内教程与真实字段共享焦点，Select和确认框按�
   const scope = required(
     card.closest<HTMLElement>(".iquji-overlay-floating-layer"),
   );
-  expect(scope.style.zIndex).toBe("1022");
+  expect(scope.style.zIndex).toBe("calc(var(--iquji-z-window) + 22)");
   const action = button("打开确认");
   await act(async () => {
     action.focus();
@@ -374,8 +374,8 @@ test("后挂载教程先消费Escape，保留未应用输入并阻止底层抽�
 test("教程目标中的菜单与Popover覆盖遮罩，伸出高亮区域的操作仍能完成", async () => {
   const styles = document.createElement("style");
   styles.textContent =
-    (await Bun.file(new URL("./overlay.css", import.meta.url)).text()) +
-    (await Bun.file(new URL("./tour.css", import.meta.url)).text());
+    (await Bun.file(new URL("./overlays/overlay.css", import.meta.url)).text()) +
+    (await Bun.file(new URL("./patterns/tour.css", import.meta.url)).text());
   document.head.append(styles);
   let selected = 0;
   let applied = 0;

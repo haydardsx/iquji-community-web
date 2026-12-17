@@ -1,14 +1,14 @@
 import { afterEach, expect, test } from "bun:test";
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { IqujiDrawer } from "./drawer.js";
+import { IqujiDrawer } from "./overlays/drawer.js";
 import {
   type IqujiNotificationApi,
   IqujiNotificationProvider,
   useIqujiNotification,
-} from "./notification.js";
-import { IqujiOverlayProvider } from "./overlay-layer.js";
-import { IqujiDialog } from "./overlays.js";
+} from "./feedback/notification.js";
+import { IqujiOverlayProvider } from "./internal/overlay/overlay-layer.js";
+import { IqujiDialog } from "./overlays/overlays.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: Root[] = [];

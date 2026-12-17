@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { act, createRef } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { IqujiTag } from "./tag.js";
+import { IqujiTag } from "./data-display/tag.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -61,7 +61,7 @@ test("可选中标签渲染原生 button 并支持点击切换、禁用保护与
         onSelectedChange={(next) => changes.push(next)}
         selected
       >
-        Studio 压缩
+        归档文件
       </IqujiTag>,
     );
   });

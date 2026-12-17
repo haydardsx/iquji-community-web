@@ -1,9 +1,9 @@
 import { Mark, mergeAttributes } from "@tiptap/core";
 import { Plugin } from "@tiptap/pm/state";
 import {
-  editorHighlightCss,
-  isEditorColor,
-  isEditorHighlightColor,
+  getIqujiEditorHighlightCss,
+  isIqujiEditorColor,
+  isIqujiEditorHighlightColor,
 } from "./colors.js";
 
 declare module "@tiptap/core" {
@@ -42,7 +42,7 @@ const colorGuard = (kind: string, valid: (value: unknown) => boolean) =>
       return accepted;
     },
   });
-export const EditorHighlight = Mark.create({
+export const IqujiEditorHighlight = Mark.create({
   name: "highlight",
   addAttributes() {
     return {
@@ -59,7 +59,7 @@ export const EditorHighlight = Mark.create({
         tag: "mark",
         getAttrs: (node) => {
           const color = node.getAttribute("data-editor-highlight");
-          return color === null || isEditorHighlightColor(color)
+          return color === null || isIqujiEditorHighlightColor(color)
             ? { color }
             : false;
         },
@@ -68,11 +68,11 @@ export const EditorHighlight = Mark.create({
   },
   renderHTML({ HTMLAttributes }) {
     const color: unknown = HTMLAttributes.color;
-    const attrs = isEditorHighlightColor(color)
+    const attrs = isIqujiEditorHighlightColor(color)
       ? {
           "data-editor-highlight": color,
-          style: isEditorColor(color)
-            ? `background-color: ${editorHighlightCss(color)}`
+          style: isIqujiEditorColor(color)
+            ? `background-color: ${getIqujiEditorHighlightCss(color)}`
             : undefined,
         }
       : {};
@@ -83,13 +83,15 @@ export const EditorHighlight = Mark.create({
       setHighlight:
         (attrs) =>
         ({ commands }) =>
-          attrs?.color !== undefined && !isEditorHighlightColor(attrs.color)
+          attrs?.color !== undefined &&
+          !isIqujiEditorHighlightColor(attrs.color)
             ? false
             : commands.setMark(this.name, { color: attrs?.color ?? null }),
       toggleHighlight:
         (attrs) =>
         ({ commands }) =>
-          attrs?.color !== undefined && !isEditorHighlightColor(attrs.color)
+          attrs?.color !== undefined &&
+          !isIqujiEditorHighlightColor(attrs.color)
             ? false
             : commands.toggleMark(this.name, { color: attrs?.color ?? null }),
       unsetHighlight:
@@ -102,12 +104,12 @@ export const EditorHighlight = Mark.create({
     return [
       colorGuard(
         this.name,
-        (value) => value === null || isEditorHighlightColor(value),
+        (value) => value === null || isIqujiEditorHighlightColor(value),
       ),
     ];
   },
 });
-export const EditorTextColor = Mark.create({
+export const IqujiEditorTextColor = Mark.create({
   name: "textColor",
   addAttributes() {
     return { color: { default: null } };
@@ -118,7 +120,7 @@ export const EditorTextColor = Mark.create({
         tag: "span[data-editor-color]",
         getAttrs: (node) => {
           const color = node.getAttribute("data-editor-color");
-          return isEditorColor(color) ? { color } : false;
+          return isIqujiEditorColor(color) ? { color } : false;
         },
       },
     ];
@@ -128,7 +130,7 @@ export const EditorTextColor = Mark.create({
     return [
       "span",
       mergeAttributes(
-        isEditorColor(color)
+        isIqujiEditorColor(color)
           ? {
               "data-editor-color": color,
               style: `color: ${color}`,
@@ -143,7 +145,7 @@ export const EditorTextColor = Mark.create({
       setTextColor:
         (color) =>
         ({ commands }) =>
-          isEditorColor(color) && commands.setMark(this.name, { color }),
+          isIqujiEditorColor(color) && commands.setMark(this.name, { color }),
       unsetTextColor:
         () =>
         ({ commands }) =>
@@ -151,6 +153,6 @@ export const EditorTextColor = Mark.create({
     };
   },
   addProseMirrorPlugins() {
-    return [colorGuard(this.name, isEditorColor)];
+    return [colorGuard(this.name, isIqujiEditorColor)];
   },
 });

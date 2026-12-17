@@ -8,6 +8,7 @@ const require = createRequire(import.meta.url);
 
 export default defineConfig({
   root: ".cache/docs",
+  themeDir: "src/theme",
   title: "Iquji Community Web",
   logo: { light: "/favicon.svg", dark: "/favicon.svg", width: 28, height: 28 },
   logoText: "Iquji Community Web",
@@ -30,6 +31,10 @@ export default defineConfig({
     },
     resolve: {
       alias: {
+        "web-docs-directory": resolve(
+          import.meta.dirname,
+          ".cache/navigation.json",
+        ),
         // 本地 Query 包和预览共用同一个 React Query 上下文。
         "@tanstack/react-query$": fileURLToPath(
           import.meta.resolve("@tanstack/react-query"),

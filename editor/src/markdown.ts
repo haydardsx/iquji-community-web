@@ -15,7 +15,12 @@ const escapeHtml = (value: string) =>
   );
 
 /** 原始 HTML 作为文字展示；打开文件不执行嵌入内容或请求远程图片。 */
-export function renderEditorMarkdown(value: string): string {
+export function renderIqujiEditorMarkdown(value: string): string {
+  if (
+    typeof document === "undefined" ||
+    typeof DOMPurify.sanitize !== "function"
+  )
+    return escapeHtml(value);
   const renderer = new Renderer();
   renderer.html = ({ text }) => escapeHtml(text);
   renderer.image = ({ text }) => escapeHtml(text);

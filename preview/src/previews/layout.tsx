@@ -1,25 +1,30 @@
 import {
-  IconButton,
+  IqujiActionTooltipProvider,
   IqujiButton,
-  IqujiDesktopAccount,
-  IqujiDesktopAccountCard,
-  IqujiDesktopRail,
-  IqujiDesktopShell,
-  IqujiDesktopTabStrip,
-  IqujiDesktopTitleBar,
-  IqujiPageHeader,
+  IqujiIconButton,
+  IqujiNavigationRail,
   IqujiScrollArea,
+  IqujiTableFrame,
+} from "@iquji-community/web-component";
+import { IqujiSettingsLayout } from "@iquji-community/web-component/layouts";
+import {
+  IqujiAccountCard,
+  IqujiAccountPopover,
+  IqujiPageHeader,
   IqujiSettingsActionRow,
   IqujiSettingsContent,
-  IqujiSettingsLayout,
   IqujiSettingsRow,
   IqujiSettingsSection,
   IqujiSettingsSelectRow,
   IqujiSettingsSwitchRow,
-  IqujiTableFrame,
-  IqujiTitleBarActions,
-  IqujiWorkbenchLayout,
-} from "@iquji-community/web-component";
+} from "@iquji-community/web-component/patterns";
+import { IqujiWindowTitleBar } from "@iquji-community/web-component/window";
+import {
+  IqujiDocumentTabs,
+  IqujiSplitView,
+  IqujiWorkbenchShell,
+} from "@iquji-community/web-component/workbench";
+
 import { IqujiIcon } from "@iquji-community/web-icons";
 import { useState } from "react";
 import { createPortal } from "react-dom";
@@ -32,7 +37,7 @@ function ScrollAreaExample() {
     <IqujiScrollArea
       label={text("预览滚动区域", "Sample scroll area")}
       maxHeight={180}
-      style={{ width: 360 }}
+      style={{ width: "min(100%, 360px)" }}
     >
       <div className="catalog-preview-stack" style={{ paddingRight: 12 }}>
         {Array.from({ length: 20 }, (_, index) =>
@@ -103,12 +108,12 @@ function TableFrameExample() {
   );
 }
 
-function WorkbenchLayoutExample() {
+function SplitViewExample() {
   const text = usePreviewText();
   return (
     <div style={{ height: 300, overflow: "hidden" }}>
-      <IqujiWorkbenchLayout
-        center={
+      <IqujiSplitView
+        primary={
           <div style={{ padding: 16 }}>
             <h3>{text("正文", "Document")}</h3>
             <p>
@@ -119,7 +124,7 @@ function WorkbenchLayoutExample() {
             </p>
           </div>
         }
-        left={
+        navigation={
           <div style={{ padding: 12 }}>
             {text("目录", "Contents")}
             <br />
@@ -128,11 +133,19 @@ function WorkbenchLayoutExample() {
             {text("第二节", "Section two")}
           </div>
         }
-        leftResizeLabel={text("调整目录宽度", "Resize contents pane")}
-        right={
+        labels={{
+          navigation: text("目录", "Contents"),
+          primary: text("正文", "Document"),
+          secondary: text("属性", "Properties"),
+          resizeNavigation: text("调整目录宽度", "Resize contents pane"),
+          resizeSecondary: text("调整属性面板宽度", "Resize properties pane"),
+          focusPrimary: text("聚焦正文", "Focus main pane"),
+          focusSecondary: text("聚焦属性", "Focus properties"),
+          restore: text("恢复布局", "Restore layout"),
+        }}
+        secondary={
           <div style={{ padding: 12 }}>{text("属性面板", "Properties")}</div>
         }
-        rightResizeLabel={text("调整属性面板宽度", "Resize properties pane")}
       />
     </div>
   );
@@ -272,13 +285,13 @@ function SettingsActionRowExample() {
   );
 }
 
-function DesktopShellExample() {
+function WorkbenchShellExample() {
   const text = usePreviewText();
   return (
     <div style={{ height: 300, overflow: "hidden" }}>
-      <IqujiDesktopShell
+      <IqujiWorkbenchShell
         rail={
-          <IqujiDesktopRail
+          <IqujiNavigationRail
             label={text("主导航", "Main navigation")}
             items={[
               {
@@ -290,53 +303,53 @@ function DesktopShellExample() {
             ]}
           />
         }
-        windowBar={
-          <IqujiDesktopTitleBar>
+        titleBar={
+          <IqujiWindowTitleBar>
             {text("工作区", "Workspace")}
-          </IqujiDesktopTitleBar>
+          </IqujiWindowTitleBar>
         }
         skipLinkLabel={text("跳到内容", "Skip to content")}
       >
         <div style={{ padding: 24 }}>
           {text("桌面工作区内容", "Desktop workspace content")}
         </div>
-      </IqujiDesktopShell>
+      </IqujiWorkbenchShell>
     </div>
   );
 }
 
-function DesktopTitlebarExample() {
+function WindowTitleBarExample() {
   const text = usePreviewText();
   const [actionSlot, setActionSlot] = useState<HTMLDivElement | null>(null);
   return (
     <>
-      <IqujiDesktopTitleBar
+      <IqujiWindowTitleBar
         leading={
           <IqujiButton variant="ghost">{text("返回", "Back")}</IqujiButton>
         }
         actions={<div ref={setActionSlot} />}
       >
         {text("标题栏内容", "Title bar content")}
-      </IqujiDesktopTitleBar>
+      </IqujiWindowTitleBar>
       {actionSlot &&
         createPortal(
-          <IqujiTitleBarActions>
-            <IconButton
+          <IqujiActionTooltipProvider>
+            <IqujiIconButton
               compact
               icon={<IqujiIcon decorative name="more" />}
               label={text("更多操作", "More actions")}
             />
-          </IqujiTitleBarActions>,
+          </IqujiActionTooltipProvider>,
           actionSlot,
         )}
     </>
   );
 }
 
-function DesktopRailExample() {
+function NavigationRailExample() {
   const text = usePreviewText();
   return (
-    <IqujiDesktopRail
+    <IqujiNavigationRail
       label={text("主导航", "Main navigation")}
       items={[
         {
@@ -361,10 +374,10 @@ function DesktopRailExample() {
   );
 }
 
-function DesktopAccountCardExample() {
+function AccountCardExample() {
   const text = usePreviewText();
   return (
-    <IqujiDesktopAccountCard
+    <IqujiAccountCard
       avatarLabel={text("示", "S")}
       name={text("示例维护者", "Sample maintainer")}
       secondary={text("个人工作区", "Personal workspace")}
@@ -372,7 +385,7 @@ function DesktopAccountCardExample() {
         label: text("本月用量", "Monthly usage"),
         value: 64,
         valueText: "64%",
-        tone: "positive",
+        tone: "success",
       }}
       sections={[
         {
@@ -390,10 +403,10 @@ function DesktopAccountCardExample() {
   );
 }
 
-function DesktopAccountExample() {
+function AccountPopoverExample() {
   const text = usePreviewText();
   return (
-    <IqujiDesktopAccount
+    <IqujiAccountPopover
       card={{
         avatarLabel: text("预", "S"),
         name: text("预览用户", "Sample user"),
@@ -418,20 +431,22 @@ function DesktopAccountExample() {
 
 function TabStripExample() {
   const text = usePreviewText();
-  const [active, setActive] = useState("overview");
+  const [active, setActive] = useState<string | null>("overview");
   return (
-    <IqujiDesktopTabStrip
-      activeTabId={active}
+    <IqujiDocumentTabs
+      activeId={active}
       label={text("打开的标签页", "Open tabs")}
-      onActiveTabChange={setActive}
+      onActiveChange={setActive}
       tabs={[
         {
           id: "overview",
+          content: text("当前工作区的摘要。", "A summary of this workspace."),
           label: text("概览", "Overview"),
           icon: <IqujiIcon decorative name="home" />,
         },
         {
           id: "tasks",
+          content: text("编辑中的任务。", "A task in progress."),
           label: text("事项", "Tasks"),
           icon: <IqujiIcon decorative name="check-circle" />,
           dirty: true,
@@ -473,12 +488,12 @@ export const layoutPreviews: readonly ComponentPreview[] = [
     render: () => <TableFrameExample />,
   },
   {
-    id: "workbench-layout",
-    name: "IqujiWorkbenchLayout",
+    id: "split-view",
+    name: "IqujiSplitView",
     category: "布局与桌面",
     description: "创建可拖动调整宽度的三栏工作区。",
     keywords: "workbench split pane resizable 三栏布局",
-    render: () => <WorkbenchLayoutExample />,
+    render: () => <SplitViewExample />,
   },
   {
     id: "settings-layout",
@@ -537,51 +552,51 @@ export const layoutPreviews: readonly ComponentPreview[] = [
     render: () => <SettingsActionRowExample />,
   },
   {
-    id: "desktop-shell",
-    name: "IqujiDesktopShell",
+    id: "workbench-shell",
+    name: "IqujiWorkbenchShell",
     category: "布局与桌面",
     description: "提供桌面工作区的窗口栏、图标栏和内容框架。",
     keywords: "desktop shell window bar rail",
-    render: () => <DesktopShellExample />,
+    render: () => <WorkbenchShellExample />,
   },
   {
-    id: "desktop-titlebar",
-    name: "IqujiDesktopTitleBar",
+    id: "window-title-bar",
+    name: "IqujiWindowTitleBar",
     category: "布局与桌面",
     description: "承载窗口导航、页签和两侧操作。",
     keywords: "desktop title bar window controls drag",
-    render: () => <DesktopTitlebarExample />,
+    render: () => <WindowTitleBarExample />,
   },
   {
-    id: "desktop-tab-strip",
-    name: "IqujiDesktopTabStrip",
+    id: "document-tabs",
+    name: "IqujiDocumentTabs",
     category: "布局与桌面",
     description: "支持激活、关闭和新增的桌面工作区页签。",
     keywords: "desktop tabs tab strip close add dirty",
     render: () => <TabStripExample />,
   },
   {
-    id: "desktop-rail",
-    name: "IqujiDesktopRail",
+    id: "navigation-rail",
+    name: "IqujiNavigationRail",
     category: "布局与桌面",
     description: "以图标栏呈现主导航，并为图标提供提示。",
     keywords: "desktop rail sidebar icon navigation",
-    render: () => <DesktopRailExample />,
+    render: () => <NavigationRailExample />,
   },
   {
-    id: "desktop-account-card",
-    name: "IqujiDesktopAccountCard",
+    id: "account-card",
+    name: "IqujiAccountCard",
     category: "布局与桌面",
     description: "展示账户信息、使用情况和分组操作。",
     keywords: "desktop account card avatar usage section",
-    render: () => <DesktopAccountCardExample />,
+    render: () => <AccountCardExample />,
   },
   {
-    id: "desktop-account",
-    name: "IqujiDesktopAccount",
+    id: "account-popover",
+    name: "IqujiAccountPopover",
     category: "布局与桌面",
     description: "以弹出菜单承载账户卡和账户操作。",
     keywords: "desktop account popover trigger",
-    render: () => <DesktopAccountExample />,
+    render: () => <AccountPopoverExample />,
   },
 ];

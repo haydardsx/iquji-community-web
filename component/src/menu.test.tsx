@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { act, type ReactNode, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { IqujiDropdownMenu } from "./floating.js";
-import { IqujiOverlayProvider } from "./overlay-layer.js";
+import { IqujiDropdownMenu } from "./overlays/floating.js";
+import { IqujiOverlayProvider } from "./internal/overlay/overlay-layer.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 

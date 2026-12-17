@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { IqujiDatePicker } from "./date-picker.js";
+import { IqujiDatePicker } from "./forms/date-picker.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -41,7 +41,9 @@ test("清除按钮独立于 DatePicker 触发器并清空受控日期", async ()
   const values: Array<string | null> = [];
 
   await act(async () => {
-    root.render(<ControlledDatePicker onChange={(value) => values.push(value)} />);
+    root.render(
+      <ControlledDatePicker onChange={(value) => values.push(value)} />,
+    );
   });
 
   const trigger = host.querySelector<HTMLButtonElement>(
@@ -71,4 +73,31 @@ test("日期选择器按语言显示默认占位和清除操作名称", () => {
 
   expect(empty).toContain("Select a date");
   expect(selected).toContain('aria-label="Clear date"');
+});
+
+test("日期按表单字段名提交，清空后执行必填校验并支持原生重置", async () => {
+  const form = document.createElement("form");
+  document.body.append(form);
+  const root = createRoot(form);
+  roots.push(root);
+  await act(async () => {
+    root.render(
+      <>
+        <IqujiDatePicker name="birthday" defaultValue="2000-2-3" required />
+        <IqujiDatePicker name="disabled" defaultValue="2000-02-04" disabled />
+      </>,
+    );
+  });
+  expect(new FormData(form).get("birthday")).toBe("2000-02-03");
+  expect(new FormData(form).has("disabled")).toBe(false);
+  await act(async () =>
+    form
+      .querySelector<HTMLButtonElement>(".iquji-date-picker__clear-btn")
+      ?.click(),
+  );
+  expect(new FormData(form).get("birthday")).toBe("");
+  expect(form.checkValidity()).toBe(false);
+  await act(async () => form.reset());
+  expect(new FormData(form).get("birthday")).toBe("2000-02-03");
+  expect(form.checkValidity()).toBe(true);
 });

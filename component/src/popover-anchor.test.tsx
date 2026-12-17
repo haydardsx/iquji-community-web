@@ -1,9 +1,10 @@
 import { expect, mock, test } from "bun:test";
-import { act, useState } from "react";
+import { act, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { IqujiButton } from "./index.js";
-import { IqujiPopover } from "./floating.js";
-import { IqujiOverlayProvider } from "./overlay-layer.js";
+import { IqujiPopover } from "./overlays/floating.js";
+import { IqujiOverlayScopeProvider } from "./internal/overlay/overlay-scope.js";
+import { IqujiOverlayProvider } from "./internal/overlay/overlay-layer.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -29,6 +30,32 @@ test("显式虚拟锚点决定浮层位置并保留触发器关闭语义", async
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     await act(async () => { trigger.click(); await tick(); });
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+  }
+});
+
+test("预挂载的弹出卡片留在同一次渲染创建的局部主题区域", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  function Example() {
+    const scope = useRef<HTMLDivElement>(null);
+    return (
+      <div data-theme="dark" ref={scope}>
+        <IqujiOverlayScopeProvider container={scope}>
+          <IqujiPopover trigger={<IqujiButton>查看</IqujiButton>}>
+            <p>文件说明</p>
+          </IqujiPopover>
+        </IqujiOverlayScopeProvider>
+      </div>
+    );
+  }
+  try {
+    await act(async () => root.render(<Example />));
+    await act(async () => host.querySelector("button")?.click());
+    expect(host.querySelector('[data-theme="dark"] .iquji-popover-popup')?.textContent).toContain("文件说明");
   } finally {
     await act(async () => root.unmount());
     host.remove();

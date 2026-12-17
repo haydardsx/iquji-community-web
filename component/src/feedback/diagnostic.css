@@ -1,0 +1,149 @@
+.iquji-diagnostic-banner {
+  --iquji-diagnostic-icon-size: 15px;
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--iquji-color-critical-fill);
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-color-critical-border);
+  border-radius: var(--iquji-radius-panel);
+  color: var(--iquji-color-critical-text);
+  display: flex;
+  flex-direction: column;
+  gap: var(--iquji-density-space-1-5);
+  padding: var(--iquji-density-space-4);
+  position: relative;
+}
+
+.iquji-diagnostic-banner--compact {
+  --iquji-diagnostic-icon-size: 13px;
+  gap: var(--iquji-density-space-1);
+  padding: var(--iquji-density-space-1-5) var(--iquji-density-space-3);
+}
+
+.iquji-diagnostic-banner--compact .iquji-diagnostic-banner__title {
+  font-size: var(--iquji-font-size-caption, 12px);
+}
+
+.iquji-diagnostic-banner--compact .iquji-diagnostic-banner__desc {
+  font-size: var(--iquji-font-size-caption, 12px);
+  line-height: var(--iquji-line-height-micro);
+}
+
+.iquji-diagnostic-banner[data-tone="warning"] {
+  background: var(--iquji-color-warning-fill);
+  border-color: var(--iquji-color-warning-border);
+  color: var(--iquji-color-warning-text);
+}
+
+.iquji-diagnostic-banner[data-tone="info"] {
+  background: var(--iquji-color-info-fill);
+  border-color: var(--iquji-color-info-border);
+  color: var(--iquji-color-info-text);
+}
+
+.iquji-diagnostic-banner[data-tone="success"] {
+  background: var(--iquji-color-positive-fill);
+  border-color: var(--iquji-color-positive-border);
+  color: var(--iquji-color-positive-text);
+}
+
+.iquji-diagnostic-banner__header {
+  align-items: center;
+  flex-wrap: wrap;
+  display: flex;
+  gap: var(--iquji-density-space-2-5);
+  justify-content: space-between;
+}
+
+.iquji-diagnostic-banner__lead {
+  align-items: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: inline-flex;
+  gap: var(--iquji-density-space-2);
+}
+
+.iquji-diagnostic-banner__icon {
+  height: calc(var(--iquji-font-size-body-md) * var(--iquji-line-height-body-md));
+  width: var(--iquji-diagnostic-icon-size);
+  align-items: center;
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+}
+
+.iquji-diagnostic-banner__title {
+  font-size: var(--iquji-font-size-body-md);
+  font-weight: var(--iquji-font-weight-semibold);
+  line-height: var(--iquji-line-height-body-md);
+  margin: 0;
+}
+
+.iquji-diagnostic-banner__code {
+  align-items: center;
+  appearance: none;
+  background: var(--iquji-appearance-surface);
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-color-critical-border);
+  border-radius: var(--iquji-radius-control);
+  color: var(--iquji-color-critical-text);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--iquji-font-mono);
+  font-size: var(--iquji-font-size-caption);
+  max-width: 100%;
+  min-height: var(--iquji-space-7);
+  overflow-wrap: anywhere;
+  font-weight: var(--iquji-font-weight-medium);
+  gap: var(--iquji-density-space-1);
+  line-height: var(--iquji-line-height-tight);
+  outline: none;
+  padding: var(--iquji-density-space-0-5) var(--iquji-density-space-1-5);
+  transition:
+    background-color var(--iquji-motion-control) var(--iquji-ease-standard),
+    border-color var(--iquji-motion-control) var(--iquji-ease-standard),
+    color var(--iquji-motion-control) var(--iquji-ease-standard);
+  user-select: all;
+  -webkit-appearance: none;
+}
+
+.iquji-diagnostic-banner__code:focus-visible {
+  outline: var(--iquji-focus-ring);
+  outline-offset: var(--iquji-focus-offset);
+}
+
+.iquji-diagnostic-banner__code:hover {
+  background: var(--iquji-appearance-surface-hover);
+  border-color: currentColor;
+}
+
+.iquji-diagnostic-banner[data-tone="warning"] .iquji-diagnostic-banner__code {
+  border-color: var(--iquji-color-warning-border);
+  color: var(--iquji-color-warning-text);
+}
+
+.iquji-diagnostic-banner[data-tone="info"] .iquji-diagnostic-banner__code {
+  border-color: var(--iquji-color-info-border);
+  color: var(--iquji-color-info-text);
+}
+
+.iquji-diagnostic-banner[data-tone="success"] .iquji-diagnostic-banner__code {
+  border-color: var(--iquji-color-positive-border);
+  color: var(--iquji-color-positive-text);
+}
+
+.iquji-diagnostic-banner__desc {
+  color: inherit;
+  font-size: var(--iquji-font-size-body-md);
+  line-height: var(--iquji-line-height-normal);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+
+.iquji-diagnostic-banner__desc,
+.iquji-diagnostic-banner__action {
+  padding-inline-start: calc(var(--iquji-diagnostic-icon-size) + var(--iquji-density-space-2));
+}
+
+.iquji-diagnostic-banner--compact .iquji-diagnostic-banner__icon {
+  height: calc(var(--iquji-font-size-caption) * var(--iquji-line-height-body-md));
+}

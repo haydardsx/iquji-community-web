@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 sys.dont_write_bytecode = True
-from community_guard import Scan
+from community_guard import Scan, public_identity
 from release_branch import release_version
 
 
@@ -18,7 +18,7 @@ TYPES = r"(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)"
 BRANCH = re.compile(TYPES + r"/[a-z0-9]+(?:-[a-z0-9]+)*")
 SUBJECT = re.compile(
     TYPES +
-    r"\((?:web|component|editor|i18n|icons|motion|network|preview|query|theme|docs|deps|release|ci|test|build)\)"
+    r"\((?:web|appearance|component|editor|i18n|icons|motion|network|preview|query|terminal|theme|theme-appearance|docs|deps|release|ci|test|build)\)"
     r"!?: ([^\r\n]+)"
 )
 PLACEHOLDERS = {"update", "fix", "wip", "tmp", "test", "change", "updates", "changes", "todo", "修改", "更新", "测试", "修复"}
@@ -50,8 +50,9 @@ def check_message(path):
         raise SystemExit("Commit message failed the public source check.")
     for role in ("GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"):
         identity = subprocess.check_output(["git", "var", role], text=True)
-        if not re.fullmatch(r"IQuji Community <community@iqu\.lol> \d+ [+-]\d{4}\n", identity):
-            raise SystemExit("Use the project Git maintenance identity for the author and committer.")
+        email = re.search(r"<([^<>]+)> \d+ [+-]\d{4}\n$", identity)
+        if not email or not public_identity(email[1]):
+            raise SystemExit("Use a GitHub noreply address or the project maintenance identity.")
 
 
 def check_event(event_name, event, revision):
@@ -66,7 +67,15 @@ def check_event(event_name, event, revision):
         revision = event["merge_group"]["base_sha"]
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise SystemExit("Invalid commit identifier.")
-    subjects = subprocess.check_output(["git", "log", "-z", "--format=%s", revision, "--"])
+    if event_name == "pull_request":
+        base = pull["base"]["sha"]
+        if not re.fullmatch(r"[0-9a-f]{40}", base):
+            raise SystemExit("Invalid base revision.")
+        revision = base + ".." + revision
+    else:
+        # Pull requests check each incoming title. Integration commits may be platform-generated.
+        return
+    subjects = subprocess.check_output(["git", "log", "--no-merges", "-z", "--format=%s", revision, "--"])
     for subject in subjects.decode().split("\0")[:-1]:
         check(subject)
 

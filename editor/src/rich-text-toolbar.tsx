@@ -1,6 +1,6 @@
 import {
-  IconButton,
   IqujiButton,
+  IqujiIconButton,
   IqujiSelect,
 } from "@iquji-community/web-component";
 import type { Editor } from "@tiptap/core";
@@ -11,13 +11,13 @@ import {
   EditorFormatIcon,
 } from "./editor-format-icon.js";
 
-export const EDITOR_ALIGNMENT_TOOLS = {
+export const IQUJI_EDITOR_ALIGNMENT_TOOLS = {
   left: "alignLeft",
   center: "alignCenter",
   right: "alignRight",
   justify: "alignJustify",
 } as const;
-export type EditorToolbarSlots = {
+export type IqujiEditorToolbarSlots = {
   marks?: ReactNode;
   history?: ReactNode;
   paragraph?: ReactNode;
@@ -25,10 +25,30 @@ export type EditorToolbarSlots = {
   insert?: ReactNode;
 };
 
+export type IqujiRichTextTool =
+  | (typeof textFormats)[number]
+  | (typeof IQUJI_EDITOR_ALIGNMENT_TOOLS)[EditorAlignment]
+  | "textStyle"
+  | "highlight"
+  | "textColor"
+  | "formatBrush"
+  | "clearFormatting"
+  | "undo"
+  | "redo"
+  | "findReplace"
+  | "bulletList"
+  | "orderedList"
+  | "taskList"
+  | "indent"
+  | "lineHeight"
+  | "tableEditing"
+  | "customActions"
+  | "zoom";
+
 export interface IqujiRichTextToolbarProps {
   editor: Editor | null;
-  tools: readonly string[];
-  slots?: EditorToolbarSlots;
+  tools: readonly IqujiRichTextTool[];
+  slots?: IqujiEditorToolbarSlots;
   canClear?: boolean;
   onClear?: () => void;
   insertAvailable?: boolean;
@@ -55,36 +75,51 @@ export function IqujiRichTextToolbar({
   insertAvailable = false,
   className,
 }: IqujiRichTextToolbarProps) {
-  const has = (tool: string) => tools.includes(tool);
-  const any = (...features: string[]) => features.some(has);
+  const has = (tool: IqujiRichTextTool) => tools.includes(tool);
+  const any = (...features: IqujiRichTextTool[]) => features.some(has);
+  const align = any(...Object.values(IQUJI_EDITOR_ALIGNMENT_TOOLS));
   const selection = useEditorState({
     editor,
-    selector: ({ editor: current }) => ({
-      heading:
-        [1, 2, 3].find((level) => current?.isActive("heading", { level })) ?? 0,
-      marks: textFormats.map((name) => ({
-        active: current?.isActive(name),
-        allowed: current?.can().toggleMark(name) ?? false,
-      })),
-      alignment: (["left", "center", "right", "justify"] as const).filter(
-        (textAlign) =>
-          current?.isActive({
-            textAlign: textAlign === "left" ? null : textAlign,
-          }),
-      ),
-      canAlign: current?.can().setTextAlign("center") ?? false,
-      bulletList: current?.isActive("bulletList"),
-      canBulletList: current?.can().toggleBulletList() ?? false,
-      canOrderedList: current?.can().toggleOrderedList() ?? false,
-      canClear,
-      orderedList: current?.isActive("orderedList"),
-      table: current?.isActive("table"),
-      undo: current?.can().undo() ?? false,
-      redo: current?.can().redo() ?? false,
-    }),
+    selector: ({ editor: current }) => {
+      const available = current && !current.isDestroyed ? current : null;
+      const can = available?.can();
+      return {
+        canStyle: !!(has("textStyle") && can?.setHeading && can.setParagraph),
+        heading: has("textStyle")
+          ? ([1, 2, 3].find((level) =>
+              available?.isActive("heading", { level }),
+            ) ?? 0)
+          : 0,
+        marks: textFormats.map((name) =>
+          has(name) && available?.schema.marks[name]
+            ? {
+                active: available.isActive(name),
+                allowed: can?.toggleMark(name) ?? false,
+              }
+            : undefined,
+        ),
+        alignment: align
+          ? (["left", "center", "right", "justify"] as const).filter(
+              (textAlign) =>
+                available?.isActive({
+                  textAlign: textAlign === "left" ? null : textAlign,
+                }),
+            )
+          : [],
+        canAlign: align && !!can?.setTextAlign?.("center"),
+        bulletList: has("bulletList") && available?.isActive("bulletList"),
+        canBulletList: has("bulletList") && !!can?.toggleBulletList?.(),
+        canOrderedList: has("orderedList") && !!can?.toggleOrderedList?.(),
+        canClear,
+        orderedList: has("orderedList") && available?.isActive("orderedList"),
+        table: has("tableEditing") && available?.isActive("table"),
+        undo: has("undo") && !!can?.undo?.(),
+        redo: has("redo") && !!can?.redo?.(),
+      };
+    },
   });
   const command = (
-    tool: string,
+    tool: IqujiRichTextTool,
     label: string,
     icon: ReactNode,
     run: () => void,
@@ -92,7 +127,7 @@ export function IqujiRichTextToolbar({
     blocked = false,
   ) =>
     has(tool) ? (
-      <IconButton
+      <IqujiIconButton
         key={tool}
         compact
         variant="ghost"
@@ -127,14 +162,20 @@ export function IqujiRichTextToolbar({
         <IqujiSelect
           compact
           aria-label={t("textStyle")}
-          disabled={disabled || !editor?.isEditable}
+          disabled={disabled || !editor?.isEditable || !selection?.canStyle}
           value={String(selection?.heading ?? 0)}
           options={[0, 1, 2, 3].map((level) => ({
             value: String(level),
             label: t(level ? `heading${level}` : "paragraph"),
           }))}
           onValueChange={(value) => {
-            if (!value || disabled || !editor?.isEditable || editor.isDestroyed)
+            if (
+              !value ||
+              !selection?.canStyle ||
+              disabled ||
+              !editor?.isEditable ||
+              editor.isDestroyed
+            )
               return;
             if (value === "0") editor.chain().focus().setParagraph().run();
             else
@@ -237,7 +278,7 @@ export function IqujiRichTextToolbar({
           {slots.paragraph}
         </>,
       ),
-    any(...Object.values(EDITOR_ALIGNMENT_TOOLS), "lineHeight") &&
+    any(...Object.values(IQUJI_EDITOR_ALIGNMENT_TOOLS), "lineHeight") &&
       group(
         "toolbarAlignment",
         <>
@@ -245,7 +286,7 @@ export function IqujiRichTextToolbar({
             ["left", "center", "right", "justify"] satisfies EditorAlignment[]
           ).map((alignment) =>
             command(
-              EDITOR_ALIGNMENT_TOOLS[alignment],
+              IQUJI_EDITOR_ALIGNMENT_TOOLS[alignment],
               `align.${alignment}`,
               <EditorFormatIcon name={alignment} />,
               () => {
@@ -274,7 +315,7 @@ export function IqujiRichTextToolbar({
       group(
         "toolbarView",
         <>
-          <IconButton
+          <IqujiIconButton
             compact
             variant="ghost"
             label={t("zoomOut")}
@@ -292,7 +333,7 @@ export function IqujiRichTextToolbar({
           >
             {zoom}%
           </IqujiButton>
-          <IconButton
+          <IqujiIconButton
             compact
             variant="ghost"
             label={t("zoomIn")}

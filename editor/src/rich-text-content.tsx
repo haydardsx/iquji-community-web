@@ -34,8 +34,19 @@ class MountedEditorContent extends PureEditorContent {
   }
 }
 
-export function IqujiRichTextContent(props: Omit<EditorContentProps, "ref">) {
+export type IqujiRichTextContentProps = Omit<EditorContentProps, "ref">;
+
+export function IqujiRichTextContent({
+  className,
+  ...props
+}: IqujiRichTextContentProps) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: 编辑器实例切换时必须重建 portal 容器。
   const key = useMemo(() => crypto.randomUUID(), [props.editor]);
-  return <MountedEditorContent key={key} {...props} />;
+  return (
+    <MountedEditorContent
+      key={key}
+      className={["iquji-rich-content", className].filter(Boolean).join(" ")}
+      {...props}
+    />
+  );
 }

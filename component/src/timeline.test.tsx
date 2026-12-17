@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { IqujiTimeline } from "./timeline.js";
+import { IqujiTimeline } from "./data-display/timeline.js";
 
 const items = [
   {

@@ -46,9 +46,10 @@ def check_staged():
         )
         git("update-ref", "HEAD", commit, cwd=snapshot, env=environment)
         subprocess.run(
-            [sys.executable, ".github/scripts/community_guard.py", "--repo", ".", "--tree", "HEAD", "--history"],
+            [sys.executable, ".github/scripts/community_guard.py", "--repo", ".", "--tree", "HEAD", "--since", head],
             cwd=snapshot, env=environment, check=True,
         )
+        subprocess.run(["bun", "install", "--frozen-lockfile"], cwd=snapshot, env=environment, check=True)
         subprocess.run(["bun", "run", "check"], cwd=snapshot, env=environment, check=True)
 
     if (git("write-tree"), git("rev-parse", "HEAD"), git("symbolic-ref", "--short", "HEAD")) != (tree, head, branch):

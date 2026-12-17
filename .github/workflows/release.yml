@@ -17,7 +17,7 @@ concurrency:
 jobs:
   verify-registry:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.verify_tag != ''
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -40,12 +40,14 @@ jobs:
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git merge-base --is-ancestor "$RELEASE_TAG^{commit}" HEAD
           git diff --exit-code "$RELEASE_TAG" HEAD -- appearance component editor i18n icons motion network query terminal theme >/dev/null
+          bun install --frozen-lockfile
+          bunx --no-install playwright install --with-deps chromium
           bun run check >/dev/null 2>&1
           node scripts/release.mjs --verify-published >/dev/null 2>&1
 
   verify-tag:
     if: github.ref_type == 'tag'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       registration: ${{ steps.archives.outputs.registration }}
     permissions:
@@ -76,12 +78,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: 检查公开源码、公开包和预览
-        run: |
-          if ! bun run check >/dev/null 2>&1; then
-            echo "::error::Package or preview checks failed."
-            exit 1
-          fi
+      - run: bun install --frozen-lockfile
+      - run: bunx --no-install playwright install --with-deps chromium firefox webkit
+      - name: Verify packages, preview, isolated consumer, browsers, accessibility and screenshots
+        run: bun run check:release
       - name: 准备首次注册制品
         id: archives
         run: node scripts/initial-registration.mjs prepare "$RUNNER_TEMP/registration"
@@ -112,7 +112,7 @@ jobs:
   publish:
     if: needs.verify-tag.outputs.registration == 'false'
     needs: verify-tag
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: npm
     timeout-minutes: 90
     permissions:

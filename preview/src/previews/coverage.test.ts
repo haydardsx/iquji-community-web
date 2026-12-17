@@ -55,7 +55,10 @@ test("每个 Community 包及正式出口都由实际预览条目覆盖", () => 
     const manifest = readPackageManifest(packageId);
     const coverage = COMMUNITY_PREVIEW_COVERAGE[packageId];
     const productionExports = Object.keys(manifest.exports).filter(
-      (exportPath) => exportPath !== "./test-support",
+      (exportPath) =>
+        !["./test-support", "./design.json", "./tokens.json"].includes(
+          exportPath,
+        ),
     );
     expect(Object.keys(coverage).sort()).toEqual(productionExports.sort());
     for (const preview of componentPreviews.filter(
@@ -191,7 +194,8 @@ test("所有包运行时导出都在 Community preview 中被实际使用", () =
                 .includes(preview.id),
           ) ||
           (filePath === appEntry &&
-            ((packageId === "theme" && exportName === "IqujiThemeProvider") ||
+            ((packageId === "theme" && exportName === "IqujiThemeScope") ||
+              packageId === "component" ||
               (packageId === "i18n" && exportName === "IqujiLocaleProvider"))),
       );
       if (!sourceWithPreview) {

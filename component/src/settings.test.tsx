@@ -6,15 +6,16 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { IqujiButton } from "./index.js";
 import {
   IqujiSettingsContent,
-  IqujiSettingsLayout,
+
   IqujiSettingsSection,
-} from "./settings-layout.js";
-import { IqujiSettingsNav } from "./settings-nav.js";
+} from "./patterns/settings-content.js";
+import {IqujiSettingsLayout} from "./layouts.js";
+import { IqujiSettingsNav } from "./patterns/settings-nav.js";
 import {
   IqujiSettingsActionRow,
   IqujiSettingsSelectRow,
   IqujiSettingsSwitchRow,
-} from "./settings-rows.js";
+} from "./patterns/settings-rows.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -172,4 +173,11 @@ describe("设置页正式行为", () => {
     });
     expect(values).toContain("gen");
   });
+});
+
+test("navigation with empty groups exposes the search empty state", () => {
+  const html = renderToStaticMarkup(<IqujiSettingsNav label="Settings" emptyLabel="No results"
+    groups={[{key:"general",label:"General",items:[]}]}/>);
+  expect(html).toContain("No results");
+  expect(html).not.toContain("General");
 });
