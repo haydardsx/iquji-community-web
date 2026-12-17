@@ -13,7 +13,7 @@ BASE = "b" * 40
 
 
 def pull(source, target):
-    return {"head": {"ref": source, "sha": HEAD, "repo": {"full_name": REPO}},
+    return {"author_association": "OWNER", "head": {"ref": source, "sha": HEAD, "repo": {"full_name": REPO}},
             "base": {"ref": target, "sha": BASE, "repo": {"full_name": REPO}}}
 
 
@@ -32,19 +32,38 @@ class ReleasePolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             policy.validate_pull(change, REPO)
 
-    def test_product_and_maintenance(self):
-        change = pull("docs/versioning", "main")
-        def entry(name, mode=b"100644"):
-            return b":000000 " + mode + b" 0000000 1234567 A\0" + name + b"\0"
-        for diff, allowed in ((entry(b"README.md"), True), (entry(b".github/workflows/ci.yml"), True),
-                              (entry(b"docs/work.md")+entry(b"main.py"), False), (entry(b"README.md", b"120000"), False),
-                              (entry(b"Cargo.toml"), False), (entry(b"package.json"), False)):
-            with self.subTest(diff=diff), patch.object(policy.subprocess, "check_output", return_value=diff):
+    def test_fork_contribution_allowed_on_main_only(self):
+        change = pull("feat/navigation", "main")
+        change["head"]["repo"]["full_name"] = "example/fork"
+        change["author_association"] = "NONE"
+        with patch.object(policy, "verify_package_changes") as verify:
+            policy.validate_pull(change, REPO)
+            verify.assert_called_once_with(BASE, HEAD)
+        change["base"]["ref"] = "release/1.0.0"
+        with self.assertRaises(ValueError):
+            policy.validate_pull(change, REPO)
+
+    def test_non_maintainer_release_rejected(self):
+        change = pull("release/1.2.3", "main")
+        change["author_association"] = "CONTRIBUTOR"
+        with self.assertRaises(ValueError):
+            policy.validate_pull(change, REPO)
+
+    def test_package_versions_protected(self):
+        manifest = b'{"name":"example","version":"1.0.0"}'
+        for candidate, allowed in [
+            (b'{"name":"example","version":"1.0.0","dependencies":{}}', True),
+            (b'{"name":"example","version":"1.1.0"}', False),
+            (b'{"name":"other","version":"1.0.0"}', False),
+            (b'{"name":"example","version":"1.0.0","private":true}', False),
+        ]:
+            with self.subTest(candidate=candidate), patch.object(policy.subprocess, "check_output",
+                    side_effect=[BASE.encode(), b"component/package.json\0", manifest, candidate]):
                 if allowed:
-                    policy.validate_pull(change, REPO)
+                    policy.verify_package_changes(BASE, HEAD)
                 else:
                     with self.assertRaises(ValueError):
-                        policy.validate_pull(change, REPO)
+                        policy.verify_package_changes(BASE, HEAD)
 
     def test_archived_branch_rejects_integrations(self):
         integration = pull("fix/panel", "release/1.2.3")

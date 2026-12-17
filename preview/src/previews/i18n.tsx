@@ -1,8 +1,8 @@
 import { IqujiButton } from "@iquji-community/web-component";
 import {
-  createTranslator,
+  createIqujiTranslator,
   IQUJI_LOCALES,
-  parseLocale,
+  parseIqujiLocale,
   useIqujiLocale,
 } from "@iquji-community/web-i18n";
 import type { ComponentPreview } from "../catalog";
@@ -16,7 +16,7 @@ const catalogs = {
 function LocaleDemo() {
   const { locale, setLocale } = useIqujiLocale();
   const t = usePreviewText();
-  const translate = createTranslator(catalogs[locale]);
+  const translate = createIqujiTranslator(catalogs[locale]);
   return (
     <div className="catalog-preview-stack">
       <div className="catalog-preview-grid">
@@ -36,7 +36,7 @@ function LocaleDemo() {
       <dl className="catalog-preview-copy">
         <dt>{t("识别语言标记", "Parse a locale tag")}</dt>
         <dd>
-          <code>zh-Hant-TW</code> → {parseLocale("zh-Hant-TW")}
+          <code>zh-Hant-TW</code> → {parseIqujiLocale("zh-Hant-TW")}
         </dd>
         <dt>{t("可用语言", "Available locales")}</dt>
         <dd>{IQUJI_LOCALES.join(t("、", ", "))}</dd>

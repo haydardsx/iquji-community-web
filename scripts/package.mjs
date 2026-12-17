@@ -45,7 +45,7 @@ export function packPackages(output) {
       return { name: manifest.name, version: manifest.version, filename, integrity };
     });
     const archiveArgs = artifacts.flatMap(({ filename }) => ["--artifact", filename]);
-    execFileSync("python3", [join(root, ".github/scripts/community_guard.py"), "--repo", root, "--tree", "HEAD", ...archiveArgs], { stdio: "inherit" });
+    execFileSync("python3", [join(root, ".github/scripts/community_guard.py"), "--repo", root, "--worktree", ...archiveArgs], { stdio: "inherit" });
     return artifacts;
   } finally {
     rmSync(staging, { recursive: true, force: true });

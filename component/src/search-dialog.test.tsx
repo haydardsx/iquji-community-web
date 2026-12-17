@@ -1,12 +1,12 @@
 import { afterEach, expect, mock, test } from "bun:test";
 import { act, type ReactNode, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { IqujiOverlayProvider } from "./overlay-layer.js";
-import { IqujiDialog } from "./overlays.js";
+import { IqujiOverlayProvider } from "./internal/overlay/overlay-layer.js";
+import { IqujiDialog } from "./overlays/overlays.js";
 import {
   IqujiSearchDialog,
   type IqujiSearchDialogGroup,
-} from "./search-dialog.js";
+} from "./patterns/search-dialog.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: Root[] = [];

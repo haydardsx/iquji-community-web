@@ -2,8 +2,8 @@ import { afterEach, expect, test } from "bun:test";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { IqujiColorPicker, normalizeIqujiColor } from "./color-picker.js";
-import { IqujiOverlayProvider } from "./overlay-layer.js";
+import { IqujiColorPicker, normalizeIqujiColor } from "./forms/color-picker.js";
+import { IqujiOverlayProvider } from "./internal/overlay/overlay-layer.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: Root[] = [];

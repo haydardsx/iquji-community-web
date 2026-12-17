@@ -6,24 +6,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = path.join(root, "src");
 const outdir = path.join(root, "dist");
 fs.rmSync(outdir, { recursive: true, force: true });
-const entrypoints = [
-  path.join(
-    source,
-    fs.existsSync(path.join(source, "index.tsx")) ? "index.tsx" : "index.ts",
-  ),
-];
-if (fs.existsSync(path.join(source, "test-support.ts")))
-  entrypoints.push(path.join(source, "test-support.ts"));
-const built = await Bun.build({
-  entrypoints,
-  outdir,
-  target: "browser",
-  format: "esm",
-  packages: "external",
-  define: { "process.env.NODE_ENV": '"production"' },
-});
-if (!built.success)
-  throw new AggregateError(built.logs, "JavaScript 产物构建失败");
 const declarations = Bun.spawnSync(
   [
     process.execPath,
@@ -38,9 +20,11 @@ const declarations = Bun.spawnSync(
   },
 );
 if (declarations.exitCode !== 0) process.exit(declarations.exitCode);
-for (const stylesheet of ["styles.css", "tokens.css"]) {
+for (const stylesheet of Object.keys(
+  JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).exports,
+).filter((name) => name.endsWith(".css"))) {
   const entrypoint = path.join(source, stylesheet);
-  if (!fs.existsSync(entrypoint)) continue;
+
   const styles = await Bun.build({
     entrypoints: [entrypoint],
     outdir,

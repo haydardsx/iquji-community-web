@@ -1,16 +1,18 @@
 import { expect, test } from "bun:test";
 import {
-  createJsonTransport,
-  HttpTimeoutError,
-  JsonTransportError,
+  createIqujiJsonTransport,
+  IqujiHttpTimeoutError,
+  IqujiJsonTransportError,
 } from "./index.js";
-import { createFetchRecorder } from "./test-support.js";
+import { createIqujiFetchRecorder } from "./test-support.js";
 
 const testOrigin = new URL("https://example.invalid");
 
 test("可注入传输规范化地址并保留调用方凭据缓存和JSON请求", async () => {
-  const recorder = createFetchRecorder(() => Response.json({ ready: true }));
-  const request = createJsonTransport({
+  const recorder = createIqujiFetchRecorder(() =>
+    Response.json({ ready: true }),
+  );
+  const request = createIqujiJsonTransport({
     baseUrl: new URL("/api///", testOrigin).href,
     fetchImplementation: recorder.fetchImplementation,
     credentials: "include",
@@ -45,7 +47,7 @@ test("取消信号与取消失败沿可注入fetch边界传递", async () => {
   const started = new Promise<void>((resolve) => {
     notifyStarted = resolve;
   });
-  const request = createJsonTransport({
+  const request = createIqujiJsonTransport({
     baseUrl: testOrigin.href,
     fetchImplementation: async (_input, init) => {
       expect(init?.signal).toBe(controller.signal);
@@ -68,7 +70,7 @@ test("取消信号与取消失败沿可注入fetch边界传递", async () => {
 });
 
 test("失败状态只公开状态码，响应内容不进入错误", async () => {
-  const request = createJsonTransport({
+  const request = createIqujiJsonTransport({
     baseUrl: testOrigin.href,
     fetchImplementation: async () =>
       new Response("私有响应内容", { status: 403 }),
@@ -77,18 +79,18 @@ test("失败状态只公开状态码，响应内容不进入错误", async () =>
     await request("status");
     throw new Error("请求应失败");
   } catch (error) {
-    expect(error).toBeInstanceOf(JsonTransportError);
-    expect((error as JsonTransportError).status).toBe(403);
+    expect(error).toBeInstanceOf(IqujiJsonTransportError);
+    expect((error as IqujiJsonTransportError).status).toBe(403);
     expect((error as Error).message).not.toContain("私有响应内容");
   }
 });
 
 test("JSON 适配器使用共享传输的逐请求超时", async () => {
-  const request = createJsonTransport({
+  const request = createIqujiJsonTransport({
     baseUrl: testOrigin.href,
     fetchImplementation: async () => new Promise<Response>(() => {}),
   });
   await expect(request("status", { timeoutMs: 5 })).rejects.toBeInstanceOf(
-    HttpTimeoutError,
+    IqujiHttpTimeoutError,
   );
 });

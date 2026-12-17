@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""检查固定 Git 树及待发布的 npm 压缩包。仅输出规则和位置，隐藏命中内容。"""
+"""检查工作区、Git 树、站点及待发布的 npm 压缩包。仅输出规则和位置，隐藏命中内容。"""
 import argparse
 import hashlib
 import ipaddress
@@ -14,8 +14,14 @@ import sys
 
 MAX_FILE = 16 * 1024 * 1024
 MAX_ARCHIVE = 128 * 1024 * 1024
-DOC_NAMES = {"README.md", "README.zh-CN.md", "SECURITY.md", "LICENSE.md", "CHANGELOG.md",
+DOC_NAMES = {"README.md", "README.zh-CN.md", "SECURITY.md", "LICENSE.md",
              "NOTICE.md", "THIRD_PARTY_NOTICES.md", "THIRD-PARTY-NOTICES.md"}
+SOURCE_DOCS = {"AGENTS.md", "CONTRIBUTING.md", "CHANGELOG.md"} | {
+    f"docs/{name}{suffix}.md" for suffix in ("", ".zh-CN")
+    for name in ("architecture", "consumer", "patterns", "workbench", "migration",
+                 "quality", "tools", "history", "tokens", "visual-review")
+}
+PACKAGE_DOCS = {f"dist/design/{name}.md" for name in ("consumer", "patterns", "workbench", "migration", "package")}
 IGNORED_DIRS = {".cache", ".git", "node_modules", "coverage", "__pycache__", ".idea",
                 ".vscode", ".terraform", ".ssh", ".aws", ".gnupg", "target", ".next"}
 PRIVATE_EXT = {".pem", ".p12", ".pfx", ".key", ".sqlite", ".sqlite3", ".db", ".log",
@@ -49,6 +55,25 @@ def neutral_email(value):
     return value.lower() in {"noreply@github.com", "community@iqu.lol"} or host == "users.noreply.github.com" or any(
         host == domain or host.endswith("." + domain) for domain in NEUTRAL_DOMAINS)
 
+def public_identity(email):
+    return bool(re.fullmatch(r"(?:[0-9]+\+)?[A-Za-z0-9-]+@users\.noreply\.github\.com", email, re.I)
+                or email.lower() in {"noreply@github.com", "community@iqu.lol"})
+
+
+def private_terms(repo, filename):
+    if not filename:
+        return ()
+    if os.environ.get("GITHUB_EVENT_NAME") in {"pull_request", "pull_request_target", "merge_group"}:
+        raise ValueError("Supplemental rules require a trusted environment.")
+    path = Path(filename).resolve(strict=True)
+    if path.is_relative_to(Path(repo).resolve()) or not path.is_file():
+        raise ValueError("Use a terms file outside the source tree.")
+    terms = tuple(line.strip().casefold() for line in path.read_text(encoding="utf-8").splitlines() if line.strip())
+    if not terms:
+        raise ValueError("Empty supplemental rules.")
+    return terms
+
+
 def git(repo, *args):
     return subprocess.check_output(["git", "-C", repo, *args], stderr=subprocess.DEVNULL)
 
@@ -59,7 +84,8 @@ def component_path(name):
                 all(ord(ch) >= 32 and ord(ch) != 127 for ch in name))
 
 class Scan:
-    def __init__(self, locations=False):
+    def __init__(self, locations=False, terms=()):
+        self.terms = terms
         self.locations = locations
         self.findings = set()
         self.files = 0
@@ -67,23 +93,30 @@ class Scan:
         self.blobs = set()
 
     def fail(self, rule, name, line=0):
-        ref = name if self.locations and component_path(name) else hashlib.sha256(name.encode()).hexdigest()[:12]
+        ref = name if self.locations and component_path(name) and not any(t in name.casefold() for t in self.terms) else hashlib.sha256(name.encode()).hexdigest()[:12]
         self.findings.add((rule, ref, line))
 
-    def path(self, name, artifact=False):
+    def path(self, name, artifact=False, package=False):
+        if any(term in name.casefold() for term in self.terms):
+            self.fail("supplemental-path", name)
         path = PurePosixPath(name)
         if not component_path(name) or set(s.lower() for s in path.parts) & IGNORED_DIRS:
             self.fail("restricted-path", name)
         basename = path.name.lower()
-        if (basename in PRIVATE_NAMES or path.suffix.lower() in PRIVATE_EXT or
+        if ((basename in PRIVATE_NAMES and (artifact or name != "AGENTS.md")) or path.suffix.lower() in PRIVATE_EXT or
                 (basename.startswith(".env") and basename != ".env.example") or
                 (not artifact and "dist" in path.parts)):
             self.fail("restricted-file", name)
-        if path.suffix.lower() in {".md", ".mdx", ".rst", ".adoc"} and path.name not in DOC_NAMES:
+        declared = (package and name in PACKAGE_DOCS) or (not artifact and name in SOURCE_DOCS)
+        if path.suffix.lower() in {".md", ".mdx", ".rst", ".adoc"} and path.name not in DOC_NAMES and not declared:
             self.fail("documentation-policy", name)
 
     def text(self, name, data, legal=False):
         for line_no, line in enumerate(data.splitlines(), 1):
+            if self.terms:
+                folded = line.casefold()
+                if any(term in folded for term in self.terms):
+                    self.fail("supplemental-content", name, line_no)
             for rule, pattern in SENSITIVE.items():
                 if pattern.search(line):
                     self.fail(rule, name, line_no)
@@ -170,6 +203,30 @@ class Scan:
                 if str(path.with_name(pair)) not in names:
                     self.fail("missing-readme-language", name)
 
+    def worktree(self, repo):
+        root = Path(repo).resolve()
+        files = git(repo, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
+        names = set()
+        for raw_path in set(filter(None, files.split(b"\0"))):
+            name = raw_path.decode("utf-8")
+            path = root / name
+            if path.is_symlink() or not path.resolve().is_relative_to(root):
+                self.fail("special-file", name)
+                continue
+            if not path.exists():  # a deletion pending in the worktree
+                continue
+            names.add(name)
+            self.path(name)
+            if not path.is_file():
+                self.fail("special-file", name)
+            elif path.stat().st_size > MAX_FILE:
+                self.fail("oversize-file", name)
+            else:
+                self.blob(name, path.read_bytes())
+        self.pairs(names)
+        if "README.md" not in names:
+            self.fail("missing-root-readme", "README.md")
+
     def tree(self, repo, revision):
         tree = git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{tree}").decode().strip()
         if tree in self.trees:
@@ -210,12 +267,15 @@ class Scan:
         if "README.md" not in names:
             self.fail("missing-root-readme", "README.md")
 
-    def history(self, repo, revision):
+    def history(self, repo, revision, since=None):
         head = git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{commit}").decode().strip()
-        rows = git(repo, "log", "-z", "--format=%H%x00%ae%x00%ce%x00%B", head).split(b"\0")
+        if since:
+            base = git(repo, "rev-parse", "--verify", "--end-of-options", since + "^{commit}").decode().strip()
+            head = base + ".." + head
+        rows = git(repo, "log", "-z", "--format=%H%x00%ae%x00%ce%x00%B", head, "--").split(b"\0")
         for i in range(0, len(rows)-1, 4):
             sha, author, committer, body = [r.decode("utf-8") for r in rows[i:i+4]]
-            if not all((addr.lower().endswith("@users.noreply.github.com") or addr.lower() in {"noreply@github.com", "community@iqu.lol"}) for addr in (author, committer)):
+            if not all(public_identity(addr) for addr in (author, committer)):
                 self.fail("commit-identity", sha)
             self.text(sha, body)
             self.tree(repo, sha)
@@ -284,7 +344,7 @@ class Scan:
                 total += member.size
                 if total > MAX_ARCHIVE:
                     raise ValueError("oversize package")
-                self.path(name, artifact=True)
+                self.path(name, artifact=True, package=True)
                 self.blob(name, archive.extractfile(member).read())
         if not {"package.json", "README.md", "README.zh-CN.md"} <= names:
             self.fail("incomplete-package", "package.json")
@@ -293,7 +353,11 @@ class Scan:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", default=".")
-    parser.add_argument("--tree", default="HEAD")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--tree")
+    source.add_argument("--worktree", action="store_true", help="核对所有已跟踪及未忽略的工作区文件")
+    parser.add_argument("--terms-file", help="仅受信环境可用的仓外逐行字面匹配规则")
+    parser.add_argument("--since", help="仅核对基线之后的新增提交")
     parser.add_argument("--history", action="store_true", help="核对选定提交的可达提交身份及说明")
     parser.add_argument("--registry", action="append", default=[])
     parser.add_argument("--verified-registry", action="append", default=[])
@@ -301,11 +365,16 @@ def main():
     parser.add_argument("--artifact", action="append", default=[])
     parser.add_argument("--locations", action="store_true", help="在本机显示相对文件名")
     args = parser.parse_args()
-    scan = Scan(args.locations)
+    if args.history and args.since:
+        parser.error("Choose a full history audit or a baseline.")
     try:
-        scan.tree(args.repo, args.tree)
-        if args.history:
-            scan.history(args.repo, args.tree)
+        scan = Scan(args.locations, private_terms(args.repo, args.terms_file))
+        if args.worktree:
+            scan.worktree(args.repo)
+        else:
+            scan.tree(args.repo, args.tree or "HEAD")
+        if args.history or args.since:
+            scan.history(args.repo, args.tree or "HEAD", args.since)
         for site in args.site:
             scan.site(site)
         for registry in args.registry:
@@ -317,9 +386,8 @@ def main():
     except (OSError, ValueError, tarfile.TarError, subprocess.SubprocessError):
         print("Unable to verify the complete input.", file=sys.stderr)
         return 2
-    if args.locations:
-        for rule, ref, line in sorted(scan.findings):
-            print(f"{ref} {line} {rule}")
+    for rule, ref, line in sorted(scan.findings):
+        print(f"{ref} {line} {rule}")
     print(f"Checked {scan.files} files, {len(scan.findings)} findings.")
     return int(bool(scan.findings))
 

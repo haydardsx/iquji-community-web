@@ -9,11 +9,8 @@ from pathlib import Path
 
 VERSION = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 PURPOSE = r"(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)/[a-z0-9]+(?:-[a-z0-9]+)*"
-GOVERNANCE = {
-    ".gitignore", ".gitattributes", ".editorconfig", ".github/CODEOWNERS",
-    "scripts/check_staged.py", "scripts/test_check_staged.py",
-    "scripts/auto_release.py", "scripts/test_auto_release.py",
-}
+PACKAGES = ("appearance", "component", "editor", "i18n", "icons", "motion", "network",
+            "preview", "query", "terminal", "theme")
 
 
 def release_version(branch):
@@ -25,33 +22,22 @@ def development(branch):
     return len(branch) <= 64 and re.fullmatch(PURPOSE, branch) is not None
 
 
-def maintenance(base, head):
-    # 关闭重命名检测，两端路径都会进入分类。文档必须是普通文件。
-    changes = subprocess.check_output([
-        "git", "diff", "--no-renames", "--raw", "-z", base + "..." + head, "--",
+def verify_package_changes(base, head):
+    """Allow dependencies to change in ordinary contributions, keeping package identities locked."""
+    files = ["package.json", *(f"{directory}/package.json" for directory in PACKAGES)]
+    merge_base = subprocess.check_output(["git", "merge-base", base, head]).decode().strip()
+    changed = subprocess.check_output([
+        "git", "diff", "--name-only", "-z", merge_base, head, "--", *files,
     ]).split(b"\0")
-    if len(changes) < 3 or changes.pop() != b"":
-        return False
-    fields = iter(changes)
-    for header, filename in zip(fields, fields, strict=True):
-        before, after, *_ = header.lstrip(b":").split()
-        if not {before, after} <= {b"100644", b"100755", b"000000"}:
-            return False
+    for filename in filter(None, changed):
         path = filename.decode("utf-8")
-        site = path.startswith("preview/") and not (
-            path.endswith(("/package.json", "/bun.lock", "/bun.lockb", "/.bun-version"))
-        )
-        test = (
-            path.startswith(("test/", "tests/")) or
-            re.search(r"(?:^|/)(?:test_[^/]+\.py|[^/]+(?:\.test\.[^/]+|_test\.go))$", path)
-        )
-        if path not in GOVERNANCE and not (site or test or
-            path.endswith(".md") and ("/" not in path or path.startswith("docs/"))
-            or path.startswith(".github/scripts/") and path.endswith(".py")
-            or path.startswith(".github/workflows/") and path.endswith((".yml", ".yaml"))
-        ):
-            return False
-    return True
+        for_revision = []
+        for sha in (merge_base, head):
+            raw = subprocess.check_output(["git", "show", sha + ":" + path])
+            manifest = json.loads(raw)
+            for_revision.append([manifest.get(key) for key in ("name", "version", "private", "publishConfig")])
+        if for_revision[0] != for_revision[1]:
+            raise ValueError("Package identity and version changes require the release process.")
 
 
 def api(path, pages=False):
@@ -79,8 +65,12 @@ def merged_release(revision, version):
 
 def validate_pull(pull, repository):
     head, base = pull["head"], pull["base"]
-    if (head.get("repo") or {}).get("full_name") != repository or base["repo"]["full_name"] != repository:
-        raise ValueError("Release changes require a same-repository branch.")
+    source = (head.get("repo") or {}).get("full_name")
+    if not source or base["repo"]["full_name"] != repository:
+        raise ValueError("Invalid pull request repository.")
+    protected = release_version(base["ref"]) or release_version(head["ref"])
+    if protected and (source != repository or pull.get("author_association") not in {"OWNER", "MEMBER", "COLLABORATOR"}):
+        raise ValueError("Release changes require a maintainer branch.")
     if not all(re.fullmatch("[a-f0-9]{40}", ref["sha"]) for ref in (base, head)):
         raise ValueError("Invalid pull request revision.")
     version = release_version(head["ref"])
@@ -97,8 +87,9 @@ def validate_pull(pull, repository):
                and pr["head"]["ref"] == base["ref"] for pr in pulls):
             raise ValueError("The release branch is already merged.")
         return
-    if base["ref"] != "main" or not maintenance(base["sha"], head["sha"]):
-        raise ValueError("Product changes require a versioned release branch.")
+    if base["ref"] != "main":
+        raise ValueError("Contributions must target main.")
+    verify_package_changes(base["sha"], head["sha"])
 
 
 def main():

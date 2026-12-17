@@ -1,10 +1,12 @@
 import {
   IqujiBadge,
-  IqujiFormSteps,
   IqujiPagination,
-  IqujiSettingsNav,
   IqujiTabs,
 } from "@iquji-community/web-component";
+import {
+  IqujiFormSteps,
+  IqujiSettingsNav,
+} from "@iquji-community/web-component/patterns";
 import { IqujiIcon } from "@iquji-community/web-icons";
 import { useState } from "react";
 import type { ComponentPreview } from "../catalog";

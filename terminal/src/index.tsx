@@ -2,32 +2,27 @@ import type { FitAddon } from "@xterm/addon-fit";
 import type { ITheme, Terminal } from "@xterm/xterm";
 import { useEffect, useEffectEvent, useRef } from "react";
 
-export type IqujiTerminalSize = { cols: number; rows: number };
+import type {
+  IqujiTerminalConnection,
+  IqujiTerminalSurface,
+} from "./surface.js";
+import { IQUJI_TERMINAL_THEME_DEFAULTS } from "./theme-defaults.js";
 
-export type IqujiTerminalSurface = {
-  getSize: () => IqujiTerminalSize;
-  onData: (listener: (data: Uint8Array) => void) => () => void;
-  onResize: (listener: (size: IqujiTerminalSize) => void) => () => void;
-  write: (data: Uint8Array) => void;
-};
+export type {
+  IqujiTerminalConnection,
+  IqujiTerminalSize,
+  IqujiTerminalSurface,
+} from "./surface.js";
 
 export type IqujiTerminalProps = {
   label: string;
-  connect: (surface: IqujiTerminalSurface) => () => void;
+  connect: IqujiTerminalConnection;
   onError: () => void;
 };
 
 type TerminalTheme = Required<
   Pick<ITheme, "background" | "foreground" | "cursor" | "selectionBackground">
 >;
-
-// 与浅色主题的终端令牌保持一致，用于 tokens.css 缺省或令牌为空时回退。
-const TERMINAL_THEME_DEFAULTS: TerminalTheme = {
-  background: "#101216",
-  foreground: "#e1e4ea",
-  cursor: "#e4515d",
-  selectionBackground: "rgb(228 81 93 / 35%)",
-};
 
 const TERMINAL_THEME_TOKENS: Record<keyof TerminalTheme, string> = {
   background: "--iquji-color-terminal-bg",
@@ -59,16 +54,19 @@ function readTerminalTheme(host: HTMLElement): TerminalTheme {
   return {
     background: read(
       TERMINAL_THEME_TOKENS.background,
-      TERMINAL_THEME_DEFAULTS.background,
+      IQUJI_TERMINAL_THEME_DEFAULTS.background,
     ),
     foreground: read(
       TERMINAL_THEME_TOKENS.foreground,
-      TERMINAL_THEME_DEFAULTS.foreground,
+      IQUJI_TERMINAL_THEME_DEFAULTS.foreground,
     ),
-    cursor: read(TERMINAL_THEME_TOKENS.cursor, TERMINAL_THEME_DEFAULTS.cursor),
+    cursor: read(
+      TERMINAL_THEME_TOKENS.cursor,
+      IQUJI_TERMINAL_THEME_DEFAULTS.cursor,
+    ),
     selectionBackground: read(
       TERMINAL_THEME_TOKENS.selectionBackground,
-      TERMINAL_THEME_DEFAULTS.selectionBackground,
+      IQUJI_TERMINAL_THEME_DEFAULTS.selectionBackground,
     ),
   };
 }
@@ -90,10 +88,24 @@ function watchTerminalTheme(
     if (active) onChange(readTerminalTheme(host));
   };
   const mutations = new MutationObserver(sync);
-  mutations.observe(document.documentElement, {
-    attributeFilter: ["data-theme", "data-density", "data-appearance", "class", "style"],
-    attributes: true,
-  });
+  // Listen along the inheritance chain only. Changes in sibling scopes are unrelated.
+  for (
+    let ancestor: HTMLElement | null = host;
+    ancestor;
+    ancestor = ancestor.parentElement
+  ) {
+    mutations.observe(ancestor, {
+      attributeFilter: [
+        "data-theme",
+        "data-density",
+        "data-appearance",
+        "data-brand",
+        "class",
+        "style",
+      ],
+      attributes: true,
+    });
+  }
   const scheme =
     typeof window.matchMedia === "function"
       ? window.matchMedia("(prefers-color-scheme: dark)")
@@ -129,6 +141,7 @@ function surfaceFor(terminal: Terminal): IqujiTerminalSurface {
 }
 
 function fitTerminal(terminal: Terminal, fit: FitAddon) {
+  if (!terminal.element?.getClientRects().length) return;
   const size = fit.proposeDimensions();
   if (!size || !Number.isFinite(size.cols) || !Number.isFinite(size.rows))
     return;
@@ -194,13 +207,24 @@ export function IqujiTerminal({ label, connect, onError }: IqujiTerminalProps) {
           if (disposed) return;
           screen.options.theme = theme;
           const font = terminalFont(host);
-          if (screen.options.fontFamily !== font.fontFamily || screen.options.fontSize !== font.fontSize) {
+          if (
+            screen.options.fontFamily !== font.fontFamily ||
+            screen.options.fontSize !== font.fontSize
+          ) {
             Object.assign(screen.options, font);
             fitTerminal(screen, fit);
           }
         });
         fitTerminal(screen, fit);
-        observer = new ResizeObserver(() => fitTerminal(screen, fit));
+        observer = new ResizeObserver(([entry]) => {
+          if (
+            disposed ||
+            !entry?.contentRect.width ||
+            !entry.contentRect.height
+          )
+            return;
+          fitTerminal(screen, fit);
+        });
         observer.observe(host);
         const close = connect(surfaceFor(screen));
         if (disposed) close();

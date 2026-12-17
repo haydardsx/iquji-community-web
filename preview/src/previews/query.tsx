@@ -1,9 +1,9 @@
 import { IqujiButton } from "@iquji-community/web-component";
 import {
   createIqujiQueryClient,
+  IQUJI_QUERY_CLIENT_DEFAULTS,
   IqujiQueryProvider,
-  iqujiQueryClientDefaults,
-  isAuthorizationQueryError,
+  isIqujiAuthorizationQueryError,
   shouldRetryIqujiQuery,
 } from "@iquji-community/web-query";
 import { useQuery } from "@tanstack/react-query";
@@ -52,8 +52,10 @@ function QueryDemoContent() {
           `Local data, revision ${query.data}`,
         );
   const refetchOnFocus =
-    iqujiQueryClientDefaults.defaultOptions.queries.refetchOnWindowFocus;
-  const isAuthError = isAuthorizationQueryError({ response: { status: 401 } });
+    IQUJI_QUERY_CLIENT_DEFAULTS.defaultOptions.queries.refetchOnWindowFocus;
+  const isAuthError = isIqujiAuthorizationQueryError({
+    response: { status: 401 },
+  });
   const retryAuthError = shouldRetryIqujiQuery(0, { status: 401 });
   return (
     <div className="catalog-preview-stack">

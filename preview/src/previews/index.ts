@@ -21,6 +21,8 @@ import { queryPreviews } from "./query";
 import { terminalPreviews } from "./terminal";
 import { themePreviews } from "./theme";
 
+import { treePreviews } from "./trees";
+
 export const componentPreviews: readonly ComponentPreview[] = [
   ...appearancePreviews,
   ...basicPreviews,
@@ -39,6 +41,7 @@ export const componentPreviews: readonly ComponentPreview[] = [
   ...terminalPreviews,
   ...queryPreviews,
   ...themePreviews,
+  ...treePreviews,
 ];
 
 const packageIds = new Set<CommunityPackage>(
@@ -53,3 +56,24 @@ if (missingCommunityPreviewPackages.length > 0) {
     `缺少 Community 预览: ${missingCommunityPreviewPackages.join(", ")}`,
   );
 }
+
+export const previewModules: Record<string, readonly ComponentPreview[]> = {
+  appearance: appearancePreviews,
+  basic: basicPreviews,
+  "desktop-workbench": desktopWorkbenchPreviews,
+  editor: editorPreviews,
+  feedback: feedbackPreviews,
+  forms: formPreviews,
+  i18n: i18nPreviews,
+  icons: iconPreviews,
+  layout: layoutPreviews,
+  motion: motionPreviews,
+  navigation: navigationPreviews,
+  network: networkPreviews,
+  notifications: notificationPreviews,
+  overlays: overlayPreviews,
+  query: queryPreviews,
+  terminal: terminalPreviews,
+  theme: themePreviews,
+  trees: treePreviews,
+};

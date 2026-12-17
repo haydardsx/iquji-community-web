@@ -1,5 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { IQUJI_TOKENS } from "./tokens.js";
 import { fileURLToPath } from "node:url";
 
 const device = (
@@ -129,89 +130,164 @@ test.each([
   document.documentElement.dataset.theme = "light";
   document.documentElement.dataset.density = density;
   const computed = getComputedStyle(document.documentElement);
-  expect(Number(computed.getPropertyValue("--iquji-density-scale"))).toBe(Number(scale));
-  expect(computed.getPropertyValue("--iquji-density-control-height").trim()).toBe(height);
-  expect(computed.getPropertyValue("--iquji-density-table-row-min-height").trim()).toBe(height);
-  expect(computed.getPropertyValue("--iquji-density-navigation-row-height").trim()).toBe(height);
+  expect(Number(computed.getPropertyValue("--iquji-density-scale"))).toBe(
+    Number(scale),
+  );
+  expect(
+    computed.getPropertyValue("--iquji-density-control-height").trim(),
+  ).toBe(height);
+  expect(
+    computed.getPropertyValue("--iquji-density-table-row-min-height").trim(),
+  ).toBe(height);
+  expect(
+    computed.getPropertyValue("--iquji-density-navigation-row-height").trim(),
+  ).toBe(height);
 });
 
-test.each(["light", "dark"] as const)(
-  "%s 主题正文与辅助文字在各级背景上保持可读对比度",
-  async (theme) => {
-    const token = await readThemeTokens(theme);
-    for (const text of ["--iquji-color-text", "--iquji-color-muted", "--iquji-color-subtle"]) {
-      for (const surface of [
-        "--iquji-color-surface",
-        "--iquji-color-canvas",
-        "--iquji-color-surface-muted",
-        "--iquji-color-surface-hover",
-      ]) {
-        expect(contrast(token(text), token(surface))).toBeGreaterThanOrEqual(
-          4.5,
-        );
-      }
+test.each([
+  "light",
+  "dark",
+] as const)("%s 主题正文与辅助文字在各级背景上保持可读对比度", async (theme) => {
+  const token = await readThemeTokens(theme);
+  for (const text of [
+    "--iquji-color-text",
+    "--iquji-color-muted",
+    "--iquji-color-subtle",
+  ]) {
+    for (const surface of [
+      "--iquji-color-surface",
+      "--iquji-color-canvas",
+      "--iquji-color-surface-muted",
+      "--iquji-color-surface-hover",
+    ]) {
+      expect(contrast(token(text), token(surface))).toBeGreaterThanOrEqual(4.5);
     }
-  },
-);
+  }
+});
 
-test.each(["light", "dark"] as const)(
-  "%s 主题状态色在对应底色上达到正文对比度",
-  async (theme) => {
-    const token = await readThemeTokens(theme);
-    for (const tone of ["info", "positive", "warning", "critical"]) {
-      expect(
-        contrast(
-          token(`--iquji-color-${tone}-text`),
-          token(`--iquji-color-${tone}-fill`),
-        ),
-      ).toBeGreaterThanOrEqual(4.5);
-    }
-  },
-);
-
-test.each(["light", "dark"] as const)(
-  "%s 主题强调色与操作按钮文字保持可读对比度",
-  async (theme) => {
-    const token = await readThemeTokens(theme);
+test.each([
+  "light",
+  "dark",
+] as const)("%s 主题状态色在对应底色上达到正文对比度", async (theme) => {
+  const token = await readThemeTokens(theme);
+  for (const tone of ["info", "positive", "warning", "critical"]) {
     expect(
       contrast(
-        token("--iquji-color-accent-contrast"),
-        token("--iquji-color-accent"),
+        token(`--iquji-color-${tone}-text`),
+        token(`--iquji-color-${tone}-fill`),
       ),
     ).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
+test.each([
+  "light",
+  "dark",
+] as const)("%s 主题强调色与操作按钮文字保持可读对比度", async (theme) => {
+  const token = await readThemeTokens(theme);
+  expect(
+    contrast(
+      token("--iquji-color-accent-contrast"),
+      token("--iquji-color-accent"),
+    ),
+  ).toBeGreaterThanOrEqual(4.5);
+  expect(
+    contrast(
+      token("--iquji-color-action-contrast"),
+      token("--iquji-color-action-primary"),
+    ),
+  ).toBeGreaterThanOrEqual(4.5);
+  expect(
+    contrast(
+      token("--iquji-color-accent-strong"),
+      token("--iquji-color-accent-soft"),
+    ),
+  ).toBeGreaterThanOrEqual(4.5);
+});
+
+test("system and explicit dark modes have the same generated values", () => {
+  const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
+  for (const selector of [
+    ':root[data-theme="dark"]',
+    ":root:not([data-theme])",
+  ]) {
+    const block = css.split(selector)[1]?.split("{")[1]?.split("}")[0] ?? "";
+    const values = Object.fromEntries(
+      [...block.matchAll(/(--iquji-[\w-]+):\s*([^;]+);/g)].map(
+        ([, key, value]) => [key, value],
+      ),
+    );
+    expect(values).toEqual(IQUJI_TOKENS.dark);
+  }
+});
+
+test("public JSON and typed token exports match their source", async () => {
+  const path = fileURLToPath(
+    import.meta.resolve("@iquji-community/web-theme/tokens.json"),
+  );
+  expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(IQUJI_TOKENS);
+  const data = await import("@iquji-community/web-theme/tokens");
+  expect(data.IQUJI_TOKENS).toEqual(IQUJI_TOKENS);
+});
+
+test.each([
+  "light",
+  "dark",
+] as const)("%s focus, boundary and action contrast", async (theme) => {
+  const token = await readThemeTokens(theme);
+  for (const surface of [
+    "surface",
+    "surface-muted",
+    "surface-raised",
+    "surface-hover",
+    "canvas",
+  ]) {
+    for (const border of [
+      "focus",
+      "control-border",
+      "control-hover-border",
+      "control-focus-border",
+    ]) {
+      expect(
+        contrast(
+          token("--iquji-color-" + border),
+          token("--iquji-color-" + surface),
+        ),
+      ).toBeGreaterThanOrEqual(3);
+    }
+  }
+  for (const action of ["primary", "danger", "primary-hover", "danger-hover"]) {
     expect(
       contrast(
         token("--iquji-color-action-contrast"),
-        token("--iquji-color-action-primary"),
+        token("--iquji-color-action-" + action),
       ),
     ).toBeGreaterThanOrEqual(4.5);
-    expect(
-      contrast(
-        token("--iquji-color-accent-strong"),
-        token("--iquji-color-accent-soft"),
-      ),
-    ).toBeGreaterThanOrEqual(4.5);
-  },
-);
-
-test("显式深色主题与系统深色主题保持同一组令牌", () => {
-  const css = readFileSync(new URL("./tokens.css", import.meta.url), "utf8");
-  const block = (pattern: RegExp) => {
-    const body = css.match(pattern)?.[1];
-    if (!body) throw new Error("缺少深色主题块");
-    return [
-      ...new Set(
-        [...body.matchAll(/(--iquji-[\w-]+)\s*:/g)].map((match) => match[1]),
-      ),
-    ].sort();
-  };
+  }
   expect(
-    block(/:root\[data-theme="dark"\]\s*\{([^}]*)\}/),
-  ).toEqual(
-    block(
-      /@media \(prefers-color-scheme: dark\)\s*\{\s*:root:not\(\[data-theme\]\)\s*\{([^}]*)\}/,
+    contrast(
+      token("--iquji-color-disabled-text"),
+      token("--iquji-color-disabled-fill"),
     ),
+  ).toBeGreaterThanOrEqual(4.5);
+  expect(token("--iquji-color-action-primary")).toBe("#8c1c21");
+});
+
+test("a light compact scope inside a dark document resolves its own aliases", async () => {
+  const token = await readThemeTokens("dark");
+  const scope = document.createElement("div");
+  scope.dataset.iqujiThemeScope = "";
+  scope.dataset.theme = "light";
+  scope.dataset.density = "compact";
+  document.body.append(scope);
+  const values = getComputedStyle(scope);
+  expect(luminance(values.getPropertyValue("--iquji-appearance-surface"))).toBe(
+    luminance(IQUJI_TOKENS.light["--iquji-color-surface"]),
   );
+  expect(values.getPropertyValue("--iquji-density-control-height").trim()).toBe(
+    "36px",
+  );
+  expect(token("--iquji-density-control-height")).toBe("44px");
 });
 
 test.each([

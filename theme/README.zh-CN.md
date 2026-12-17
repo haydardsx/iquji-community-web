@@ -20,7 +20,7 @@ export function Theme({ children }: { children: ReactNode }) {
 
 ## 令牌
 
-`@iquji-community/web-theme/tokens.css` 是 Community Web 视觉体系的唯一来源。请在组件、编辑器和终端样式表之前引入一次。这些样式表会消费这些令牌，因此覆盖令牌即可同步改变所有使用它的界面。
+样式表、JSON、动效和终端默认值均从 `theme/src/tokens.ts` 生成。维护者修改该文件后，在主题包目录运行 `bun run generate`。应用在其他样式表前引入 `@iquji-community/web-theme/tokens.css`，需要读取令牌值的工具可使用 `@iquji-community/web-theme/tokens.json`。TypeScript 项目可从 `@iquji-community/web-theme/tokens` 导入 `IQUJI_TOKENS` 和类型 `IqujiTokenName`。
 
 | 分组 | 代表令牌 |
 | --- | --- |
@@ -47,9 +47,26 @@ export function Theme({ children }: { children: ReactNode }) {
 - `dark`：在 `<html>` 上设置 `data-theme="dark"`；主题上下文在解析结果为深色时会自动写入该属性。
 - `system`：`IqujiThemeProvider` 解析 `prefers-color-scheme: dark`，并在挂载期间跟随系统变化。未使用主题上下文时，如果 `<html>` 上没有 `data-theme`，`tokens.css` 也会通过 `@media (prefers-color-scheme: dark)` 应用深色值。
 
-`IqujiThemeProvider` 接受 `defaultMode`（`"light"`、`"dark"` 或 `"system"`，默认 `"system"`）、`density`（`"compact"`、`"standard"` 或 `"spacious"`，默认 `"standard"`）、可选的 `storageKey` 和可选的 `densityStorageKey`。两个存储键由应用自行命名并分别持久化主题模式和密度。它会把解析后的主题写入 `data-theme`、把密度写入 `data-density`，并设置 `<html>` 的 `colorScheme`。`useIqujiTheme()` 返回 `{ mode, resolvedTheme, density, setMode, setDensity }`。
+`IqujiThemeProvider` 接受 `defaultMode`（`"light"`、`"dark"` 或 `"system"`，默认 `"system"`）、`density`（`"compact"`、`"standard"` 或 `"spacious"`，默认 `"standard"`）、可选的 `storageKey` 和可选的 `densityStorageKey`。两个存储键由应用自行命名并分别持久化主题模式和密度。它会把解析后的主题写入 `data-theme`、把密度写入 `data-density`，并设置 `<html>` 的 `colorScheme`。`useIqujiTheme()` 返回 `{ mode, resolvedTheme, density, appearance, setMode, setDensity, setAppearance }`。
 
-为避免服务端渲染或代码分割应用在首帧闪烁，请在文档 `head` 中、样式表和应用脚本之前渲染 `IqujiThemePrepaintScript`（或使用 `createThemePrepaintScript`），并传入与主题上下文相同的 `defaultMode`、`density`、`storageKey` 和 `densityStorageKey`。如果内容安全策略要求，请传入 `nonce`。
+为避免服务端渲染或代码分割应用在首帧闪烁，请在文档 `head` 中、样式表和应用脚本之前渲染 `IqujiThemePrepaintScript`（或使用 `createIqujiThemePrepaintScript`），并传入与主题上下文相同的 `defaultMode`、`density`、`storageKey` 和 `densityStorageKey`。如果内容安全策略要求，请传入 `nonce`。
+
+## 局部主题
+
+`IqujiThemeScope` 在局部容器上独立设置明暗模式、密度和外观。它不会读写本地存储或修改文档根元素。每个容器都会重新计算令牌别名。使用跨容器弹层时，将容器的 React ref 传给 `@iquji-community/web-component` 的 `IqujiOverlayScopeProvider` 的 `container` 属性，让弹层继承同一组变量。
+
+```tsx
+import { IqujiThemeScope } from "@iquji-community/web-theme";
+import type { ReactNode } from "react";
+
+export function Panel({ children }: { children: ReactNode }) {
+  return (
+    <IqujiThemeScope defaultMode="dark" density="compact" className="brand-scope">
+      {children}
+    </IqujiThemeScope>
+  );
+}
+```
 
 ## 密度
 
@@ -72,34 +89,24 @@ document.documentElement.dataset.appearance = "frosted";
 
 ## 覆盖令牌
 
-请先引入 `tokens.css`，再在自己的样式表中声明覆盖。可以在 `:root` 上覆盖以作用于整个应用，也可以在局部容器上覆盖以限定主题范围。下面的示例调整了强调色、控件圆角、基础间距档和正文字号：
+默认主操作色为 `#8c1c21`。在引入主题样式表后，用下方选择器调整局部品牌。全局定制可将 `.brand-scope` 改为 `:root`。同时检查强调色、操作色和文字对比度，所有正文配色需达到 4.5:1。
 
 ```css
-/* 应用级：覆盖浅色默认值。 */
-:root {
-  --iquji-color-accent: #2f6feb;
-  --iquji-color-accent-contrast: #ffffff;
-  --iquji-radius-control: 6px;
-  --iquji-space-4: 12px;
-  --iquji-font-size-body-md: 15px;
-}
-
-/* 深色块的优先级高于普通 :root 规则，因此也要补充深色值。 */
-:root[data-theme="dark"] {
-  --iquji-color-accent: #7aa7ff;
-}
-
-/* 局部容器：后代元素在浅色和深色下都会继承这些值。 */
 .brand-scope {
-  --iquji-color-accent: #2f6feb;
+  --iquji-color-accent: #166353;
+  --iquji-color-accent-strong: #104d40;
   --iquji-color-accent-contrast: #ffffff;
+  --iquji-color-accent-soft: #e4f5ef;
+  --iquji-color-action-primary: #166353;
+  --iquji-color-action-primary-hover: #104d40;
+  --iquji-color-action-contrast: #ffffff;
   --iquji-radius-control: 6px;
-  --iquji-space-4: 12px;
-  --iquji-font-size-body-md: 15px;
+}
+
+.brand-scope[data-theme="dark"] {
+  --iquji-color-accent: #78d4b8;
+  --iquji-color-accent-strong: #a2edd5;
+  --iquji-color-accent-contrast: #17181c;
+  --iquji-color-accent-soft: #1c3932;
 }
 ```
-
-- `:root[data-theme="dark"]`（以及系统模式的深色块）优先级高于普通 `:root` 覆盖，因此需要在深色模式下生效的应用级覆盖还要声明深色值，或者改用局部容器。通过主题上下文或显式设置 `data-theme`，可以让深色覆盖的结果更确定。
-- 圆角别名（`--iquji-radius-control`、`--iquji-radius-panel`、`--iquji-radius-overlay`）在声明它们的 `:root` 处完成解析。在 `:root` 上覆盖 `--iquji-radius-md` 也会同步更新 `--iquji-radius-control`；在局部容器中则必须直接覆盖别名，因为继承下来的别名已经解析完成。
-- 修改 `--iquji-color-accent` 或操作色时，请同时更新对应的对比色令牌（`--iquji-color-accent-contrast`、`--iquji-color-action-contrast`），并确认两种模式下都满足 4.5:1 对比度。示例显式设置 `--iquji-color-accent-contrast: #ffffff`，因为 `#2f6feb` 在深色模式下需要白色文字才能保持可读。`--iquji-color-accent-strong` 决定强调文字（文字按钮、眉题）的颜色，如果希望文字强调色同步变化，请与 `--iquji-color-accent` 一起覆盖。内置测试只校验随包发布的数值。
-- 间距、圆角和正文字号令牌会作用于消费它们的组件；间距令牌覆盖的是刻度，而不是所有历史字面量，因此修改间距后请检查紧凑控件是否仍然合适。

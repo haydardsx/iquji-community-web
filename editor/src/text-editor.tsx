@@ -6,7 +6,7 @@ import {
 } from "@codemirror/commands";
 import {
   bracketMatching,
-  defaultHighlightStyle,
+  HighlightStyle,
   indentOnInput,
   syntaxHighlighting,
 } from "@codemirror/language";
@@ -26,17 +26,45 @@ import {
   lineNumbers,
 } from "@codemirror/view";
 import { IqujiButton } from "@iquji-community/web-component";
+import { tags } from "@lezer/highlight";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { IqujiEditorLayout } from "./editor-layout.js";
-import { renderEditorMarkdown } from "./markdown.js";
+import { renderIqujiEditorMarkdown } from "./markdown.js";
 import {
-  formatEditorText,
+  createIqujiTextPresetExtensions,
+  formatIqujiEditorText,
   type IqujiTextPreset,
-  isFormattablePreset,
-  textPresetExtensions,
+  isIqujiFormattablePreset,
 } from "./presets.js";
 
 const externalUpdate = Annotation.define<boolean>();
+const codeHighlight = HighlightStyle.define([
+  { tag: [tags.meta, tags.comment], color: "var(--iquji-color-muted)" },
+  { tag: tags.heading, fontWeight: "bold" },
+  { tag: tags.emphasis, fontStyle: "italic" },
+  { tag: tags.strong, fontWeight: "bold" },
+  { tag: tags.strikethrough, textDecoration: "line-through" },
+  { tag: tags.link, textDecoration: "underline" },
+  {
+    tag: [tags.keyword, tags.atom, tags.bool, tags.number, tags.deleted],
+    color: "var(--iquji-color-accent-strong)",
+  },
+  {
+    tag: [
+      tags.definition(tags.variableName),
+      tags.propertyName,
+      tags.url,
+      tags.typeName,
+    ],
+    color: "var(--iquji-color-info-text)",
+  },
+  {
+    tag: [tags.string, tags.inserted],
+    color: "var(--iquji-color-positive-text)",
+  },
+  { tag: [tags.regexp, tags.escape], color: "var(--iquji-color-warning-text)" },
+  { tag: tags.invalid, color: "var(--iquji-color-critical-text)" },
+]);
 const editorAttributes = (label: string, documentKey?: string) =>
   EditorView.contentAttributes.of({
     "aria-label": label,
@@ -99,7 +127,7 @@ export function IqujiTextEditor(props: IqujiTextEditorProps) {
           indentOnInput(),
           bracketMatching(),
           highlightSelectionMatches(),
-          syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+          syntaxHighlighting(codeHighlight, { fallback: true }),
           lintGutter(),
           EditorView.lineWrapping,
           contentAttributes.current.of(
@@ -115,7 +143,7 @@ export function IqujiTextEditor(props: IqujiTextEditorProps) {
             EditorState.readOnly.of(Boolean(current.current.readOnly)),
             EditorView.editable.of(!current.current.readOnly),
           ]),
-          ...textPresetExtensions(preset),
+          ...createIqujiTextPresetExtensions(preset),
           EditorView.updateListener.of((update) => {
             if (update.docChanged) {
               setError(false);
@@ -172,14 +200,15 @@ export function IqujiTextEditor(props: IqujiTextEditorProps) {
     });
   }, [readOnly]);
   const html = useMemo(
-    () => (preset === "markdown" && preview ? renderEditorMarkdown(value) : ""),
+    () =>
+      preset === "markdown" && preview ? renderIqujiEditorMarkdown(value) : "",
     [preset, preview, value],
   );
   const format = () => {
     if (readOnly || !editor.current) return;
     try {
       const view = editor.current;
-      const next = formatEditorText(preset, view.state.doc.toString());
+      const next = formatIqujiEditorText(preset, view.state.doc.toString());
       view.dispatch({
         changes: { from: 0, to: view.state.doc.length, insert: next },
       });
@@ -189,15 +218,12 @@ export function IqujiTextEditor(props: IqujiTextEditorProps) {
     }
   };
   const showMarkdownModes = preset === "markdown";
-  const showFormat = !readOnly && isFormattablePreset(preset);
+  const showFormat = !readOnly && isIqujiFormattablePreset(preset);
   const toolbar =
     showMarkdownModes || showFormat ? (
       <>
         {showMarkdownModes && (
-          <fieldset
-            className="iquji-editor-modes"
-            aria-label={props.ariaLabel}
-          >
+          <fieldset className="iquji-editor-modes" aria-label={props.ariaLabel}>
             <IqujiButton
               compact
               variant="ghost"

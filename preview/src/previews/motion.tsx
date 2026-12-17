@@ -1,11 +1,11 @@
 import { IqujiButton } from "@iquji-community/web-component";
 import {
+  IQUJI_MOTION_DURATION,
+  IQUJI_MOTION_EASING,
+  IQUJI_MOTION_PRESETS,
+  IQUJI_MOTION_VARIANTS,
   IqujiMotion,
   IqujiMotionProvider,
-  iqujiMotionDuration,
-  iqujiMotionEasing,
-  iqujiMotionPresets,
-  iqujiMotionVariants,
 } from "@iquji-community/web-motion";
 import { useState } from "react";
 import type { ComponentPreview } from "../catalog";
@@ -28,12 +28,12 @@ function MotionDemo() {
         <IqujiMotion.div
           animate={
             visible
-              ? iqujiMotionVariants.item.enter
-              : iqujiMotionVariants.item.initial
+              ? IQUJI_MOTION_VARIANTS.item.enter
+              : IQUJI_MOTION_VARIANTS.item.initial
           }
           className="catalog-motion-demo"
-          initial={iqujiMotionVariants.item.initial}
-          transition={iqujiMotionPresets.route}
+          initial={IQUJI_MOTION_VARIANTS.item.initial}
+          transition={IQUJI_MOTION_PRESETS.route}
         >
           {text(
             "动效遵循系统的减少动态效果偏好。",
@@ -42,11 +42,11 @@ function MotionDemo() {
         </IqujiMotion.div>
         <p className="catalog-preview-copy">
           {text(
-            `控件时长 ${iqujiMotionDuration.control} 秒，浮层时长 ${iqujiMotionDuration.overlay} 秒。`,
-            `Control duration: ${iqujiMotionDuration.control}s. Overlay duration: ${iqujiMotionDuration.overlay}s.`,
+            `控件时长 ${IQUJI_MOTION_DURATION.control} 秒，浮层时长 ${IQUJI_MOTION_DURATION.overlay} 秒。`,
+            `Control duration: ${IQUJI_MOTION_DURATION.control}s. Overlay duration: ${IQUJI_MOTION_DURATION.overlay}s.`,
           )}{" "}
           {text("标准缓动曲线", "Standard easing")}{" "}
-          <code>cubic-bezier({iqujiMotionEasing.standard.join(", ")})</code>.
+          <code>cubic-bezier({IQUJI_MOTION_EASING.standard.join(", ")})</code>.
         </p>
       </div>
     </IqujiMotionProvider>

@@ -4,7 +4,7 @@
     "name": "IQuji Community",
     "email": "community@iqu.lol"
   },
-  "version": "0.4.2",
+  "version": "1.0.0",
   "license": "MIT",
   "type": "module",
   "files": [
@@ -21,11 +21,12 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./design.json": "./dist/design.json"
   },
   "sideEffects": false,
   "scripts": {
-    "build": "bun ./scripts/build.mjs",
+    "build": "bun ./scripts/build.mjs && node ../scripts/design.mjs i18n",
     "test": "bun test ./src",
     "typecheck": "bun --bun tsc --noEmit -p tsconfig.json",
     "check": "bun run build && bun run typecheck && bun run test"
@@ -53,7 +54,7 @@
     "url": "git+https://github.com/haydardsx/iquji-community-web.git",
     "directory": "i18n"
   },
-  "homepage": "https://haydardsx.github.io/iquji-community-web/",
+  "homepage": "https://community-web.iquji.com/i18n",
   "bugs": {
     "url": "https://github.com/haydardsx/iquji-community-web/issues"
   }

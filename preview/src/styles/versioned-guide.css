@@ -1,0 +1,61 @@
+body {
+  margin: 0 auto;
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+  max-width: 64rem;
+  color: var(--iquji-color-text);
+  background: var(--iquji-color-surface);
+  font: 1rem / 1.65 var(--iquji-font-sans);
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--iquji-color-accent);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--iquji-color-focus);
+  outline-offset: 2px;
+}
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 0.5rem 1rem;
+}
+
+section {
+  margin-top: 2rem;
+  border-top: 1px solid var(--iquji-color-border-strong);
+}
+
+code,
+pre {
+  font: 0.9rem / 1.6 var(--iquji-font-mono);
+}
+
+pre {
+  padding: 1rem;
+  background: var(--iquji-color-surface-muted);
+  white-space: pre-wrap;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+  table-layout: fixed;
+}
+
+td,
+th {
+  text-align: start;
+  padding: 0.5rem;
+  vertical-align: top;
+  border-bottom: 1px solid var(--iquji-color-border-strong);
+}
+
+summary {
+  padding: 0.375rem 0;
+  cursor: pointer;
+}

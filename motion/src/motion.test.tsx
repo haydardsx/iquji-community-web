@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   IqujiMotion,
   IqujiMotionProvider,
-  iqujiMotionVariants,
+  IQUJI_MOTION_VARIANTS,
 } from "./index.js";
 
 test("路由内容首帧可见且保留窄幅进场位移", () => {
@@ -12,7 +12,7 @@ test("路由内容首帧可见且保留窄幅进场位移", () => {
       <IqujiMotion.div
         initial="initial"
         animate="enter"
-        variants={iqujiMotionVariants.route}
+        variants={IQUJI_MOTION_VARIANTS.route}
       >
         内容
       </IqujiMotion.div>
@@ -23,5 +23,5 @@ test("路由内容首帧可见且保留窄幅进场位移", () => {
     .querySelector("div");
   expect(rendered?.textContent).toBe("内容");
   expect(rendered?.style.opacity).toBe("1");
-  expect(iqujiMotionVariants.route.initial.y).toBeLessThanOrEqual(4);
+  expect(IQUJI_MOTION_VARIANTS.route.initial.y).toBeLessThanOrEqual(4);
 });

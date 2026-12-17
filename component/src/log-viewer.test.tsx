@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { IqujiLogViewer, parseLogLine } from "./log-viewer.js";
+import { IqujiLogViewer, parseIqujiLogLine } from "./log-viewer.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -29,10 +29,10 @@ async function applyStyles(specifier: string) {
   injectedStyles.push(style);
 }
 
-test("parseLogLine 正确解析带 ISO 时间戳与级别的日志行", () => {
+test("parseIqujiLogLine 正确解析带 ISO 时间戳与级别的日志行", () => {
   const line =
     "2000-01-01T10:00:00.000001Z info document read sample document was read";
-  const parsed = parseLogLine(line, 0);
+  const parsed = parseIqujiLogLine(line, 0);
   expect(parsed.timestamp).toBe("2000-01-01T10:00:00.000001Z");
   expect(parsed.level).toBe("info");
   expect(parsed.source).toBe("document");
@@ -40,10 +40,10 @@ test("parseLogLine 正确解析带 ISO 时间戳与级别的日志行", () => {
   expect(parsed.message).toBe("sample document was read");
 });
 
-test("parseLogLine 正确识别 error 级别的故障日志行", () => {
+test("parseIqujiLogLine 正确识别 error 级别的故障日志行", () => {
   const line =
     "2000-01-01T10:00:02.000002Z info worker complete 示例文档导出失败。";
-  const parsed = parseLogLine(line, 1);
+  const parsed = parseIqujiLogLine(line, 1);
   expect(parsed.level).toBe("error");
   expect(parsed.message).toContain("示例文档导出失败");
 });

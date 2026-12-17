@@ -10,7 +10,11 @@ test("正式出口可被生产版 React 渲染，不依赖开发 JSX runtime", (
         import assert from "node:assert/strict";
         import { createElement } from "react";
         import { renderToStaticMarkup } from "react-dom/server";
-        import { IqujiButton, IqujiDesktopTabStrip, IqujiDesktopTitleBar, IqujiField, IqujiInput, IqujiSettingsContent, IqujiSettingsLayout, IqujiSettingsSection, IqujiSettingsSwitchRow, IqujiWorkbenchLayout } from "@iquji-community/web-component";
+        import { IqujiButton, IqujiField, IqujiInput } from "@iquji-community/web-component";
+        import { IqujiSettingsContent, IqujiSettingsSection, IqujiSettingsSwitchRow } from "@iquji-community/web-component/patterns";
+        import { IqujiSettingsLayout } from "@iquji-community/web-component/layouts";
+        import { IqujiDocumentTabs, IqujiSplitView } from "@iquji-community/web-component/workbench";
+        import { IqujiWindowTitleBar } from "@iquji-community/web-component/window";
         import { IqujiIcon } from "@iquji-community/web-icons";
         const markup = renderToStaticMarkup(createElement("form", null,
           createElement(IqujiField, { label: "名称", required: true },
@@ -20,15 +24,15 @@ test("正式出口可被生产版 React 渲染，不依赖开发 JSX runtime", (
         assert.match(markup, /for="production-name"/u);
         assert.match(markup, /type="submit"/u);
         assert.match(markup, /保存/u);
-        const titlebar = renderToStaticMarkup(createElement(IqujiDesktopTitleBar,
+        const titlebar = renderToStaticMarkup(createElement(IqujiWindowTitleBar,
           { "data-tauri-drag-region": "", dragRegion: true },
-          createElement(IqujiDesktopTabStrip, {
-            activeTabId: "a", label: "Tabs", tabs: [{ id: "a", label: "A" }],
+          createElement(IqujiDocumentTabs, {
+            activeId: "a", label: "Tabs", tabs: [{ id: "a", label: "A" }],
           })));
         assert.match(titlebar, /role="tablist"/u);
         assert.match(titlebar, /data-tauri-drag-region/u);
-        const workbench = renderToStaticMarkup(createElement(IqujiWorkbenchLayout,
-          { center: createElement("span", null, "center"), left: createElement("span", null, "left") }));
+        const workbench = renderToStaticMarkup(createElement(IqujiSplitView,
+          { labels:{}, primary: createElement("span", null, "center"), navigation: createElement("span", null, "left") }));
         assert.match(workbench, /role="separator"/u);
         const settings = renderToStaticMarkup(createElement(IqujiSettingsLayout,
           { navigation: createElement("nav", null, "navigation") },

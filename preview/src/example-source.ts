@@ -262,24 +262,38 @@ ${locale}  return (${parameters}) => ${translatedText};
     const locale = language === "en" ? "en-US" : "zh-CN";
     body = `<IqujiLocaleProvider
   catalogs={{ "en-US": {}, "zh-CN": {} }}
-  defaultLocale="${locale}"
+  detectBrowser={false} initialLocale="${locale}"
 >
   ${body}
 </IqujiLocaleProvider>`;
   }
   if (imports.get(themePackage)?.includes("useIqujiTheme")) {
-    extraImports.push(`import { IqujiThemeProvider } from "${themePackage}";`);
-    body = `<IqujiThemeProvider>\n  ${body}\n</IqujiThemeProvider>`;
+    extraImports.push(`import { IqujiThemeScope } from "${themePackage}";`);
+    body = `<IqujiThemeScope>\n  ${body}\n</IqujiThemeScope>`;
   }
 
   const styles = [`import "${themePackage}/tokens.css";`];
-  if (imports.has(componentPackage)) {
+  if (
+    [...imports.keys()].some(
+      (name) =>
+        name === componentPackage || name.startsWith(`${componentPackage}/`),
+    )
+  ) {
     styles.push(`import "${componentPackage}/styles.css";`);
   }
-  if (imports.has(editorPackage)) {
+  if (
+    [...imports.keys()].some(
+      (name) => name === editorPackage || name.startsWith(`${editorPackage}/`),
+    )
+  ) {
     styles.push(`import "${editorPackage}/styles.css";`);
   }
-  if (imports.has(terminalPackage)) {
+  if (
+    [...imports.keys()].some(
+      (name) =>
+        name === terminalPackage || name.startsWith(`${terminalPackage}/`),
+    )
+  ) {
     styles.push(`import "${terminalPackage}/styles.css";`);
   }
   const entryIndex = statements.findIndex(

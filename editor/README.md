@@ -28,3 +28,5 @@ export function Editor() {
   );
 }
 ```
+
+The root exports only `IqujiEditorLayout` and `IqujiEditorViewport` and their props. Import CodeMirror, presets, diagnostics, formatting and Markdown through `/text`. Import Tiptap, `createIqujiRichTextPreset`, `useIqujiRichTextEditor`, toolbar and color controls through `/rich-text`. Choose toolbar IDs with `IqujiRichTextTool`. Without a DOM, `renderIqujiEditorMarkdown` returns escaped source. Enable the HTML preview after mounting to keep hydration consistent.
