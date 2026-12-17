@@ -2,15 +2,22 @@ import { afterEach, expect, test } from "bun:test";
 import { undo } from "@codemirror/commands";
 import type { EditorView } from "@codemirror/view";
 import { Editor } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IqujiEditorColorControl } from "./editor-color-control.js";
-import { IqujiRichTextToolbar } from "./rich-text-toolbar.js";
-import { renderEditorMarkdown } from "./markdown.js";
-import { formatEditorText, IQUJI_EDITOR_PRESETS, isFormattablePreset, textPresetExtensions, tomlDiagnostics } from "./presets.js";
+import { renderIqujiEditorMarkdown } from "./markdown.js";
+import {
+  createIqujiTextPresetExtensions,
+  formatIqujiEditorText,
+  getIqujiTomlDiagnostics,
+  IQUJI_EDITOR_PRESETS,
+  isIqujiFormattablePreset,
+} from "./presets.js";
 import { IqujiRichTextContent } from "./rich-text-content.js";
-import { createRichTextPreset } from "./rich-text-preset.js";
+import { createIqujiRichTextPreset } from "./rich-text-preset.js";
+import { IqujiRichTextToolbar } from "./rich-text-toolbar.js";
 import { IqujiTextEditor } from "./text-editor.js";
 
 let root: Root | null = null;
@@ -74,7 +81,7 @@ test("Markdown 源码和历史在预览往返后保留，预览剔除脚本和�
   await act(async () => undo(current));
   expect(saved).toBe("---\nname: demo\n---\n\n# 标题\n");
   expect(host.textContent).toContain("文档页脚");
-  const safe = renderEditorMarkdown(
+  const safe = renderIqujiEditorMarkdown(
     "<script>alert(1)</script>\n\n![图片](https://example.invalid/a.png)\n\n[链接](javascript:alert(1))",
   );
   expect(safe).not.toContain("<script");
@@ -83,11 +90,11 @@ test("Markdown 源码和历史在预览往返后保留，预览剔除脚本和�
 });
 
 test("JSON 和 YAML 格式化只接受合法源码，YAML 保留注释", () => {
-  expect(formatEditorText("json", '{"a":1}')).toBe('{\n  "a": 1\n}\n');
-  expect(() => formatEditorText("json", '{"a":')).toThrow();
-  expect(() => formatEditorText("yaml", "a: [")).toThrow();
-  expect(formatEditorText("yaml", "# 注释\na: 1\n")).toContain("# 注释");
-  expect(formatEditorText("text", "  原文\r\n")).toBe("  原文\r\n");
+  expect(formatIqujiEditorText("json", '{"a":1}')).toBe('{\n  "a": 1\n}\n');
+  expect(() => formatIqujiEditorText("json", '{"a":')).toThrow();
+  expect(() => formatIqujiEditorText("yaml", "a: [")).toThrow();
+  expect(formatIqujiEditorText("yaml", "# 注释\na: 1\n")).toContain("# 注释");
+  expect(formatIqujiEditorText("text", "  原文\r\n")).toBe("  原文\r\n");
 });
 
 test("源码编辑器切换语言时更新无障碍名称和格式错误并保留选区", async () => {
@@ -97,14 +104,25 @@ test("源码编辑器切换语言时更新无障碍名称和格式错误并保�
     const [value, setValue] = useState('{"ready":');
     return (
       <>
-        <button onClick={() => setEnglish(true)} type="button">English</button>
+        <button onClick={() => setEnglish(true)} type="button">
+          English
+        </button>
         <IqujiTextEditor
           ariaLabel={english ? "JSON editor" : "JSON 编辑器"}
-          labels={english
-            ? { edit: "Edit", preview: "Preview", format: "Format", invalid: "Invalid format" }
-            : labels}
+          labels={
+            english
+              ? {
+                  edit: "Edit",
+                  preview: "Preview",
+                  format: "Format",
+                  invalid: "Invalid format",
+                }
+              : labels
+          }
           onChange={setValue}
-          onReady={(editor) => { if (editor) views.push(editor); }}
+          onReady={(editor) => {
+            if (editor) views.push(editor);
+          }}
           preset="json"
           value={value}
         />
@@ -117,15 +135,24 @@ test("源码编辑器切换语言时更新无障碍名称和格式错误并保�
   await act(async () => root?.render(<Harness />));
   const current = views[0];
   if (!current) throw new Error("编辑器未建立");
-  await act(async () => current.dispatch({ selection: { anchor: 2, head: 7 } }));
+  await act(async () =>
+    current.dispatch({ selection: { anchor: 2, head: 7 } }),
+  );
   await click("格式化");
   expect(host.querySelector("[role=status]")?.textContent).toBe(labels.invalid);
 
   await click("English");
   expect(views).toEqual([current]);
   expect(current.contentDOM.getAttribute("aria-label")).toBe("JSON editor");
-  expect(current.state.sliceDoc(current.state.selection.main.from, current.state.selection.main.to)).toBe("ready");
-  expect(host.querySelector("[role=status]")?.textContent).toBe("Invalid format");
+  expect(
+    current.state.sliceDoc(
+      current.state.selection.main.from,
+      current.state.selection.main.to,
+    ),
+  ).toBe("ready");
+  expect(host.querySelector("[role=status]")?.textContent).toBe(
+    "Invalid format",
+  );
 });
 
 test("只读源码编辑器不渲染格式化按钮与空工具栏", () => {
@@ -157,12 +184,12 @@ test("只读源码编辑器不渲染格式化按钮与空工具栏", () => {
 
 test("TOML 提供语法高亮与诊断，且不参与格式化", () => {
   expect(IQUJI_EDITOR_PRESETS).toContain("toml");
-  expect(textPresetExtensions("toml").length).toBeGreaterThan(0);
-  expect(isFormattablePreset("toml")).toBe(false);
-  expect(formatEditorText("toml", 'a = 1\n')).toBe('a = 1\n');
-  expect(tomlDiagnostics('title = "Sample"\npages = 12\n')).toEqual([]);
-  expect(tomlDiagnostics("")).toEqual([]);
-  const invalid = tomlDiagnostics('title = "Sample"\npages = \n');
+  expect(createIqujiTextPresetExtensions("toml").length).toBeGreaterThan(0);
+  expect(isIqujiFormattablePreset("toml")).toBe(false);
+  expect(formatIqujiEditorText("toml", "a = 1\n")).toBe("a = 1\n");
+  expect(getIqujiTomlDiagnostics('title = "Sample"\npages = 12\n')).toEqual([]);
+  expect(getIqujiTomlDiagnostics("")).toEqual([]);
+  const invalid = getIqujiTomlDiagnostics('title = "Sample"\npages = \n');
   expect(invalid).toHaveLength(1);
   expect(invalid[0]?.from).toBe(25);
   expect(invalid[0]?.message.length).toBeGreaterThan(0);
@@ -170,7 +197,7 @@ test("TOML 提供语法高亮与诊断，且不参与格式化", () => {
 
 test("富文本颜色覆盖精确选区且可撤销，拒绝 CSS 与非规范颜色", () => {
   const editor = new Editor({
-    extensions: createRichTextPreset().extensions,
+    extensions: createIqujiRichTextPreset().extensions,
     content: "<p>前正文后</p>",
   });
   editor.commands.setTextSelection({ from: 2, to: 4 });
@@ -180,18 +207,19 @@ test("富文本颜色覆盖精确选区且可撤销，拒绝 CSS 与非规范颜
     { type: "highlight", attrs: { color: "#a1b2c3" } },
     { type: "textColor", attrs: { color: "#123456" } },
   ]);
-  for (const color of ["red", "#ABCDEF", "#fff", "var(--color)"]) {
+  for (const color of ["red", "#ABCDEF0", "#fff", "var(--color)"]) {
     expect(editor.commands.setTextColor(color)).toBe(false);
     expect(editor.commands.setHighlight({ color })).toBe(false);
   }
+  expect(editor.commands.setTextColor("#ABCDEF")).toBe(true);
   expect(editor.commands.undo()).toBe(true);
   expect(editor.getText()).toBe("前正文后");
   editor.destroy();
 });
 
-test("富文本缩放工具使用紧凑图标按钮并保留可访问名称", () => {
+test("仅启用缩放时无需下划线或对齐扩展，图标按钮保留可访问名称", () => {
   const editor = new Editor({
-    extensions: createRichTextPreset().extensions,
+    extensions: [StarterKit],
     content: "<p>正文</p>",
   });
   const markup = renderToStaticMarkup(
@@ -201,9 +229,13 @@ test("富文本缩放工具使用紧凑图标按钮并保留可访问名称", ()
       zoom={100}
       onZoom={() => undefined}
       t={(key) =>
-        ({ zoomOut: "缩小", zoomIn: "放大", resetZoom: "重置缩放", toolbar: "工具栏", toolbarDocument: "文档工具" })[
-          key
-        ] ?? key
+        ({
+          zoomOut: "缩小",
+          zoomIn: "放大",
+          resetZoom: "重置缩放",
+          toolbar: "工具栏",
+          toolbarDocument: "文档工具",
+        })[key] ?? key
       }
     />,
   );
@@ -216,7 +248,7 @@ test("富文本缩放工具使用紧凑图标按钮并保留可访问名称", ()
 
 test("色板在等价正文重建后绑定当前文档选区，关闭后的旧按钮不再写入", async () => {
   const editor = new Editor({
-    extensions: createRichTextPreset().extensions,
+    extensions: createIqujiRichTextPreset().extensions,
     content: "<p>前正文后</p>",
   });
   host = document.createElement("div");
@@ -271,4 +303,83 @@ test("色板在等价正文重建后绑定当前文档选区，关闭后的旧�
   await act(async () => root?.unmount());
   root = null;
   editor.destroy();
+});
+
+test("大文本组合输入事务保留选区，切换只读不重建编辑器", async () => {
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  let value = "line\n".repeat(20000);
+  const views: EditorView[] = [];
+  const render = (readOnly: boolean) =>
+    act(async () =>
+      root?.render(
+        <IqujiTextEditor
+          preset="text"
+          value={value}
+          onChange={(next) => {
+            value = next;
+          }}
+          ariaLabel="文档"
+          labels={labels}
+          readOnly={readOnly}
+          onReady={(view) => {
+            if (view) views.push(view);
+          }}
+        />,
+      ),
+    );
+  await render(false);
+  const view = views[0];
+  if (!view) throw new Error("编辑器未建立");
+  await act(async () => {
+    view.dispatch({
+      changes: { from: 0, to: 4, insert: "例子" },
+      selection: { anchor: 2 },
+      userEvent: "input.type.compose",
+    });
+  });
+  await render(true);
+  expect(views).toHaveLength(1);
+  expect(value.startsWith("例子\n")).toBe(true);
+  expect(view.state.selection.main.anchor).toBe(2);
+  expect(view.state.readOnly).toBe(true);
+});
+
+test("服务端 Markdown 在无 DOM 时输出安全文本", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "document");
+  if (!descriptor) throw new Error("测试环境缺少 document");
+  try {
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: undefined,
+    });
+    expect(renderIqujiEditorMarkdown("<b>&")).toBe("&lt;b&gt;&amp;");
+  } finally {
+    Object.defineProperty(globalThis, "document", descriptor);
+  }
+});
+
+test("只导入布局、文本或富文本时不加载无关引擎", async () => {
+  const scanner = new Bun.Transpiler({ loader: "tsx" });
+  for (const entry of ["index", "text", "rich-text"]) {
+    const dependencies = new Set([`./${entry}.js`]);
+    for (const id of dependencies) {
+      if (!id.startsWith(".")) continue;
+      const name = `${import.meta.dir}/${id.slice(0, -3)}.ts`;
+      const ts = Bun.file(name);
+      const source = await ((await ts.exists())
+        ? ts
+        : Bun.file(`${name}x`)
+      ).text();
+      for (const dependency of scanner.scanImports(source))
+        dependencies.add(dependency.path);
+    }
+    expect([...dependencies].some((id) => id.startsWith("@codemirror/"))).toBe(
+      entry === "text",
+    );
+    expect([...dependencies].some((id) => id.startsWith("@tiptap/"))).toBe(
+      entry === "rich-text",
+    );
+  }
 });

@@ -1,0 +1,57 @@
+.iquji-window-title-bar {
+  align-items: center;
+  background: var(--iquji-color-canvas);
+  border-bottom: var(--iquji-border-width) var(--iquji-border-style)
+    var(--iquji-appearance-border);
+  color: var(--iquji-color-text);
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--iquji-density-space-inline);
+  font-family: var(--iquji-font-sans);
+  font-size: var(--iquji-font-size-body-md);
+  font-weight: var(--iquji-font-weight-medium);
+  box-sizing: border-box;
+  min-height: var(--iquji-workbench-toolbar-height, 44px);
+  min-width: 0;
+  padding: 0 var(--iquji-density-space-control-inline);
+  position: relative;
+  user-select: none;
+  z-index: var(--iquji-z-shell);
+}
+
+.iquji-window-title-bar__window-controls,
+.iquji-window-title-bar__leading,
+.iquji-window-title-bar__actions {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--iquji-density-space-1);
+}
+
+.iquji-window-title-bar__center {
+  align-items: center;
+  overflow: auto;
+  padding-block: var(--iquji-space-1);
+  scrollbar-width: thin;
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.iquji-window-title-bar[data-iquji-drag-region="true"] {
+  -webkit-app-region: drag;
+}
+
+.iquji-window-title-bar[data-iquji-drag-region]
+  :is(
+    button,
+    a,
+    input,
+    select,
+    textarea,
+    [contenteditable],
+    [role="separator"],
+    [data-iquji-no-drag]
+  ) {
+  -webkit-app-region: no-drag;
+}

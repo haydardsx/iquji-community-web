@@ -1,34 +1,28 @@
 import { domAnimation, LazyMotion, MotionConfig, m } from "framer-motion";
 import type { ReactNode } from "react";
 
-export const iqujiMotionDuration = {
-  control: 0.14,
-  overlay: 0.19,
-  route: 0.24,
-} as const;
+import {
+  IQUJI_MOTION_DURATION,
+  IQUJI_MOTION_EASING,
+} from "./theme-defaults.js";
+export { IQUJI_MOTION_DURATION, IQUJI_MOTION_EASING };
 
-export const iqujiMotionEasing = {
-  standard: [0.2, 0, 0, 1],
-  enter: [0, 0, 0, 1],
-  exit: [0.3, 0, 1, 1],
-} as const;
-
-export const iqujiMotionPresets = {
+export const IQUJI_MOTION_PRESETS = {
   control: {
-    duration: iqujiMotionDuration.control,
-    ease: iqujiMotionEasing.standard,
+    duration: IQUJI_MOTION_DURATION.control,
+    ease: IQUJI_MOTION_EASING.standard,
   },
   overlay: {
-    duration: iqujiMotionDuration.overlay,
-    ease: iqujiMotionEasing.enter,
+    duration: IQUJI_MOTION_DURATION.overlay,
+    ease: IQUJI_MOTION_EASING.enter,
   },
   route: {
-    duration: iqujiMotionDuration.route,
-    ease: iqujiMotionEasing.enter,
+    duration: IQUJI_MOTION_DURATION.route,
+    ease: IQUJI_MOTION_EASING.enter,
   },
 } as const;
 
-export const iqujiMotionVariants = {
+export const IQUJI_MOTION_VARIANTS = {
   route: {
     initial: { opacity: 1, y: 4 },
     enter: { opacity: 1, y: 0 },
@@ -55,7 +49,7 @@ export function IqujiMotionProvider({ children }: IqujiMotionProviderProps) {
     <LazyMotion features={domAnimation} strict>
       <MotionConfig
         reducedMotion="user"
-        transition={iqujiMotionPresets.control}
+        transition={IQUJI_MOTION_PRESETS.control}
       >
         {children}
       </MotionConfig>

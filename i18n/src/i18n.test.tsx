@@ -2,9 +2,9 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import {
-  createTranslator,
+  createIqujiTranslator,
   IqujiLocaleProvider,
-  parseLocale,
+  parseIqujiLocale,
   useIqujiLocale,
 } from "./index.js";
 
@@ -61,6 +61,7 @@ async function mount(storageKey?: string) {
   await act(async () => {
     root.render(
       <IqujiLocaleProvider
+        syncDocumentLanguage
         catalogs={{ "zh-CN": { ready: "就绪" }, "en-US": { ready: "Ready" } }}
         {...(storageKey === undefined ? {} : { storageKey })}
       >
@@ -80,16 +81,16 @@ async function english(element: HTMLElement) {
 }
 
 test("只解析当前支持语言，词典由调用方注入并保留插值与缺失key降级", () => {
-  expect(parseLocale("zh-Hans-CN")).toBe("zh-CN");
-  expect(parseLocale("en-GB")).toBe("en-US");
-  expect(parseLocale("fr-FR")).toBeUndefined();
+  expect(parseIqujiLocale("zh-Hans-CN")).toBe("zh-CN");
+  expect(parseIqujiLocale("en-GB")).toBe("en-US");
+  expect(parseIqujiLocale("fr-FR")).toBeUndefined();
   expect(
-    createTranslator({ greeting: "你好，{name}" })("greeting", {
+    createIqujiTranslator({ greeting: "你好，{name}" })("greeting", {
       name: "朋友",
     }),
   ).toBe("你好，朋友");
   expect(
-    createTranslator({} as Readonly<Record<"missing", string>>)("missing"),
+    createIqujiTranslator({} as Readonly<Record<"missing", string>>)("missing"),
   ).toBe("missing");
 });
 
@@ -144,4 +145,64 @@ test("浏览器拒绝存储时仍可切换当前词典", async () => {
   await english(element);
   expect(element.querySelector("output")?.textContent).toBe("en-US/Ready");
   expect(document.documentElement.lang).toBe("en-US");
+});
+
+test("完整子标签匹配和单次字面插值", () => {
+  expect(parseIqujiLocale("entity")).toBeUndefined();
+  expect(parseIqujiLocale("en--GB")).toBeUndefined();
+  expect(parseIqujiLocale("fr-ca", ["fr-FR", "fr-CA"])).toBe("fr-CA");
+  expect(parseIqujiLocale("zh-Hant-TW", ["zh-Hans", "zh-Hant"])).toBe(
+    "zh-Hant",
+  );
+  const t = createIqujiTranslator({
+    example: "{name} / {count} / {name} / {unknown}",
+  });
+  expect(t("example", { name: "$&{count}$$", count: 3 })).toBe(
+    "$&{count}$$ / 3 / $&{count}$$ / {unknown}",
+  );
+});
+
+test("服务端和水合首帧采用相同语言，挂载后探测注入词典并回退缺少的消息", async () => {
+  const { renderToString } = await import("react-dom/server");
+  const { hydrateRoot } = await import("react-dom/client");
+  property(navigator, "languages", { value: ["fr-CA"] });
+  const languages: string[] = [];
+  function Read() {
+    const { locale, translate } = useIqujiLocale<
+      "ready" | "more",
+      "de" | "fr"
+    >();
+    languages.push(locale);
+    return (
+      <span>
+        {translate("ready")}
+        {translate("more")}
+      </span>
+    );
+  }
+  const ui = (
+    <IqujiLocaleProvider
+      catalogs={{ de: { ready: "Bereit", more: "!" }, fr: { ready: "Prêt" } }}
+      initialLocale="de"
+      fallbackLocale="de"
+      detectBrowser
+    >
+      <Read />
+    </IqujiLocaleProvider>
+  );
+  const host = document.createElement("div");
+  host.innerHTML = renderToString(ui);
+  expect(host.textContent).toBe("Bereit!");
+  const errors: unknown[] = [];
+  await act(async () => {
+    roots.push(
+      hydrateRoot(host, ui, {
+        onRecoverableError: (error) => errors.push(error),
+      }),
+    );
+  });
+  expect(errors).toEqual([]);
+  expect(languages.slice(0, 2)).toEqual(["de", "de"]);
+  expect(host.textContent).toBe("Prêt!");
+  expect(document.documentElement.lang).toBe(originalLang);
 });

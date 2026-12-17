@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { createIqujiQueryClient, isAuthorizationQueryError } from "./index.js";
+import {
+  createIqujiQueryClient,
+  isIqujiAuthorizationQueryError,
+} from "./index.js";
 
 test("真实QueryClient对授权失败不重试，其余临时失败按预算重试", async () => {
   const client = createIqujiQueryClient({
@@ -28,7 +31,9 @@ test("真实QueryClient对授权失败不重试，其余临时失败按预算重
     }),
   ).toBe("ready");
   expect(attempts).toBe(3);
-  expect(isAuthorizationQueryError({ response: { status: 401 } })).toBe(true);
+  expect(isIqujiAuthorizationQueryError({ response: { status: 401 } })).toBe(
+    true,
+  );
   client.clear();
 });
 

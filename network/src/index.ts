@@ -1,31 +1,25 @@
 import {
-  createHttpTransport,
-  type HttpRequestOptions,
-  type HttpTransportOptions,
+  createIqujiHttpTransport,
+  type IqujiHttpRequestOptions,
+  type IqujiHttpTransportOptions,
 } from "./http-transport.js";
 
 export {
-  createHttpTransport,
-  type FetchImplementation,
-  type HttpRequestOptions,
-  HttpTimeoutError,
-  type HttpTransportOptions,
+  createIqujiHttpTransport,
+  type IqujiFetchImplementation,
+  type IqujiHttpRequestOptions,
+  IqujiHttpTimeoutError,
+  type IqujiHttpTransportOptions,
 } from "./http-transport.js";
-export {
-  createTerminalConnection,
-  type TerminalConnection,
-  type TerminalConnectionSurface,
-  type TerminalSize,
-} from "./terminal-transport.js";
 
-export type JsonTransportOptions = HttpTransportOptions & {
+export type IqujiJsonTransportOptions = IqujiHttpTransportOptions & {
   baseUrl: string;
   resolveHeaders?: () => HeadersInit | Promise<HeadersInit>;
   credentials?: RequestCredentials;
   cache?: RequestCache;
 };
 
-export type JsonRequest = {
+export type IqujiJsonRequest = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   headers?: HeadersInit;
@@ -33,41 +27,41 @@ export type JsonRequest = {
   timeoutMs?: number;
 };
 
-export class JsonTransportError extends Error {
+export class IqujiJsonTransportError extends Error {
   readonly status: number;
 
   constructor(status: number) {
     super(`Request failed with status ${status}`);
-    this.name = "JsonTransportError";
+    this.name = "IqujiJsonTransportError";
     this.status = status;
   }
 }
 
-export function createJsonTransport({
+export function createIqujiJsonTransport({
   baseUrl,
   fetchImplementation,
   timeoutMs,
   resolveHeaders,
   credentials,
   cache,
-}: JsonTransportOptions) {
+}: IqujiJsonTransportOptions) {
   const normalizedBaseUrl = baseUrl.replace(/\/+$/u, "");
   if (!normalizedBaseUrl) throw new Error("A transport base URL is required");
-  const transportOptions: HttpTransportOptions = {};
+  const transportOptions: IqujiHttpTransportOptions = {};
   if (fetchImplementation)
     transportOptions.fetchImplementation = fetchImplementation;
   if (timeoutMs !== undefined) transportOptions.timeoutMs = timeoutMs;
-  const transport = createHttpTransport(transportOptions);
+  const transport = createIqujiHttpTransport(transportOptions);
 
   return async function request<ResponseBody>(
     path: string,
-    options: JsonRequest = {},
+    options: IqujiJsonRequest = {},
   ): Promise<ResponseBody> {
     const headers = new Headers(await resolveHeaders?.());
     new Headers(options.headers).forEach((value, key) => {
       headers.set(key, value);
     });
-    const init: HttpRequestOptions = {
+    const init: IqujiHttpRequestOptions = {
       method: options.method ?? "GET",
       headers,
     };
@@ -83,7 +77,7 @@ export function createJsonTransport({
       `${normalizedBaseUrl}/${path.replace(/^\/+/, "")}`,
       init,
     );
-    if (!response.ok) throw new JsonTransportError(response.status);
+    if (!response.ok) throw new IqujiJsonTransportError(response.status);
     return (await response.json()) as ResponseBody;
   };
 }

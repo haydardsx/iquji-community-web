@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { fileURLToPath } from "node:url";
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { type IqujiTab, IqujiTabs } from "./navigation.js";
+import { type IqujiTab, IqujiTabs } from "./navigation/navigation.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: Root[] = [];

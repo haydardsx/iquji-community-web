@@ -2,8 +2,8 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { IqujiIcon } from "@iquji-community/web-icons";
 import { act, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { IqujiSelect } from "./forms.js";
-import { IqujiOverlayScopeProvider } from "./overlay-scope.js";
+import { IqujiSelect } from "./forms/forms.js";
+import { IqujiOverlayScopeProvider } from "./internal/overlay/overlay-scope.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 

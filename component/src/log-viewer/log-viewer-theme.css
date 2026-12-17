@@ -1,0 +1,85 @@
+/* 日志查看器语义配色：只引用主题令牌，浅色、显式深色与系统深色均由主题自动切换。 */
+.iquji-log-viewer {
+  --iquji-log-bg: var(--iquji-appearance-surface);
+  --iquji-log-header-bg: var(--iquji-appearance-surface-muted);
+  --iquji-log-text: var(--iquji-color-text);
+  --iquji-log-muted: var(--iquji-color-muted);
+  --iquji-log-border: var(--iquji-appearance-border-strong);
+  --iquji-log-num: var(--iquji-color-subtle);
+  --iquji-log-hover: var(--iquji-appearance-surface-hover);
+  /* 行级浅染与级别徽标同源，同时保留徽标相对整行背景的层次差异。 */
+  --iquji-log-err-bg: color-mix(
+    in srgb,
+    var(--iquji-color-critical-fill) 70%,
+    var(--iquji-appearance-surface)
+  );
+  --iquji-log-err-border: var(--iquji-color-critical-text);
+  --iquji-log-err-text: var(--iquji-color-critical-text);
+  --iquji-log-warn-bg: color-mix(
+    in srgb,
+    var(--iquji-color-warning-fill) 70%,
+    var(--iquji-appearance-surface)
+  );
+  --iquji-log-control-bg: var(--iquji-appearance-surface);
+  --iquji-log-control-focus-bg: var(--iquji-appearance-surface-raised);
+  --iquji-log-control-hover-bg: var(--iquji-appearance-surface-hover);
+  --iquji-log-control-active-bg: var(--iquji-color-neutral-fill);
+  --iquji-log-control-active-text: var(--iquji-color-text);
+  --iquji-log-control-focus-border: var(--iquji-color-control-focus-border);
+  --iquji-log-tool-active-bg: var(--iquji-color-info-fill);
+  --iquji-log-tool-active-border: var(--iquji-color-info-border);
+  --iquji-log-tool-active-text: var(--iquji-color-info-text);
+  --iquji-log-err-trigger-bg: var(--iquji-color-critical-fill);
+  --iquji-log-err-trigger-border: var(--iquji-color-critical-border);
+  --iquji-log-err-trigger-text: var(--iquji-color-critical-text);
+  --iquji-log-err-trigger-hover-bg: color-mix(
+    in srgb,
+    var(--iquji-color-critical-text) 12%,
+    var(--iquji-color-critical-fill)
+  );
+  --iquji-log-err-trigger-hover-border: var(--iquji-color-critical-text);
+  --iquji-log-err-trigger-hover-text: color-mix(
+    in srgb,
+    var(--iquji-color-critical-text) 85%,
+    var(--iquji-color-text)
+  );
+  --iquji-log-filter-err-bg: var(--iquji-color-critical-fill);
+  --iquji-log-level-info-bg: var(--iquji-color-info-fill);
+  --iquji-log-level-info-text: var(--iquji-color-info-text);
+  --iquji-log-level-warn-bg: var(--iquji-color-warning-fill);
+  --iquji-log-level-warn-text: var(--iquji-color-warning-text);
+  --iquji-log-level-err-bg: var(--iquji-color-critical-fill);
+  --iquji-log-level-err-text: var(--iquji-color-critical-text);
+  --iquji-log-level-debug-bg: var(--iquji-color-neutral-fill);
+  --iquji-log-level-debug-text: var(--iquji-color-neutral-text);
+  --iquji-log-tag-bg: var(--iquji-color-accent-soft);
+  --iquji-log-tag-border: color-mix(
+    in srgb,
+    var(--iquji-color-accent) 32%,
+    transparent
+  );
+  --iquji-log-tag-text: var(--iquji-color-accent-strong);
+  --iquji-log-highlight-bg: var(--iquji-color-highlight-yellow);
+  --iquji-log-highlight-text: var(--iquji-color-text);
+}
+
+/* 异常诊断气泡通过 Portal 挂载在日志容器外，同样只声明语义变量。 */
+.iquji-log-viewer__error-popover {
+  --iquji-log-popover-bg: var(--iquji-appearance-surface-raised);
+  --iquji-log-popover-border: var(--iquji-appearance-border-strong);
+  --iquji-log-popover-shadow: var(--iquji-shadow-overlay);
+  --iquji-log-popover-text: var(--iquji-color-text);
+  --iquji-log-popover-icon: var(--iquji-color-critical-text);
+  --iquji-log-popover-title: var(--iquji-color-critical-text);
+  --iquji-log-popover-message: var(--iquji-color-text);
+  --iquji-log-popover-divider: var(--iquji-appearance-border-strong);
+  --iquji-log-popover-muted: var(--iquji-color-muted);
+  --iquji-log-popover-code-bg: var(--iquji-appearance-surface-muted);
+  --iquji-log-popover-code-border: var(--iquji-appearance-border-strong);
+  --iquji-log-popover-code-text: var(--iquji-color-text);
+  --iquji-log-popover-code-hover-bg: var(--iquji-appearance-surface-hover);
+  --iquji-log-popover-code-hover-border: var(
+    --iquji-color-control-hover-border
+  );
+  --iquji-log-popover-code-hover-text: var(--iquji-color-text);
+}

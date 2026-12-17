@@ -5,11 +5,17 @@ import { StreamLanguage } from "@codemirror/language";
 import { toml as tomlMode } from "@codemirror/legacy-modes/mode/toml";
 import { type Diagnostic, linter } from "@codemirror/lint";
 import type { Extension } from "@codemirror/state";
-import { TomlError, parse } from "smol-toml";
+import { parse, TomlError } from "smol-toml";
 import { parseDocument } from "yaml";
 import { shellExtensions } from "./shell.js";
 
-export type IqujiTextPreset = "markdown" | "json" | "yaml" | "toml" | "shell" | "text";
+export type IqujiTextPreset =
+  | "markdown"
+  | "json"
+  | "yaml"
+  | "toml"
+  | "shell"
+  | "text";
 export type IqujiEditorPreset = "richText" | IqujiTextPreset;
 export const IQUJI_EDITOR_PRESETS = [
   "richText",
@@ -24,27 +30,29 @@ export const IQUJI_EDITOR_PRESETS = [
 /** TOML 只提供高亮与语法诊断，不提供格式化：自动重排会丢失注释与键顺序。 */
 export const IQUJI_FORMATTABLE_PRESETS = ["json", "yaml"] as const;
 
-export function isFormattablePreset(preset: IqujiTextPreset): boolean {
+export function isIqujiFormattablePreset(preset: IqujiTextPreset): boolean {
   return (IQUJI_FORMATTABLE_PRESETS as readonly string[]).includes(preset);
 }
 
-export function textPresetExtensions(preset: IqujiTextPreset): Extension[] {
+export function createIqujiTextPresetExtensions(
+  preset: IqujiTextPreset,
+): Extension[] {
   if (preset === "shell") return shellExtensions;
   if (preset === "markdown") return [markdown()];
   if (preset === "json") return [json(), linter(jsonParseLinter())];
   if (preset === "yaml")
     return [
       yaml(),
-      linter((view) => yamlDiagnostics(view.state.doc.toString())),
+      linter((view) => getIqujiYamlDiagnostics(view.state.doc.toString())),
     ];
   if (preset === "toml")
     return [
       StreamLanguage.define(tomlMode),
-      linter((view) => tomlDiagnostics(view.state.doc.toString())),
+      linter((view) => getIqujiTomlDiagnostics(view.state.doc.toString())),
     ];
   return [];
 }
-export function yamlDiagnostics(value: string): Diagnostic[] {
+export function getIqujiYamlDiagnostics(value: string): Diagnostic[] {
   return parseDocument(value, { uniqueKeys: true }).errors.map((error) => ({
     from: Math.min(error.pos[0], value.length),
     to: Math.min(Math.max(error.pos[1], error.pos[0] + 1), value.length),
@@ -52,7 +60,7 @@ export function yamlDiagnostics(value: string): Diagnostic[] {
     message: error.message,
   }));
 }
-export function tomlDiagnostics(value: string): Diagnostic[] {
+export function getIqujiTomlDiagnostics(value: string): Diagnostic[] {
   if (value.trim() === "") return [];
   try {
     parse(value);
@@ -71,7 +79,11 @@ export function tomlDiagnostics(value: string): Diagnostic[] {
   }
 }
 /** 行号从 1 起、列号从 1 起，与 smol-toml 的错误定位一致。 */
-function offsetOfLineColumn(value: string, line: number, column: number): number {
+function offsetOfLineColumn(
+  value: string,
+  line: number,
+  column: number,
+): number {
   let offset = 0;
   for (let index = 1; index < line; index += 1) {
     const next = value.indexOf("\n", offset);
@@ -80,7 +92,7 @@ function offsetOfLineColumn(value: string, line: number, column: number): number
   }
   return Math.min(offset + Math.max(column - 1, 0), value.length);
 }
-export function formatEditorText(
+export function formatIqujiEditorText(
   preset: IqujiTextPreset,
   value: string,
 ): string {

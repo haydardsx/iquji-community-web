@@ -4,7 +4,7 @@
     "name": "IQuji Community",
     "email": "community@iqu.lol"
   },
-  "version": "0.4.2",
+  "version": "1.0.0",
   "license": "MIT",
   "type": "module",
   "files": [
@@ -18,18 +18,19 @@
     "bun": "1.3.14"
   },
   "peerDependencies": {
-    "@iquji-community/web-theme": "0.4.2"
+    "@iquji-community/web-theme": "1.0.0"
   },
   "exports": {
     "./flat.css": "./dist/flat.css",
-    "./frosted.css": "./dist/frosted.css"
+    "./frosted.css": "./dist/frosted.css",
+    "./design.json": "./dist/design.json"
   },
   "sideEffects": [
     "./dist/flat.css",
     "./dist/frosted.css"
   ],
   "scripts": {
-    "build": "node ./scripts/build.mjs",
+    "build": "node ./scripts/build.mjs && node ../scripts/design.mjs appearance",
     "typecheck": "node --check ./scripts/build.mjs",
     "test": "bun test ./src",
     "check": "bun run build && bun run typecheck && bun run test"

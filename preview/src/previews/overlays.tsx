@@ -1,64 +1,87 @@
 import {
-  IconButton,
   IqujiButton,
-  IqujiConfirmDialog,
   IqujiDialog,
   IqujiDrawer,
   IqujiDropdownMenu,
   IqujiField,
-  IqujiFormDialog,
+  IqujiIconButton,
   IqujiInput,
   IqujiOverlayProvider,
   IqujiOverlayScopeProvider,
   IqujiPopover,
-  IqujiSearchDialog,
-  type IqujiSearchDialogGroup,
   IqujiTooltip,
-  IqujiTour,
-  type IqujiTourStep,
   useIqujiOverlayContainer,
 } from "@iquji-community/web-component";
+import {
+  IqujiConfirmDialog,
+  IqujiFormDialog,
+  IqujiSearchDialog,
+  type IqujiSearchDialogGroup,
+  IqujiTour,
+  type IqujiTourStep,
+} from "@iquji-community/web-component/patterns";
 import { IqujiIcon } from "@iquji-community/web-icons";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ComponentPreview } from "../catalog";
 import { usePreviewText } from "../i18n/use-preview-text";
 
 function DialogDemo() {
   const text = usePreviewText();
   const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState(text("城市漫步指南", "City walk guide"));
+  const [draft, setDraft] = useState(title);
+  const input = useRef<HTMLInputElement>(null);
+  const formId = useId();
   return (
-    <>
-      <IqujiButton onClick={() => setOpen(true)} variant="secondary">
+    <div className="catalog-preview-grid">
+      <span aria-live="polite">{title}</span>
+      <IqujiButton
+        onClick={() => {
+          setDraft(title);
+          setOpen(true);
+        }}
+        variant="secondary"
+      >
         {text("打开对话框", "Open dialog")}
       </IqujiButton>
       <IqujiDialog
         actions={
           <>
             <IqujiButton onClick={() => setOpen(false)} variant="secondary">
-              {text("返回", "Back")}
+              {text("取消", "Cancel")}
             </IqujiButton>
-            <IqujiButton onClick={() => setOpen(false)}>
-              {text("确认", "Confirm")}
+            <IqujiButton disabled={!draft.trim()} form={formId} type="submit">
+              {text("保存", "Save")}
             </IqujiButton>
           </>
         }
         closeLabel={text("关闭对话框", "Close dialog")}
-        description={text(
-          "弹窗主体和操作由调用方组合。",
-          "Review your draft before saving.",
-        )}
+        initialFocusRef={input}
         onOpenChange={setOpen}
         open={open}
-        title={text("保存更改？", "Save changes?")}
+        size="sm"
+        title={text("重命名文档", "Rename document")}
       >
-        <p className="catalog-preview-copy">
-          {text(
-            "未保存的编辑会保留在草稿中。",
-            "Unsaved changes are kept in your draft.",
-          )}
-        </p>
+        <form
+          id={formId}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!draft.trim()) return;
+            setTitle(draft.trim());
+            setOpen(false);
+          }}
+        >
+          <IqujiField label={text("文档标题", "Document title")}>
+            <IqujiInput
+              ref={input}
+              maxLength={60}
+              value={draft}
+              onChange={(event) => setDraft(event.currentTarget.value)}
+            />
+          </IqujiField>
+        </form>
       </IqujiDialog>
-    </>
+    </div>
   );
 }
 
@@ -91,25 +114,39 @@ function DrawerDemo() {
 function ConfirmDemo() {
   const text = usePreviewText();
   const [open, setOpen] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   return (
-    <>
-      <IqujiButton onClick={() => setOpen(true)} variant="danger">
-        {text("删除草稿", "Delete draft")}
+    <div className="catalog-preview-grid">
+      <span aria-live="polite">
+        {deleted
+          ? text("草稿已删除", "Draft deleted")
+          : text("城市漫步指南", "City walk guide")}
+      </span>
+      <IqujiButton
+        onClick={() => (deleted ? setDeleted(false) : setOpen(true))}
+        variant={deleted ? "secondary" : "danger"}
+      >
+        {deleted
+          ? text("重置示例", "Reset example")
+          : text("删除草稿", "Delete draft")}
       </IqujiButton>
       <IqujiConfirmDialog
         cancelLabel={text("取消", "Cancel")}
         closeLabel={text("关闭确认框", "Close confirmation")}
-        confirmLabel={text("删除", "Delete")}
+        confirmLabel={text("删除草稿", "Delete draft")}
         description={text(
-          "删除后无法恢复此草稿。",
-          "Deleting the draft is permanent.",
+          "《城市漫步指南》的草稿将被永久删除，已发布的版本会保留。",
+          "The draft of “City walk guide” will be permanently deleted. The published version will stay available.",
         )}
-        onConfirm={() => setOpen(false)}
+        onConfirm={() => {
+          setDeleted(true);
+          setOpen(false);
+        }}
         onOpenChange={setOpen}
         open={open}
-        title={text("确认删除？", "Delete this draft?")}
+        title={text("删除这份草稿？", "Delete this draft?")}
       />
-    </>
+    </div>
   );
 }
 
@@ -161,11 +198,13 @@ function SearchDialogDemo() {
       items: [
         {
           id: "create",
+          icon: <IqujiIcon decorative name="plus" size={16} />,
           title: text("新建项目", "New project"),
           keywords: text("创建", "create"),
         },
         {
           id: "settings",
+          icon: <IqujiIcon decorative name="settings" size={16} />,
           title: text("打开设置", "Open settings"),
           keywords: text("偏好设置", "preferences"),
         },
@@ -177,8 +216,14 @@ function SearchDialogDemo() {
       items: [
         {
           id: "shortcuts",
+          icon: <IqujiIcon decorative name="circle-help" size={16} />,
           title: text("键盘快捷键", "Keyboard shortcuts"),
-          description: text("查看常用操作", "View common shortcuts"),
+        },
+        {
+          id: "guide",
+          icon: <IqujiIcon decorative name="book-open" size={16} />,
+          title: text("使用指南", "User guide"),
+          keywords: text("文档", "documentation"),
         },
       ],
     },
@@ -189,11 +234,13 @@ function SearchDialogDemo() {
         {text("搜索命令", "Search commands")}
       </IqujiButton>
       <p aria-live="polite" className="catalog-preview-copy">
-        {text("当前选择：", "Current selection: ")}
         {groups
           .flatMap((group) => group.items)
           .find((item) => item.id === selected)?.title ??
-          text("尚未选择", "Nothing selected")}
+          text(
+            "用方向键选择命令，按回车确认。",
+            "Use the arrow keys to choose a command and Enter to select it.",
+          )}
       </p>
       <IqujiSearchDialog
         closeLabel={text("关闭搜索", "Close search")}
@@ -205,7 +252,7 @@ function SearchDialogDemo() {
           setOpen(false);
         }}
         open={open}
-        placeholder={text("搜索操作或页面", "Search actions or pages")}
+        placeholder={text("搜索命令", "Search commands")}
         title={text("快速搜索", "Quick search")}
       />
     </div>
@@ -254,26 +301,26 @@ function OverlayScopeDemo() {
 
 function AnchoredPopoverDemo() {
   const text = usePreviewText();
-  const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   return (
-    <div className="catalog-demo-stack">
-      <div ref={setAnchor}>{text("独立锚定区域", "Separate anchor area")}</div>
+    <div className="catalog-preview-grid">
+      <strong ref={setAnchor}>{text("城市漫步指南", "City walk guide")}</strong>
       <IqujiPopover
         anchor={anchor}
         align="start"
-        popupStyle={{ maxWidth: 260 }}
+        popupStyle={{ maxWidth: 280 }}
         trigger={
           <IqujiButton variant="secondary">
-            {text("查看锚定说明", "Show anchor details")}
+            {text("查看版本", "View version")}
           </IqujiButton>
         }
       >
-        <div className="catalog-popover-content">
-          <strong>{text("独立锚点", "Separate anchor")}</strong>
+        <div className="catalog-preview-stack">
+          <strong>{text("第 3 版", "Version 3")}</strong>
           <span>
             {text(
-              "浮层围绕指定区域定位，触发按钮保留打开、关闭和焦点返回语义。",
-              "The popover is positioned next to the anchor. The button opens and closes it and receives focus when it closes.",
+              "这一版补充了河边步道的无障碍路线。",
+              "This edition adds an accessible route along the river.",
             )}
           </span>
         </div>
@@ -390,7 +437,7 @@ function TooltipExample() {
       content={text("刷新当前数据", "Refresh current data")}
       placement="top"
     >
-      <IconButton
+      <IqujiIconButton
         icon={<IqujiIcon decorative name="refresh" />}
         label={text("刷新", "Refresh")}
       />
@@ -401,16 +448,16 @@ function TooltipExample() {
 function PopoverExample() {
   const text = usePreviewText();
   return (
-    <>
+    <div className="catalog-preview-stack">
       <IqujiPopover
         popupStyle={{ maxWidth: 260 }}
         trigger={
           <IqujiButton variant="secondary">
-            {text("查看说明", "Show details")}
+            {text("自动保存说明", "About autosave")}
           </IqujiButton>
         }
       >
-        <div className="catalog-popover-content">
+        <div className="catalog-preview-stack">
           <strong>{text("自动保存", "Autosave")}</strong>
           <span>
             {text(
@@ -421,7 +468,7 @@ function PopoverExample() {
         </div>
       </IqujiPopover>
       <AnchoredPopoverDemo />
-    </>
+    </div>
   );
 }
 

@@ -20,7 +20,7 @@ export function Theme({ children }: { children: ReactNode }) {
 
 ## Tokens
 
-`@iquji-community/web-theme/tokens.css` is the single source of the Community Web visual system. Import it once before the component, editor and terminal stylesheets. Those stylesheets consume these tokens, so overriding a token restyles every surface that uses it.
+The stylesheets, JSON, motion and terminal defaults come from `theme/src/tokens.ts`. Maintainers run `bun run generate` in the theme package after editing it. Apps import `@iquji-community/web-theme/tokens.css` before other stylesheets. Tools can read `@iquji-community/web-theme/tokens.json`. Import `IQUJI_TOKENS` and the `IqujiTokenName` type from `@iquji-community/web-theme/tokens` for TypeScript access.
 
 | Group | Representative tokens |
 | --- | --- |
@@ -47,9 +47,26 @@ The package tests assert that the published token groups exist, that body, statu
 - `dark`: set `data-theme="dark"` on `<html>`; the provider does this when the resolved theme is dark.
 - `system`: `IqujiThemeProvider` resolves `prefers-color-scheme: dark` and follows changes while mounted. Without a provider, `tokens.css` also applies dark values under `@media (prefers-color-scheme: dark)` when `<html>` has no `data-theme`.
 
-`IqujiThemeProvider` accepts `defaultMode` (`"light"`, `"dark"` or `"system"`, default `"system"`), `density` (`"compact"`, `"standard"` or `"spacious"`, default `"standard"`), and optional `storageKey` and `densityStorageKey` values. The app supplies these keys to persist the mode and density separately. The provider writes the resolved theme to `data-theme`, the density to `data-density`, and `colorScheme` to `<html>`. `useIqujiTheme()` returns `{ mode, resolvedTheme, density, setMode, setDensity }`.
+`IqujiThemeProvider` accepts `defaultMode` (`"light"`, `"dark"` or `"system"`, default `"system"`), `density` (`"compact"`, `"standard"` or `"spacious"`, default `"standard"`), and optional `storageKey` and `densityStorageKey` values. The app supplies these keys to persist the mode and density separately. The provider writes the resolved theme to `data-theme`, the density to `data-density`, and `colorScheme` to `<html>`. `useIqujiTheme()` returns `{ mode, resolvedTheme, density, appearance, setMode, setDensity, setAppearance }`.
 
-To avoid a first-frame flash in server-rendered or code-split apps, render `IqujiThemePrepaintScript` (or use `createThemePrepaintScript`) in the document head with the same `defaultMode`, `density`, `storageKey` and `densityStorageKey` as the provider, before stylesheets and the app bundle. Pass `nonce` when your Content Security Policy requires it.
+To avoid a first-frame flash in server-rendered or code-split apps, render `IqujiThemePrepaintScript` (or use `createIqujiThemePrepaintScript`) in the document head with the same `defaultMode`, `density`, `storageKey` and `densityStorageKey` as the provider, before stylesheets and the app bundle. Pass `nonce` when your Content Security Policy requires it.
+
+## Local themes
+
+`IqujiThemeScope` applies mode, density and appearance to a local container. It leaves the document root and browser storage untouched. Aliases resolve again at each scope. For portaled overlays, pass the container ref to the `container` prop of `IqujiOverlayScopeProvider` from `@iquji-community/web-component` so overlays inherit the local variables.
+
+```tsx
+import { IqujiThemeScope } from "@iquji-community/web-theme";
+import type { ReactNode } from "react";
+
+export function Panel({ children }: { children: ReactNode }) {
+  return (
+    <IqujiThemeScope defaultMode="dark" density="compact" className="brand-scope">
+      {children}
+    </IqujiThemeScope>
+  );
+}
+```
 
 ## Density
 
@@ -72,34 +89,24 @@ For a flat appearance, import `@iquji-community/web-theme-appearance/flat.css` a
 
 ## Overriding tokens
 
-Import `tokens.css` first, then declare overrides in your own stylesheet. Override at `:root` for the whole app, or on a local container to scope a theme. This example retunes the accent, control radius, base spacing step and body size:
+The primary action defaults to `#8c1c21`. Load the following rules after the theme stylesheet to customize a local brand. Replace `.brand-scope` with `:root` for an app-wide theme. Check accent and action colors with their text colors in both modes. Body text needs at least 4.5:1 contrast.
 
 ```css
-/* App-wide: overrides the light defaults. */
-:root {
-  --iquji-color-accent: #2f6feb;
-  --iquji-color-accent-contrast: #ffffff;
-  --iquji-radius-control: 6px;
-  --iquji-space-4: 12px;
-  --iquji-font-size-body-md: 15px;
-}
-
-/* The dark block has higher specificity than a plain :root rule; add dark values too. */
-:root[data-theme="dark"] {
-  --iquji-color-accent: #7aa7ff;
-}
-
-/* Local container: descendants inherit these values in light and dark. */
 .brand-scope {
-  --iquji-color-accent: #2f6feb;
+  --iquji-color-accent: #166353;
+  --iquji-color-accent-strong: #104d40;
   --iquji-color-accent-contrast: #ffffff;
+  --iquji-color-accent-soft: #e4f5ef;
+  --iquji-color-action-primary: #166353;
+  --iquji-color-action-primary-hover: #104d40;
+  --iquji-color-action-contrast: #ffffff;
   --iquji-radius-control: 6px;
-  --iquji-space-4: 12px;
-  --iquji-font-size-body-md: 15px;
+}
+
+.brand-scope[data-theme="dark"] {
+  --iquji-color-accent: #78d4b8;
+  --iquji-color-accent-strong: #a2edd5;
+  --iquji-color-accent-contrast: #17181c;
+  --iquji-color-accent-soft: #1c3932;
 }
 ```
-
-- `:root[data-theme="dark"]` (and the system-mode dark block) outranks a plain `:root` override, so an app-wide value that must apply in dark mode also needs a dark declaration, or a scoped container. Set `data-theme` through the provider or explicitly to keep dark overrides deterministic.
-- Radius aliases (`--iquji-radius-control`, `--iquji-radius-panel`, `--iquji-radius-overlay`) resolve where they are declared in `:root`. At `:root`, overriding `--iquji-radius-md` also updates `--iquji-radius-control`; inside a scoped container, override the alias itself because the inherited alias is already resolved.
-- When changing `--iquji-color-accent` or the action colors, update the matching contrast tokens (`--iquji-color-accent-contrast`, `--iquji-color-action-contrast`) and verify 4.5:1 contrast in both modes. The example sets `--iquji-color-accent-contrast: #ffffff` because `#2f6feb` needs white text on accent marks in dark mode. `--iquji-color-accent-strong` controls accent text (text buttons, kickers), so override it alongside `--iquji-color-accent` if text accents should follow. The built-in tests cover the shipped values only.
-- Spacing, radius and body-size tokens reach components that consume them; spacing tokens cover the scale rather than every historical literal, so verify tight controls after changing a spacing value.

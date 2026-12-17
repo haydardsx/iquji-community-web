@@ -1,19 +1,22 @@
-import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { afterEach, expect, spyOn, test } from "bun:test";
 import { act, type ReactNode, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { type IqujiWorkbenchGeometry, IqujiWorkbenchLayout } from "./workbench.js";
+import {
+  IqujiDocumentTabs,
+  IqujiSplitView,
+  type IqujiSplitViewGeometry,
+  IqujiWorkbench,
+  type IqujiWorkbenchState,
+  type IqujiWorkbenchSecondary,
+} from "./workbench.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
-const roots: Root[] = [];
+let root: Root;
 const cleanups: Array<() => void> = [];
-const tick = () => new Promise<void>((resolve) => setTimeout(resolve, 30));
-
 afterEach(async () => {
-  await act(async () => {
-    for (const root of roots.splice(0)) root.unmount();
-  });
+  await act(async () => root?.unmount());
   document.body.replaceChildren();
   for (const cleanup of cleanups.splice(0)) cleanup();
 });
@@ -21,292 +24,336 @@ afterEach(async () => {
 async function mount(content: ReactNode) {
   const host = document.createElement("div");
   document.body.append(host);
-  const root = createRoot(host);
-  roots.push(root);
-  await act(async () => {
-    root.render(content);
-    await tick();
-  });
+  root = createRoot(host);
+  await act(async () => root.render(content));
 }
 
-function required<T>(value: T | null | undefined): T {
-  if (value == null) throw new Error("测试中缺少目标元素");
-  return value;
+function get(selector: string) {
+  const target = document.querySelector<HTMLElement>(selector);
+  if (!target) throw new Error(`Missing ${selector}`);
+  return target;
 }
 
-async function press(element: HTMLElement, key: string) {
+function button(label: string) {
+  return get(`button[aria-label="${label}"]`);
+}
+
+async function press(target: HTMLElement, key: string, isComposing = false) {
   await act(async () => {
-    element.dispatchEvent(
+    target.focus();
+    target.dispatchEvent(
       new KeyboardEvent("keydown", {
         bubbles: true,
         cancelable: true,
         key,
+        isComposing,
       }),
     );
-    await tick();
   });
 }
 
-function mockLayout(widths: IqujiWorkbenchGeometry) {
-  const observers: LayoutResizeObserver[] = [];
-  class LayoutResizeObserver {
-    readonly targets = new Set<Element>();
-    disconnected = false;
-    constructor(private callback: ResizeObserverCallback) {
-      observers.push(this);
+function mockWidth(initial: number) {
+  let width = initial;
+  const original = globalThis.ResizeObserver;
+  let resize: ResizeObserverCallback;
+  let stopped = false;
+  class Observer {
+    constructor(callback: ResizeObserverCallback) {
+      resize = callback;
     }
-    observe(target: Element) { this.targets.add(target); }
-    unobserve(target: Element) { this.targets.delete(target); }
+    observe() {}
     disconnect() {
-      this.disconnected = true;
-      this.targets.clear();
+      stopped = true;
     }
-    notify() { this.callback([], this as unknown as ResizeObserver); }
+    unobserve() {}
   }
-  const originalObserver = globalThis.ResizeObserver;
-  globalThis.ResizeObserver = LayoutResizeObserver as unknown as typeof ResizeObserver;
-  const rectangles = spyOn(HTMLElement.prototype, "getBoundingClientRect")
-    .mockImplementation(function (this: HTMLElement) {
-      const width = this.classList.contains("iquji-workbench__pane--left")
-        ? widths.leftWidth
-        : this.classList.contains("iquji-workbench__pane--right")
-          ? widths.rightWidth
-          : widths.centerWidth;
-      return new DOMRect(0, 0, width, 100);
-    });
+  globalThis.ResizeObserver = Observer;
+  const rectangles = spyOn(
+    HTMLElement.prototype,
+    "getBoundingClientRect",
+  ).mockImplementation(() => new DOMRect(0, 0, width, 360));
   cleanups.push(() => {
-    globalThis.ResizeObserver = originalObserver;
+    globalThis.ResizeObserver = original;
     rectangles.mockRestore();
   });
-  return observers;
+  return {
+    stopped: () => stopped,
+    async set(next: number) {
+      width = next;
+      await act(async () =>
+        resize(
+          [
+            {
+              contentRect: new DOMRect(0, 0, next, 360),
+            } as ResizeObserverEntry,
+          ],
+          {} as ResizeObserver,
+        ),
+      );
+    },
+  };
 }
 
-describe("三栏工作台正式行为", () => {
-  test("中心区始终渲染，左右栏可选并带可访问分隔条", () => {
-    const both = renderToStaticMarkup(
-      <IqujiWorkbenchLayout
-        center={<span>Center</span>}
-        left={<span>Left</span>}
-        leftResizeLabel="Resize left"
-        right={<span>Right</span>}
-        rightResizeLabel="Resize right"
-      />,
-    );
-    expect(both).toContain("Center");
-    expect(both).toContain("Left");
-    expect(both).toContain("Right");
-    expect(both.match(/role="separator"/gu)?.length).toBe(2);
-    expect(both).toContain('aria-label="Resize left"');
-    expect(both).toContain('aria-label="Resize right"');
-    expect(both).toContain('aria-orientation="vertical"');
-    expect(both).toContain('aria-valuemin="180"');
-    expect(both).toContain('aria-valuemax="420"');
-    expect(both).toContain("--iquji-workbench-center-min-width:480px");
+test("工作台只渲染一种辅助内容，缺少辅助栏时回到主区", () => {
+  // @ts-expect-error The document variant cannot also render ordinary content.
+  const invalid: IqujiWorkbenchSecondary = {
+    kind: "documents",
+    tabs: [{ id: "one", label: "One", content: "Only once" }],
+    content: "Only once",
+  };
+  const markup = renderToStaticMarkup(
+    <IqujiWorkbench labels={{}} primary="Main" secondary={invalid} />,
+  );
+  expect(markup.match(/Only once/gu)).toHaveLength(1);
+  expect(markup).toContain('data-height-mode="container"');
+  const primary = renderToStaticMarkup(
+    <IqujiWorkbench
+      labels={{}}
+      defaultValue={{ view: "focus-secondary" }}
+      primary="Main"
+      heightMode="viewport"
+    />,
+  );
+  expect(primary).toContain('data-view="primary"');
+  expect(primary).toContain('data-height-mode="viewport"');
+  expect(primary).not.toContain('role="separator"');
+});
 
-    const centerOnly = renderToStaticMarkup(
-      <IqujiWorkbenchLayout center={<span>Center only</span>} />,
-    );
-    expect(centerOnly).toContain("Center only");
-    expect(centerOnly).not.toContain('role="separator"');
+test("940px 时回调、布局和分隔条共用尺寸，容器变化不覆盖用户偏好", async () => {
+  const container = mockWidth(940);
+  const layouts: IqujiSplitViewGeometry[] = [];
+  const changes: IqujiWorkbenchState[] = [];
+  await mount(
+    <IqujiSplitView
+      labels={{}}
+      navigation="Left"
+      primary="Main"
+      secondary="Right"
+      onLayoutChange={(g) => layouts.push(g)}
+      onChange={(s) => changes.push(s)}
+    />,
+  );
+  expect(layouts).toEqual([
+    { navigationWidth: 180, primaryWidth: 480, secondaryWidth: 280 },
+  ]);
+  const left = get('[data-side="navigation"]');
+  await press(left, "Home");
+  expect(changes.at(-1)?.navigationWidth).toBe(180);
+  expect(left.getAttribute("aria-valuenow")).toBe("180");
+  expect(left.getAttribute("aria-valuemax")).toBe("180");
+  expect(get(".iquji-split-view__panes").style.gridTemplateColumns).toContain(
+    "180px",
+  );
+  await container.set(1280);
+  await press(left, "End");
+  expect(layouts.at(-1)).toEqual({
+    navigationWidth: 380,
+    primaryWidth: 480,
+    secondaryWidth: 420,
   });
-
-  test("折叠左侧保留挂载但退出布局与辅助技术", () => {
-    const markup = renderToStaticMarkup(
-      <IqujiWorkbenchLayout
-        center={<span>Center</span>}
-        left={<span>Left payload</span>}
-        leftCollapsed
-        leftResizeLabel="Resize left"
-      />,
-    );
-    expect(markup).toContain("Left payload");
-    expect(markup).toContain('aria-hidden="true"');
-    expect(markup).toContain("inert");
-    expect(markup).not.toContain('aria-label="Resize left"');
+  await press(left, "ArrowLeft");
+  expect(changes.at(-1)?.navigationWidth).toBe(370);
+  await act(async () => {
+    left.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
   });
-
-  test("分隔条支持键盘调整与边界", async () => {
-    function Harness() {
-      const [leftWidth, setLeftWidth] = useState(240);
-      const [rightWidth, setRightWidth] = useState(420);
-      return (
-        <IqujiWorkbenchLayout
-          center={<span>Center</span>}
-          left={<span>Left</span>}
-          leftResizeLabel="Resize left"
-          leftWidth={leftWidth}
-          onLeftWidthChange={setLeftWidth}
-          right={<span>Right</span>}
-          rightResizeLabel="Resize right"
-          onRightWidthChange={setRightWidth}
-          rightWidth={rightWidth}
-        />
-      );
-    }
-
-    await mount(<Harness />);
-    const separators = () =>
-      Array.from(document.querySelectorAll<HTMLElement>('[role="separator"]'));
-    const left = required(separators()[0]);
-    const right = required(separators()[1]);
-
-    expect(left.getAttribute("aria-valuenow")).toBe("240");
-    await press(left, "ArrowRight");
-    expect(left.getAttribute("aria-valuenow")).toBe("256");
-    await press(left, "Home");
-    expect(left.getAttribute("aria-valuenow")).toBe("180");
-    await press(left, "End");
-    expect(left.getAttribute("aria-valuenow")).toBe("420");
-
-    expect(right.getAttribute("aria-valuenow")).toBe("420");
-    await press(right, "ArrowRight");
-    expect(right.getAttribute("aria-valuenow")).toBe("404");
-    await press(right, "ArrowLeft");
-    expect(right.getAttribute("aria-valuenow")).toBe("420");
-    await press(right, "Home");
-    expect(right.getAttribute("aria-valuenow")).toBe("280");
+  expect(changes.at(-1)?.navigationWidth).toBe(240);
+  const right = get('[data-side="secondary"]');
+  await press(right, "ArrowRight");
+  expect(changes.at(-1)?.secondaryWidth).toBe(410);
+  await press(right, "ArrowLeft", true);
+  expect(changes.at(-1)?.secondaryWidth).toBe(410);
+  await container.set(900);
+  expect(layouts.at(-1)).toEqual({
+    navigationWidth: 240,
+    primaryWidth: 660,
+    secondaryWidth: 0,
   });
+  await container.set(458);
+  expect(layouts.at(-1)).toEqual({
+    navigationWidth: 0,
+    primaryWidth: 458,
+    secondaryWidth: 0,
+  });
+  await container.set(300);
+  expect(layouts.at(-1)?.primaryWidth).toBe(300);
+  await container.set(1280);
+  expect(layouts.at(-1)).toEqual({
+    navigationWidth: 240,
+    primaryWidth: 630,
+    secondaryWidth: 410,
+  });
+  const count = layouts.length;
+  await container.set(1280);
+  expect(layouts).toHaveLength(count);
+  expect(changes).toHaveLength(5);
+  await act(async () => root.render(null));
+  expect(container.stopped()).toBe(true);
+});
 
-  test("折叠状态由调用方控制且中心区不受影响", async () => {
-    function Harness() {
-      const [collapsed, setCollapsed] = useState(false);
-      return (
-        <div>
-          <button
-            onClick={() => setCollapsed((current) => !current)}
-            type="button"
-          >
-            toggle left
-          </button>
-          <IqujiWorkbenchLayout
-            center={<span>Center</span>}
-            left={<span>Left</span>}
-            leftCollapsed={collapsed}
-            leftResizeLabel="Resize left"
-          />
-        </div>
-      );
-    }
+test("窄容器通过按钮临时展开，恢复宽度后可继续编辑原草稿", async () => {
+  const container = mockWidth(300);
+  const changes: IqujiWorkbenchState[] = [];
+  await mount(
+    <IqujiWorkbench
+      labels={{}}
+      navigation="Contents"
+      primary="Review"
+      secondary={{ kind: "content", content: <input aria-label="Draft" /> }}
+      onChange={(s) => changes.push(s)}
+    />,
+  );
+  const pane = get('[data-pane="secondary"]');
+  const draft = get("input") as HTMLInputElement;
+  const toggle = button("Secondary pane");
+  expect(pane.hidden).toBe(true);
+  expect(pane.hasAttribute("inert")).toBe(true);
+  await act(async () => toggle.click());
+  expect(pane.hidden).toBe(false);
+  expect(get('[data-pane="primary"]').hidden).toBe(true);
+  draft.value = "Retain this";
+  draft.focus();
+  await act(async () => toggle.click());
+  expect(document.activeElement).toBe(toggle);
+  expect(get('[data-pane="primary"]').hidden).toBe(false);
+  await act(async () => button("Navigation").click());
+  expect(get('[data-pane="navigation"]').hidden).toBe(false);
+  await container.set(1240);
+  expect(get('[data-pane="primary"]').hidden).toBe(false);
+  expect(pane.hidden).toBe(false);
+  expect(get("input")).toBe(draft);
+  expect(draft.value).toBe("Retain this");
+  expect(changes).toHaveLength(0);
+  draft.focus();
+  await container.set(458);
+  expect(document.activeElement).toBe(toggle);
+});
 
-    await mount(<Harness />);
-    const leftPane = () =>
-      required(
-        document.querySelector<HTMLElement>(".iquji-workbench__pane--left"),
-      );
-    expect(leftPane().hasAttribute("aria-hidden")).toBe(false);
-    await act(async () => {
-      required(
-        document.querySelector<HTMLButtonElement>("button"),
-      ).click();
-      await tick();
+test("受控视图支持聚焦、恢复、折叠与选择卸载大型面板", async () => {
+  mockWidth(1280);
+  function Controlled() {
+    const [state, update] = useState<IqujiWorkbenchState>({
+      view: "split",
+      navigationCollapsed: false,
+      navigationWidth: 220,
+      secondaryWidth: 360,
     });
-    expect(leftPane().getAttribute("aria-hidden")).toBe("true");
-    expect(leftPane().hasAttribute("inert")).toBe(true);
-    expect(document.querySelector('[aria-label="Resize left"]')).toBeNull();
-    expect(document.querySelector(".iquji-workbench__pane--center")).not.toBeNull();
-  });
-
-  test("实际宽度变化只报告一次且不覆盖用户设定", async () => {
-    const widths = { leftWidth: 220, centerWidth: 480, rightWidth: 320 };
-    const observers = mockLayout(widths);
-    const updates: IqujiWorkbenchGeometry[] = [];
-    const requestedChanges: number[] = [];
-    await mount(
-      <IqujiWorkbenchLayout
-        center={<span>Center</span>}
-        left={<span>Left</span>}
-        leftWidth={280}
-        onLayoutChange={(geometry) => updates.push(geometry)}
-        onLeftWidthChange={(width) => requestedChanges.push(width)}
-        onRightWidthChange={(width) => requestedChanges.push(width)}
-        right={<span>Right</span>}
-        rightWidth={480}
-      />,
+    return (
+      <IqujiSplitView
+        labels={{}}
+        value={state}
+        onChange={update}
+        primary="Main"
+        secondary={<input />}
+        navigation="Sections"
+        unmountOnHide
+      />
     );
-    const observer = required(observers[0]);
-    expect(observer.targets.size).toBe(3);
-    expect(updates).toEqual([{ leftWidth: 220, centerWidth: 480, rightWidth: 320 }]);
-    observer.notify();
-    expect(updates).toHaveLength(1);
-    widths.leftWidth = 260;
-    widths.centerWidth = 620;
-    widths.rightWidth = 400;
-    observer.notify();
-    observer.notify();
-    expect(updates).toEqual([
-      { leftWidth: 220, centerWidth: 480, rightWidth: 320 },
-      { leftWidth: 260, centerWidth: 620, rightWidth: 400 },
-    ]);
-    const workbench = required(document.querySelector<HTMLElement>(".iquji-workbench"));
-    expect(workbench.style.getPropertyValue("--iquji-workbench-left-width")).toBe("280px");
-    expect(workbench.style.getPropertyValue("--iquji-workbench-right-width")).toBe("480px");
-    expect(requestedChanges).toEqual([]);
-  });
+  }
+  await mount(<Controlled />);
+  await act(async () => button("Focus secondary pane").click());
+  expect(get('[data-pane="primary"]').hidden).toBe(true);
+  expect(get('[data-pane="navigation"]').hidden).toBe(true);
+  expect(get('[data-pane="secondary"]').hidden).toBe(false);
+  await act(async () => button("Restore layout").click());
+  await act(async () => button("Focus main pane").click());
+  expect(document.querySelector("input")).toBeNull();
+  await act(async () => button("Restore layout").click());
+  expect(get("input")).toBeTruthy();
+  await act(async () => button("Secondary pane").click());
+  expect(document.querySelector("input")).toBeNull();
+  expect(document.activeElement).toBe(button("Secondary pane"));
+  await act(async () => button("Navigation").click());
+  expect(get('[data-pane="navigation"]').hidden).toBe(true);
+});
 
-  test("折叠和移除侧栏报告零宽度并清理旧观察器", async () => {
-    const widths = { leftWidth: 240, centerWidth: 600, rightWidth: 420 };
-    const observers = mockLayout(widths);
-    const updates: IqujiWorkbenchGeometry[] = [];
-    const report = (geometry: IqujiWorkbenchGeometry) => { updates.push(geometry); };
-    function Harness() {
-      const [mode, setMode] = useState(0);
-      return (
-        <>
-          <button onClick={() => setMode((value) => (value + 1) % 3)} type="button">toggle</button>
-          <IqujiWorkbenchLayout
-            center={<span>Center</span>}
-            left={mode === 2 ? undefined : <span>Left</span>}
-            leftCollapsed={mode === 1}
-            onLayoutChange={report}
-            right={mode === 2 ? undefined : <span>Right</span>}
-            rightCollapsed={mode === 1}
-          />
-        </>
+test("触控拖动以实际宽度起算，指针取消和失去捕获后停止更新", async () => {
+  mockWidth(1280);
+  await mount(<IqujiSplitView labels={{}} navigation="Left" primary="Main" />);
+  const divider = get('[role="separator"]');
+  divider.setPointerCapture = () => {};
+  const pointer = async (type: string, x: number) => {
+    await act(async () => {
+      divider.dispatchEvent(
+        new PointerEvent(type, {
+          pointerId: 2,
+          button: 0,
+          clientX: x,
+          bubbles: true,
+        }),
       );
-    }
-    await mount(<Harness />);
-    const original = required(observers[0]);
-    const toggle = required(document.querySelector<HTMLButtonElement>("button"));
-    widths.leftWidth = 0;
-    widths.rightWidth = 0;
-    await act(async () => { toggle.click(); });
-    expect(updates.at(-1)).toEqual({ leftWidth: 0, centerWidth: 600, rightWidth: 0 });
-    expect(original.disconnected).toBe(true);
-    const count = updates.length;
-    original.notify();
-    expect(updates).toHaveLength(count);
-    await act(async () => { toggle.click(); });
-    expect(required(observers.at(-1)).targets.size).toBe(1);
-    expect(updates).toHaveLength(count);
-    widths.leftWidth = 240;
-    widths.rightWidth = 420;
-    await act(async () => { toggle.click(); });
-    expect(updates.at(-1)).toEqual({ leftWidth: 240, centerWidth: 600, rightWidth: 420 });
-    const current = required(observers.at(-1));
-    const root = required(roots.pop());
-    await act(async () => { root.unmount(); });
-    expect(current.disconnected).toBe(true);
-    expect(current.targets.size).toBe(0);
-    const unmountedCount = updates.length;
-    current.notify();
-    expect(updates).toHaveLength(unmountedCount);
-  });
+    });
+  };
+  for (const stop of ["pointercancel", "lostpointercapture", "pointerup"]) {
+    await pointer("pointerdown", 250);
+    await pointer("pointermove", 300);
+    expect(divider.getAttribute("aria-valuenow")).toBe("290");
+    await pointer(stop, 300);
+    await pointer("pointermove", 370);
+    expect(divider.getAttribute("aria-valuenow")).toBe("290");
+    await press(divider, "ArrowLeft");
+    await act(async () => {
+      divider.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    });
+  }
+});
 
-  test("支持 split-card 与全屏展示模式并保持另一侧节点挂载", () => {
-    const markup = renderToStaticMarkup(
-      <IqujiWorkbenchLayout
-        center={<span>Center payload</span>}
-        displayMode="fullscreen-right"
-        left={<span>Left payload</span>}
-        right={<span>Right payload</span>}
-        surfaceMode="split-card"
-      />,
+test("文档页签跳过禁用项、保留草稿、关联面板，删除后恢复邻近焦点", async () => {
+  const closed: string[] = [];
+  let added = 0;
+  function Tabs() {
+    const [tabs, setTabs] = useState([
+      { id: "x", label: "Blocked", disabled: true, content: "Disabled" },
+      { id: "a", label: "A", content: <input /> },
+      { id: "b", label: "B", content: "Body B" },
+      { id: "c", label: "C", content: "Body C" },
+    ]);
+    return (
+      <IqujiDocumentTabs
+        label="Documents"
+        tabs={tabs}
+        defaultActiveId="x"
+        onClose={(id) => {
+          closed.push(id);
+          setTabs(tabs.filter((tab) => tab.id !== id));
+        }}
+        onAdd={() => {
+          added++;
+        }}
+      />
     );
-    expect(markup).toContain('data-surface-mode="split-card"');
-    expect(markup).toContain('data-display-mode="fullscreen-right"');
-    expect(markup).toContain("iquji-workbench__workspace");
-    expect(markup).toContain("Center payload");
-    expect(markup).toContain("Right payload");
-    expect(markup).toContain('aria-hidden="true"');
-  });
+  }
+  await mount(<Tabs />);
+  const disabled = get('[role="tab"]:disabled');
+  expect(disabled.getAttribute("aria-selected")).toBe("false");
+  expect(disabled.parentElement?.querySelectorAll("button")).toHaveLength(1);
+  await press(disabled, "Delete");
+  expect(closed).toHaveLength(0);
+  const selected = () => get('[role="tab"][aria-selected="true"]');
+  expect(selected().textContent).toBe("A");
+  const panel = document.getElementById(
+    selected().getAttribute("aria-controls") ?? "",
+  );
+  expect(panel?.getAttribute("aria-labelledby")).toBe(selected().id);
+  const draft = get("input") as HTMLInputElement;
+  draft.value = "draft";
+  await press(selected(), "ArrowLeft");
+  expect(selected().textContent).toBe("C");
+  expect(panel?.hidden).toBe(true);
+  await press(selected(), "Home");
+  expect(get("input")).toBe(draft);
+  await press(selected(), "ArrowRight");
+  expect(selected().textContent).toBe("B");
+  await press(selected(), "Delete", true);
+  expect(closed).toHaveLength(0);
+  await press(selected(), "Delete");
+  expect(selected().textContent).toBe("C");
+  expect(document.activeElement).toBe(selected());
+  await act(async () => button("Close C").click());
+  expect(document.activeElement).toBe(selected());
+  expect(selected().textContent).toBe("A");
+  await press(selected(), "Delete");
+  expect(closed).toEqual(["b", "c", "a"]);
+  expect(document.activeElement).toBe(button("New document"));
+  await act(async () => button("New document").click());
+  expect(added).toBe(1);
 });

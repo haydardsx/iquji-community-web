@@ -1,0 +1,23 @@
+.iquji-action-tip-positioner {
+  pointer-events: none;
+  z-index: var(--iquji-z-chrome);
+}
+
+.iquji-action-tip {
+  background: var(--iquji-color-sidebar);
+  border-radius: var(--iquji-radius-pill);
+  box-shadow: var(--iquji-shadow-raised);
+  color: var(--iquji-color-action-contrast);
+  font-family: var(--iquji-font-sans);
+  font-size: var(--iquji-font-size-caption);
+  font-weight: var(--iquji-font-weight-medium);
+  line-height: var(--iquji-line-height-caption);
+  max-width: min(260px, calc(100vw - var(--iquji-density-space-3)));
+  overflow-wrap: anywhere;
+  padding: var(--iquji-density-space-1) var(--iquji-density-space-3);
+  transition: opacity var(--iquji-motion-control) var(--iquji-ease-standard);
+}
+
+.iquji-action-tip:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}

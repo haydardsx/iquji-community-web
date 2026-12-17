@@ -1,0 +1,4239 @@
+{
+  "icons": [
+    {
+      "entry": ".",
+      "name": "IqujiIcon",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "icons/src/index.tsx",
+      "signature": "({ decorative, label, name, size, strokeWidth, ...svgProps }: IqujiIconProps) => JSX.Element",
+      "dependencies": [
+        "lucide-react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiIconName",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "icons/src/index.tsx",
+      "signature": "export type IqujiIconName = keyof typeof IQUJI_ICONS;",
+      "dependencies": [
+        "lucide-react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiIconProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "icons/src/index.tsx",
+      "signature": "export type IqujiIconProps = Omit<IconSvgProps, \"aria-hidden\" | \"aria-label\" | \"children\" | \"role\"> & IqujiIconAccessibility & { name: IqujiIconName; };",
+      "dependencies": [
+        "lucide-react",
+        "react"
+      ]
+    }
+  ],
+  "theme": [
+    {
+      "entry": ".",
+      "name": "Density",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export type Density = \"standard\" | \"compact\" | \"spacious\";",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IQUJI_THEME_MODES",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "readonly [\"light\", \"dark\", \"system\"]",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiThemeContextValue",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export type IqujiThemeContextValue = { mode: ThemeMode; resolvedTheme: ResolvedTheme; density: Density; setMode: (mode: ThemeMode) => void; setDensity: (density: Density) => void; };",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiThemePrepaintScript",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "({ nonce, ...options }: IqujiThemePrepaintScriptProps) => JSX.Element",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiThemePrepaintScriptProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export type IqujiThemePrepaintScriptProps = ThemePrepaintOptions & Pick<ScriptHTMLAttributes<HTMLScriptElement>, \"nonce\">;",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiThemeProvider",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "({ children, storageKey, densityStorageKey, defaultMode, density: initialDensity, }: IqujiThemeProviderProps) => JSX.Element",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiThemeProviderProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export type IqujiThemeProviderProps = { children: ReactNode; storageKey?: string; densityStorageKey?: string; defaultMode?: ThemeMode; density?: Density; };",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "ResolvedTheme",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export type ResolvedTheme = Exclude<ThemeMode, \"system\">;",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "ThemeMode",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export type ThemeMode = (typeof IQUJI_THEME_MODES)[number];",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "ThemePrepaintOptions",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export type ThemePrepaintOptions = { storageKey?: string; densityStorageKey?: string; defaultMode?: ThemeMode; density?: Density; };",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "createThemePrepaintScript",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export function createThemePrepaintScript({ storageKey, densityStorageKey, defaultMode = \"system\", density = \"standard\", }: ThemePrepaintOptions): string",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "parseDensity",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export function parseDensity(value: unknown): Density | undefined",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "parseThemeMode",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export function parseThemeMode(value: unknown): ThemeMode | undefined",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "resolveThemeMode",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export function resolveThemeMode( mode: ThemeMode, prefersDark: boolean, ): ResolvedTheme",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "useIqujiTheme",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "theme/src/index.tsx",
+      "signature": "export function useIqujiTheme(): IqujiThemeContextValue",
+      "dependencies": [
+        "react"
+      ]
+    }
+  ],
+  "appearance": [],
+  "motion": [
+    {
+      "entry": ".",
+      "name": "IqujiMotion",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "motion/src/index.tsx",
+      "signature": "(<Props, TagName extends keyof DOMMotionComponents | string = \"div\">(Component: TagName | string | React.ComponentType<Props>, { forwardMotionProps, type }?: MotionComponentOptions, preloadedFeatures?: FeaturePackages, createVisualElement?: CreateVisualElement<Props, TagName>) => MotionComponent<TagName, Props>) & HTMLMotionComponents & SVGMotionComponents & { create: <Props, TagName extends keyof DOMMotionComponents | string = \"div\">(Component: TagName | string | React.ComponentType<Props>, { forwardMotionProps, type }?: MotionComponentOptions, preloadedFeatures?: FeaturePackages, createVisualElement?: CreateVisualElement<Props, TagName>) => MotionComponent<TagName, Props>; }",
+      "dependencies": [
+        "framer-motion",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiMotionProvider",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "motion/src/index.tsx",
+      "signature": "({ children }: IqujiMotionProviderProps) => JSX.Element",
+      "dependencies": [
+        "framer-motion",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiMotionProviderProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "motion/src/index.tsx",
+      "signature": "export type IqujiMotionProviderProps = { children: ReactNode; };",
+      "dependencies": [
+        "framer-motion",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "iqujiMotionDuration",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "motion/src/index.tsx",
+      "signature": "{ readonly control: 0.14; readonly overlay: 0.19; readonly route: 0.24; }",
+      "dependencies": [
+        "framer-motion",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "iqujiMotionEasing",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "motion/src/index.tsx",
+      "signature": "{ readonly standard: readonly [0.2, 0, 0, 1]; readonly enter: readonly [0, 0, 0, 1]; readonly exit: readonly [0.3, 0, 1, 1]; }",
+      "dependencies": [
+        "framer-motion",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "iqujiMotionPresets",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "motion/src/index.tsx",
+      "signature": "{ readonly control: { readonly duration: 0.14; readonly ease: readonly [0.2, 0, 0, 1]; }; readonly overlay: { readonly duration: 0.19; readonly ease: readonly [0, 0, 0, 1]; }; readonly route: { readonly duration: 0.24; readonly ease: readonly [0, 0, 0, 1]; }; }",
+      "dependencies": [
+        "framer-motion",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "iqujiMotionVariants",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "motion/src/index.tsx",
+      "signature": "{ readonly route: { readonly initial: { readonly opacity: 1; readonly y: 4; }; readonly enter: { readonly opacity: 1; readonly y: 0; }; }; readonly overlay: { readonly initial: { readonly opacity: 0; readonly scale: 0.99; }; readonly enter: { readonly opacity: 1; readonly scale: 1; }; readonly exit: { readonly opacity: 0; readonly scale: 0.99; }; }; readonly item: { readonly initial: { readonly opacity: 0; readonly y: 3; }; readonly enter: { readonly opacity: 1; readonly y: 0; }; }; }",
+      "dependencies": [
+        "framer-motion",
+        "react"
+      ]
+    }
+  ],
+  "i18n": [
+    {
+      "entry": ".",
+      "name": "IQUJI_LOCALES",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "i18n/src/index.ts",
+      "signature": "readonly [\"zh-CN\", \"en-US\"]",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiLocaleContextValue",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "i18n/src/index.ts",
+      "signature": "export type IqujiLocaleContextValue<MessageKey extends string = string> = Omit<LocaleContextValue, \"translate\"> & { translate: (key: MessageKey, values?: MessageValues) => string; };",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiLocaleProvider",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "i18n/src/index.ts",
+      "signature": "<MessageKey extends string = string>({ catalogs, children, storageKey, defaultLocale, }: IqujiLocaleProviderProps<MessageKey>) => React.FunctionComponentElement<React.ProviderProps<LocaleContextValue | undefined>>",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiLocaleProviderProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "i18n/src/index.ts",
+      "signature": "export type IqujiLocaleProviderProps<MessageKey extends string = string> = { children: ReactNode; catalogs: Readonly<Record<Locale, MessageCatalog<MessageKey>>>; storageKey?: string; defaultLocale?: Locale; };",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "Locale",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "i18n/src/index.ts",
+      "signature": "export type Locale = (typeof IQUJI_LOCALES)[number];",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "MessageCatalog",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "i18n/src/index.ts",
+      "signature": "export type MessageCatalog<MessageKey extends string = string> = Readonly<Record<MessageKey, string>>;",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "MessageValues",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "i18n/src/index.ts",
+      "signature": "export type MessageValues = Readonly<Record<string, string | number>>;",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "createTranslator",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "i18n/src/index.ts",
+      "signature": "<MessageKey extends string>(catalog: MessageCatalog<MessageKey>) => (key: MessageKey, values?: MessageValues) => Readonly<Record<MessageKey, string>>[MessageKey]",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "parseLocale",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "i18n/src/index.ts",
+      "signature": "export function parseLocale(value: unknown): Locale | undefined",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "useIqujiLocale",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "i18n/src/index.ts",
+      "signature": "export function useIqujiLocale< MessageKey extends string = string, >(): IqujiLocaleContextValue<MessageKey>",
+      "dependencies": [
+        "react"
+      ]
+    }
+  ],
+  "query": [
+    {
+      "entry": ".",
+      "name": "IqujiQueryProvider",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "query/src/index.tsx",
+      "signature": "({ children, client, clientConfig, }: IqujiQueryProviderProps) => JSX.Element",
+      "dependencies": [
+        "@tanstack/react-query",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiQueryProviderProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "query/src/index.tsx",
+      "signature": "export type IqujiQueryProviderProps = { children: ReactNode; client?: QueryClient; clientConfig?: QueryClientConfig; };",
+      "dependencies": [
+        "@tanstack/react-query",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "createIqujiQueryClient",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "query/src/index.tsx",
+      "signature": "export function createIqujiQueryClient( config: QueryClientConfig = {}, ): QueryClient",
+      "dependencies": [
+        "@tanstack/react-query",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "iqujiQueryClientDefaults",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "query/src/index.tsx",
+      "signature": "{ defaultOptions: { queries: { gcTime: number; refetchOnReconnect: true; refetchOnWindowFocus: false; retry: (failureCount: number, error: unknown) => boolean; staleTime: number; }; mutations: { retry: false; }; }; }",
+      "dependencies": [
+        "@tanstack/react-query",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "isAuthorizationQueryError",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "query/src/index.tsx",
+      "signature": "export function isAuthorizationQueryError(error: unknown): boolean",
+      "dependencies": [
+        "@tanstack/react-query",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "shouldRetryIqujiQuery",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "query/src/index.tsx",
+      "signature": "export function shouldRetryIqujiQuery( failureCount: number, error: unknown, ): boolean",
+      "dependencies": [
+        "@tanstack/react-query",
+        "react"
+      ]
+    }
+  ],
+  "network": [
+    {
+      "entry": ".",
+      "name": "FetchImplementation",
+      "kind": "type",
+      "category": "http-transport",
+      "sourcePath": "network/src/http-transport.ts",
+      "signature": "export type FetchImplementation = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "HttpRequestOptions",
+      "kind": "type",
+      "category": "http-transport",
+      "sourcePath": "network/src/http-transport.ts",
+      "signature": "export type HttpRequestOptions = RequestInit & { timeoutMs?: number; };",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "HttpTimeoutError",
+      "kind": "value",
+      "category": "http-transport",
+      "sourcePath": "network/src/http-transport.ts",
+      "signature": "HttpTimeoutError",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "HttpTransportOptions",
+      "kind": "type",
+      "category": "http-transport",
+      "sourcePath": "network/src/http-transport.ts",
+      "signature": "export type HttpTransportOptions = { fetchImplementation?: FetchImplementation; timeoutMs?: number; };",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "JsonRequest",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "network/src/index.ts",
+      "signature": "export type JsonRequest = { method?: \"GET\" | \"POST\" | \"PUT\" | \"PATCH\" | \"DELETE\"; body?: unknown; headers?: HeadersInit; signal?: AbortSignal; timeoutMs?: number; };",
+      "dependencies": [
+        "./http-transport.js"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "JsonTransportError",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "network/src/index.ts",
+      "signature": "JsonTransportError",
+      "dependencies": [
+        "./http-transport.js"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "JsonTransportOptions",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "network/src/index.ts",
+      "signature": "export type JsonTransportOptions = HttpTransportOptions & { baseUrl: string; resolveHeaders?: () => HeadersInit | Promise<HeadersInit>; credentials?: RequestCredentials; cache?: RequestCache; };",
+      "dependencies": [
+        "./http-transport.js"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "TerminalConnection",
+      "kind": "type",
+      "category": "terminal-transport",
+      "sourcePath": "network/src/terminal-transport.ts",
+      "signature": "export type TerminalConnection = (surface: TerminalConnectionSurface) => () => void;",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "TerminalConnectionSurface",
+      "kind": "type",
+      "category": "terminal-transport",
+      "sourcePath": "network/src/terminal-transport.ts",
+      "signature": "export interface TerminalConnectionSurface { getSize(): TerminalSize; onData(listener: (data: Uint8Array) => void): () => void; onResize(listener: (size: TerminalSize) => void): () => void; write(data: Uint8Array): void; }",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "TerminalSize",
+      "kind": "type",
+      "category": "terminal-transport",
+      "sourcePath": "network/src/terminal-transport.ts",
+      "signature": "export type TerminalSize = { cols: number; rows: number; };",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "createHttpTransport",
+      "kind": "value",
+      "category": "http-transport",
+      "sourcePath": "network/src/http-transport.ts",
+      "signature": "({ fetchImplementation, timeoutMs, }?: HttpTransportOptions) => (input: RequestInfo | URL, options?: HttpRequestOptions) => Promise<Response>",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "createJsonTransport",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "network/src/index.ts",
+      "signature": "({ baseUrl, fetchImplementation, timeoutMs, resolveHeaders, credentials, cache, }: JsonTransportOptions) => <ResponseBody>(path: string, options?: JsonRequest) => Promise<ResponseBody>",
+      "dependencies": [
+        "./http-transport.js"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "createTerminalConnection",
+      "kind": "value",
+      "category": "terminal-transport",
+      "sourcePath": "network/src/terminal-transport.ts",
+      "signature": "export function createTerminalConnection( path: string, { ticket }: Readonly<{ ticket: string }>, onClose: (event: CloseEvent) => void, ): TerminalConnection",
+      "dependencies": []
+    },
+    {
+      "entry": "./test-support",
+      "name": "FetchRecord",
+      "kind": "type",
+      "category": "test-support",
+      "sourcePath": "network/src/test-support.ts",
+      "signature": "export type FetchRecord = { request: Request; };",
+      "dependencies": [
+        "./index.js"
+      ]
+    },
+    {
+      "entry": "./test-support",
+      "name": "createFetchRecorder",
+      "kind": "value",
+      "category": "test-support",
+      "sourcePath": "network/src/test-support.ts",
+      "signature": "(responder: (request: Request) => Response | Promise<Response>) => { fetchImplementation: FetchImplementation; records: FetchRecord[]; }",
+      "dependencies": [
+        "./index.js"
+      ]
+    }
+  ],
+  "component": [
+    {
+      "entry": ".",
+      "name": "AppNavigationItem",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "export type AppNavigationItem = { id: string; label: string; href?: string; icon?: ReactNode; active?: boolean; disabled?: boolean; onNavigate?: MouseEventHandler<HTMLAnchorElement>; onIntent?: () => void; };",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "AppShell",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "({ brand, navigationLabel, navigation, navigationGroups, header, children, mainId, skipLinkLabel, }: AppShellProps) => JSX.Element",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "AppShellProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "export type AppShellProps = { brand: ReactNode; navigationLabel: string; navigation: readonly AppNavigationItem[]; navigationGroups?: readonly { id: string; label: string; items: readonly AppNavigationItem[]; }[]; header: ReactNode; children: ReactNode; mainId?: string; skipLinkLabel?: string; };",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "CalendarDay",
+      "kind": "type",
+      "category": "calendar",
+      "sourcePath": "component/src/calendar.tsx",
+      "signature": "export type CalendarDay = { date: Date; dateString: string; dayNumber: number; isCurrentMonth: boolean; isToday: boolean; isSelected: boolean; isDisabled: boolean; };",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "ColumnDef",
+      "kind": "type",
+      "category": "types",
+      "sourcePath": "external/types.d.ts",
+      "signature": "export type ColumnDef<TData extends RowData, TValue = unknown> = DisplayColumnDef<TData, TValue> | GroupColumnDef<TData, TValue> | AccessorColumnDef<TData, TValue>;",
+      "dependencies": [
+        "./core/cell",
+        "./core/column",
+        "./core/headers",
+        "./core/row",
+        "./core/table",
+        "./features/ColumnFaceting",
+        "./features/ColumnFiltering",
+        "./features/ColumnGrouping",
+        "./features/ColumnOrdering",
+        "./features/ColumnPinning",
+        "./features/ColumnSizing",
+        "./features/ColumnVisibility",
+        "./features/GlobalFaceting",
+        "./features/GlobalFiltering",
+        "./features/RowExpanding",
+        "./features/RowPagination",
+        "./features/RowPinning",
+        "./features/RowSelection",
+        "./features/RowSorting",
+        "./utils"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IconButton",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "React.ForwardRefExoticComponent<Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"aria-label\" | \"children\" | \"title\"> & { label: string; icon: ReactNode; compact?: boolean; loading?: boolean; variant?: \"secondary\" | \"ghost\" | \"primary\" | \"danger\"; } & React.RefAttributes<HTMLButtonElement>>",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IconButtonProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "export type IconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"aria-label\" | \"children\" | \"title\"> & { label: string; icon: ReactNode; compact?: boolean; loading?: boolean; variant?: \"secondary\" | \"ghost\" | \"primary\" | \"danger\"; };",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiAlert",
+      "kind": "value",
+      "category": "feedback",
+      "sourcePath": "component/src/feedback.tsx",
+      "signature": "({ children, className, role, title, tone, ...divProps }: IqujiAlertProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiAlertProps",
+      "kind": "type",
+      "category": "feedback",
+      "sourcePath": "component/src/feedback.tsx",
+      "signature": "export type IqujiAlertProps = HTMLAttributes<HTMLDivElement> & { tone?: Exclude<IqujiTone, \"neutral\">; title?: ReactNode; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiAsyncState",
+      "kind": "type",
+      "category": "feedback",
+      "sourcePath": "component/src/feedback.tsx",
+      "signature": "export type IqujiAsyncState = \"loading\" | \"refreshing\" | \"empty\" | \"error\" | \"ready\";",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiAsyncStateFrame",
+      "kind": "value",
+      "category": "feedback",
+      "sourcePath": "component/src/feedback.tsx",
+      "signature": "({ children, className, emptyFallback, errorFallback, loadingFallback, refreshLabel, state, ...divProps }: IqujiAsyncStateFrameProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiAsyncStateFrameProps",
+      "kind": "type",
+      "category": "feedback",
+      "sourcePath": "component/src/feedback.tsx",
+      "signature": "export type IqujiAsyncStateFrameProps = Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & { state: IqujiAsyncState; children: ReactNode; loadingFallback?: ReactNode; emptyFallback?: ReactNode; errorFallback?: ReactNode; refreshLabel?: string; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiBadge",
+      "kind": "value",
+      "category": "feedback",
+      "sourcePath": "component/src/feedback.tsx",
+      "signature": "({ className, tone, variant, ...spanProps }: IqujiBadgeProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiBadgeProps",
+      "kind": "type",
+      "category": "feedback",
+      "sourcePath": "component/src/feedback.tsx",
+      "signature": "export type IqujiBadgeProps = HTMLAttributes<HTMLSpanElement> & { tone?: IqujiTone; variant?: \"standard\" | \"dot\"; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiButton",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "React.ForwardRefExoticComponent<Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"className\"> & { variant?: IqujiButtonVariant; compact?: boolean; block?: boolean; className?: string; iconStart?: ReactNode; iconEnd?: ReactNode; loading?: boolean; allowLabelWrap?: boolean; } & React.RefAttributes<HTMLButtonElement>>",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiButtonLink",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "({ \"aria-disabled\": ariaDisabled, allowLabelWrap, block, children, className, compact, disabled, href, iconEnd, iconStart, loading, onClick, tabIndex, variant, ...anchorProps }: IqujiButtonLinkProps) => JSX.Element",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiButtonLinkProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "export type IqujiButtonLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, \"className\"> & { disabled?: boolean; variant?: IqujiButtonVariant; compact?: boolean; block?: boolean; className?: string; iconStart?: ReactNode; iconEnd?: ReactNode; loading?: boolean; allowLabelWrap?: boolean; };",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiButtonProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "export type IqujiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"className\"> & { variant?: IqujiButtonVariant; compact?: boolean; block?: boolean; className?: string; iconStart?: ReactNode; iconEnd?: ReactNode; loading?: boolean; allowLabelWrap?: boolean; };",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiButtonVariant",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "export type IqujiButtonVariant = \"primary\" | \"secondary\" | \"ghost\" | \"text\" | \"danger\" | \"inverse\";",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiCalendar",
+      "kind": "value",
+      "category": "calendar",
+      "sourcePath": "component/src/calendar.tsx",
+      "signature": "({ className, clearable, defaultValue, disabledDate, footer, locale, max, min, onChange, onClear, showToday, value, }: IqujiCalendarProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiCalendarProps",
+      "kind": "type",
+      "category": "calendar",
+      "sourcePath": "component/src/calendar.tsx",
+      "signature": "export type IqujiCalendarProps = { value?: string | null | undefined; defaultValue?: string | null | undefined; onChange?: ((date: string) => void) | undefined; onClear?: (() => void) | undefined; min?: string | undefined; max?: string | undefined; disabledDate?: ((date: Date) => boolean) | undefined; clearable?: boolean | undefined; showToday?: boolean | undefined; className?: string | undefined; locale?: string | undefined; footer?: ReactNode | undefined; };",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiCheckbox",
+      "kind": "value",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "(props: IqujiCheckboxProps) => JSX.Element",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiCheckboxProps",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiCheckboxProps = ChoiceProps;",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiColorPicker",
+      "kind": "value",
+      "category": "color-picker",
+      "sourcePath": "component/src/color-picker.tsx",
+      "signature": "({ value, onChange, presets, label, defaultLabel, customLabel, hexLabel, applyLabel, cancelLabel, disabled, trigger, onOpenChange, finalFocus, }: IqujiColorPickerProps) => JSX.Element",
+      "dependencies": [
+        "./floating.js",
+        "./index.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiColorPickerProps",
+      "kind": "type",
+      "category": "color-picker",
+      "sourcePath": "component/src/color-picker.tsx",
+      "signature": "export interface IqujiColorPickerProps { value: string | null; onChange(value: string | null): void; presets: readonly IqujiColorPreset[]; label: string; defaultLabel: string; customLabel: string; hexLabel: string; applyLabel: string; cancelLabel: string; disabled?: boolean | undefined; trigger?: ReactElement | undefined; onOpenChange?(open: boolean, reason: string): void; finalFocus?: IqujiPopoverProps[\"finalFocus\"]; }",
+      "dependencies": [
+        "./floating.js",
+        "./index.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiColorPreset",
+      "kind": "type",
+      "category": "color-picker",
+      "sourcePath": "component/src/color-picker.tsx",
+      "signature": "export type IqujiColorPreset = { value: string; label: string; };",
+      "dependencies": [
+        "./floating.js",
+        "./index.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiConfirmDialog",
+      "kind": "value",
+      "category": "confirmation",
+      "sourcePath": "component/src/confirmation.tsx",
+      "signature": "({ confirmLabel, cancelLabel, confirmLoading, confirmDisabled, additionalActions, onConfirm, onOpenChange, initialFocusRef, size, width, layout, ...props }: IqujiConfirmDialogProps) => JSX.Element",
+      "dependencies": [
+        "./index.js",
+        "./overlays.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiConfirmDialogProps",
+      "kind": "type",
+      "category": "confirmation",
+      "sourcePath": "component/src/confirmation.tsx",
+      "signature": "export type IqujiConfirmDialogProps = Omit<IqujiDialogProps, \"actions\"> & { confirmLabel: ReactNode; cancelLabel: ReactNode; confirmLoading?: boolean | undefined; confirmDisabled?: boolean | undefined; additionalActions?: ReactNode; onConfirm: () => void; };",
+      "dependencies": [
+        "./index.js",
+        "./overlays.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDataTable",
+      "kind": "value",
+      "category": "data-table",
+      "sourcePath": "component/src/data-table.tsx",
+      "signature": "<Row>({ busy, columns, data, emptyBody, emptyTitle, label, toolbar, onRowClick, rowKey, className, pinFirstColumn, pinLastColumn, }: IqujiDataTableProps<Row>) => JSX.Element",
+      "dependencies": [
+        "./index.js",
+        "./layout.js",
+        "./utils.js",
+        "@tanstack/react-table",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDataTableProps",
+      "kind": "type",
+      "category": "data-table",
+      "sourcePath": "component/src/data-table.tsx",
+      "signature": "export type IqujiDataTableProps<Row> = { label: string; columns: ColumnDef<Row, any>[]; data: Row[]; busy?: boolean; emptyTitle?: string; emptyBody?: string; toolbar?: ReactNode; onRowClick?: (row: Row) => void; rowKey?: (row: Row) => string; className?: string; pinFirstColumn?: boolean; pinLastColumn?: boolean; };",
+      "dependencies": [
+        "./index.js",
+        "./layout.js",
+        "./utils.js",
+        "@tanstack/react-table",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDatePicker",
+      "kind": "value",
+      "category": "date-picker",
+      "sourcePath": "component/src/date-picker.tsx",
+      "signature": "React.ForwardRefExoticComponent<Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"children\" | \"name\" | \"onChange\" | \"value\" | \"disabled\" | \"defaultValue\"> & { value?: string | null | undefined; defaultValue?: string | null | undefined; onChange?: ((date: string | null) => void) | undefined; placeholder?: string | undefined; disabled?: boolean | undefined; invalid?: boolean | undefined; required?: boolean | undefined; compact?: boolean | undefined; allowClear?: boolean | undefined; min?: string | undefined; max?: string | undefined; disabledDate?: ((date: Date) => boolean) | undefined; locale?: string | undefined; name?: string | undefined; id?: string | undefined; iconStart?: ReactNode | undefined; } & React.RefAttributes<HTMLButtonElement>>",
+      "dependencies": [
+        "./calendar.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDatePickerProps",
+      "kind": "type",
+      "category": "date-picker",
+      "sourcePath": "component/src/date-picker.tsx",
+      "signature": "export type IqujiDatePickerProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"children\" | \"defaultValue\" | \"disabled\" | \"name\" | \"onChange\" | \"value\"> & { value?: string | null | undefined; defaultValue?: string | null | undefined; onChange?: ((date: string | null) => void) | undefined; placeholder?: string | undefined; disabled?: boolean | undefined; invalid?: boolean | undefined; required?: boolean | undefined; compact?: boolean | undefined; allowClear?: boolean | undefined; min?: string | undefined; max?: string | undefined; disabledDate?: ((date: Date) => boolean) | undefined; locale?: string | undefined; name?: string | undefined; id?: string | undefined; iconStart?: ReactNode | undefined; };",
+      "dependencies": [
+        "./calendar.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopAccount",
+      "kind": "value",
+      "category": "desktop-account",
+      "sourcePath": "component/src/desktop-account.tsx",
+      "signature": "({ card, trigger, triggerLabel, open, onOpenChange, closeOnSelect, }: IqujiDesktopAccountProps) => JSX.Element",
+      "dependencies": [
+        "./floating.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopAccountCard",
+      "kind": "value",
+      "category": "desktop-account",
+      "sourcePath": "component/src/desktop-account.tsx",
+      "signature": "({ name, secondary, badge, avatar, avatarLabel, avatarTone, usage, sections, footer, onItemSelect, className, }: IqujiDesktopAccountCardProps) => JSX.Element",
+      "dependencies": [
+        "./floating.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopAccountCardProps",
+      "kind": "type",
+      "category": "desktop-account",
+      "sourcePath": "component/src/desktop-account.tsx",
+      "signature": "export type IqujiDesktopAccountCardProps = { name: ReactNode; secondary?: ReactNode; badge?: ReactNode; avatar?: ReactNode; avatarLabel?: string; avatarTone?: \"accent\" | \"positive\" | \"neutral\"; usage?: IqujiDesktopAccountUsage; sections: readonly IqujiDesktopAccountSection[]; footer?: ReactNode; onItemSelect?: ((item: IqujiDesktopAccountItem) => void) | undefined; className?: string | undefined; };",
+      "dependencies": [
+        "./floating.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopAccountItem",
+      "kind": "type",
+      "category": "desktop-account",
+      "sourcePath": "component/src/desktop-account.tsx",
+      "signature": "export type IqujiDesktopAccountItem = { key: string; label: ReactNode; icon?: ReactNode; shortcut?: ReactNode; keyshortcuts?: string; trailing?: ReactNode; disabled?: boolean; tone?: \"neutral\" | \"danger\"; onSelect?: (() => void) | undefined; };",
+      "dependencies": [
+        "./floating.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopAccountProps",
+      "kind": "type",
+      "category": "desktop-account",
+      "sourcePath": "component/src/desktop-account.tsx",
+      "signature": "export type IqujiDesktopAccountProps = { card: IqujiDesktopAccountCardProps; trigger?: ReactElement; triggerLabel: string; open?: boolean | undefined; onOpenChange?: ((open: boolean) => void) | undefined; closeOnSelect?: boolean | undefined; };",
+      "dependencies": [
+        "./floating.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopAccountSection",
+      "kind": "type",
+      "category": "desktop-account",
+      "sourcePath": "component/src/desktop-account.tsx",
+      "signature": "export type IqujiDesktopAccountSection = { key: string; items: readonly IqujiDesktopAccountItem[]; };",
+      "dependencies": [
+        "./floating.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopAccountUsage",
+      "kind": "type",
+      "category": "desktop-account",
+      "sourcePath": "component/src/desktop-account.tsx",
+      "signature": "export type IqujiDesktopAccountUsage = { label: string; value: number; valueText?: ReactNode; tone?: \"accent\" | \"positive\" | \"warning\" | \"critical\" | \"neutral\"; };",
+      "dependencies": [
+        "./floating.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopLeadingTab",
+      "kind": "type",
+      "category": "desktop-tabs",
+      "sourcePath": "component/src/desktop-tabs.tsx",
+      "signature": "export type IqujiDesktopLeadingTab = { id: string; label: ReactNode; icon?: ReactNode; active?: boolean; disabled?: boolean; separator?: ReactNode; restoreSplit?: { label: string; onClick: () => void; }; onSelect?: (() => void) | undefined; };",
+      "dependencies": [
+        "./index.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopNewTabPage",
+      "kind": "value",
+      "category": "desktop-new-tab",
+      "sourcePath": "component/src/desktop-new-tab.tsx",
+      "signature": "({ heading, items, onSelect }: IqujiDesktopNewTabPageProps) => JSX.Element",
+      "dependencies": [
+        "./desktop-tabs.js",
+        "./index.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopNewTabPageProps",
+      "kind": "type",
+      "category": "desktop-new-tab",
+      "sourcePath": "component/src/desktop-new-tab.tsx",
+      "signature": "export type IqujiDesktopNewTabPageProps = { heading: ReactNode; items: readonly Pick<IqujiDesktopTab, \"id\" | \"label\" | \"icon\" | \"disabled\">[]; onSelect(id: string): void; };",
+      "dependencies": [
+        "./desktop-tabs.js",
+        "./index.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopRail",
+      "kind": "value",
+      "category": "desktop-rail",
+      "sourcePath": "component/src/desktop-rail.tsx",
+      "signature": "({ label, items, footer, showDivider, className, }: IqujiDesktopRailProps) => JSX.Element",
+      "dependencies": [
+        "./tooltip.js",
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopRailItem",
+      "kind": "type",
+      "category": "desktop-rail",
+      "sourcePath": "component/src/desktop-rail.tsx",
+      "signature": "export type IqujiDesktopRailItem = { id: string; label: string; icon: ReactNode; tooltip?: ReactNode; active?: boolean; disabled?: boolean; href?: string; onSelect?: (() => void) | undefined; onIntent?: (() => void) | undefined; badge?: ReactNode; };",
+      "dependencies": [
+        "./tooltip.js",
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopRailProps",
+      "kind": "type",
+      "category": "desktop-rail",
+      "sourcePath": "component/src/desktop-rail.tsx",
+      "signature": "export type IqujiDesktopRailProps = { label: string; items: readonly IqujiDesktopRailItem[]; footer?: ReactNode; showDivider?: boolean | undefined; className?: string | undefined; };",
+      "dependencies": [
+        "./tooltip.js",
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopShell",
+      "kind": "value",
+      "category": "desktop-shell",
+      "sourcePath": "component/src/desktop-shell.tsx",
+      "signature": "({ children, className, contentId, rail, skipLinkLabel, windowBar, ...divProps }: IqujiDesktopShellProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopShellProps",
+      "kind": "type",
+      "category": "desktop-shell",
+      "sourcePath": "component/src/desktop-shell.tsx",
+      "signature": "export type IqujiDesktopShellProps = Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & { windowBar?: ReactNode; rail?: ReactNode; children: ReactNode; skipLinkLabel?: string | undefined; contentId?: string | undefined; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopTab",
+      "kind": "type",
+      "category": "desktop-tabs",
+      "sourcePath": "component/src/desktop-tabs.tsx",
+      "signature": "export type IqujiDesktopTab = { id: string; label: ReactNode; icon?: ReactNode; dirty?: boolean; closable?: boolean; disabled?: boolean; closeLabel?: string; };",
+      "dependencies": [
+        "./index.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopTabStrip",
+      "kind": "value",
+      "category": "desktop-tabs",
+      "sourcePath": "component/src/desktop-tabs.tsx",
+      "signature": "({ tabs, activeTabId, label, leadingTab, onActiveTabChange, onTabClose, onTabAdd, addTabLabel, closeTabLabel, tabActions, className, }: IqujiDesktopTabStripProps) => JSX.Element",
+      "dependencies": [
+        "./index.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopTabStripProps",
+      "kind": "type",
+      "category": "desktop-tabs",
+      "sourcePath": "component/src/desktop-tabs.tsx",
+      "signature": "export type IqujiDesktopTabStripProps = { tabs: readonly IqujiDesktopTab[]; activeTabId: string | null; label: string; leadingTab?: IqujiDesktopLeadingTab | undefined; onActiveTabChange?: ((id: string) => void) | undefined; onTabClose?: ((id: string) => void) | undefined; onTabAdd?: (() => void) | undefined; addTabLabel?: string | undefined; closeTabLabel?: ((tab: IqujiDesktopTab) => string) | undefined; tabActions?: ReactNode; className?: string | undefined; };",
+      "dependencies": [
+        "./index.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopTitleBar",
+      "kind": "value",
+      "category": "desktop-titlebar",
+      "sourcePath": "component/src/desktop-titlebar.tsx",
+      "signature": "({ actions, children, className, dragRegion, leading, style, windowControls, windowControlsPlacement, windowControlsSpace, ...headerProps }: IqujiDesktopTitleBarProps) => JSX.Element",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopTitleBarProps",
+      "kind": "type",
+      "category": "desktop-titlebar",
+      "sourcePath": "component/src/desktop-titlebar.tsx",
+      "signature": "export type IqujiDesktopTitleBarProps = Omit<HTMLAttributes<HTMLElement>, \"children\"> & DataAttributes & { windowControls?: ReactNode; windowControlsPlacement?: \"start\" | \"end\" | undefined; windowControlsSpace?: number | string | undefined; leading?: ReactNode; actions?: ReactNode; dragRegion?: boolean | undefined; children?: ReactNode; };",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopWorkbench",
+      "kind": "value",
+      "category": "desktop-workbench",
+      "sourcePath": "component/src/desktop-workbench.tsx",
+      "signature": "({ rail, railItems, railLabel, railFooter, railShowDivider, skipLinkLabel, contentId, className, windowControls, windowControlsPlacement, windowControlsSpace, dragRegion, titleBarAttributes, historyNavigation, leadingActions, globalActions, sidebarToggleLabel, left, leftAvailable, leftWidth, defaultLeftWidth, onLeftWidthChange, leftMinWidth, leftMaxWidth, leftCollapsed, defaultLeftCollapsed, onLeftCollapsedChange, leftResizeLabel, leftClassName, center, centerTitle, centerIcon, centerTabLabel, centerActions, centerMinWidth, centerClassName, right, rightAvailable, rightTabs, activeRightTabId, defaultActiveRightTabId, onActiveRightTabChange, onRightTabClose, onRightTabAdd, addRightTabLabel, closeRightTabLabel, rightTabsLabel, rightWidth, defaultRightWidth, onRightWidthChange, rightMinWidth, rightMaxWidth, rightOpen, defaultRightOpen, onRightOpenChange, rightResizeLabel, rightToggleLabel, rightClassName, rightFullscreen, defaultRightFullscreen, onRightFullscreenChange, fullscreenTarget, defaultFullscreenTarget, onFullscreenTargetChange, enterFullscreenLabel, exitFullscreenLabel, restoreSplitLabel, onLayoutChange, }: IqujiDesktopWorkbenchProps) => JSX.Element",
+      "dependencies": [
+        "./desktop-rail.js",
+        "./desktop-shell.js",
+        "./desktop-tabs.js",
+        "./desktop-titlebar.js",
+        "./desktop-workbench-types.js",
+        "./index.js",
+        "./titlebar-action-tooltip.js",
+        "./utils.js",
+        "./workbench.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopWorkbenchFullscreenTarget",
+      "kind": "type",
+      "category": "desktop-workbench-types",
+      "sourcePath": "component/src/desktop-workbench-types.ts",
+      "signature": "export type IqujiDesktopWorkbenchFullscreenTarget = \"center\" | \"right\";",
+      "dependencies": [
+        "./desktop-rail.js",
+        "./desktop-tabs.js",
+        "./workbench.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopWorkbenchHistoryNavigation",
+      "kind": "type",
+      "category": "desktop-workbench-types",
+      "sourcePath": "component/src/desktop-workbench-types.ts",
+      "signature": "export type IqujiDesktopWorkbenchHistoryNavigation = { canGoBack?: boolean | undefined; canGoForward?: boolean | undefined; onBack?: (() => void) | undefined; onForward?: (() => void) | undefined; backLabel: string; forwardLabel: string; };",
+      "dependencies": [
+        "./desktop-rail.js",
+        "./desktop-tabs.js",
+        "./workbench.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopWorkbenchProps",
+      "kind": "type",
+      "category": "desktop-workbench-types",
+      "sourcePath": "component/src/desktop-workbench-types.ts",
+      "signature": "export type IqujiDesktopWorkbenchProps = { rail?: ReactNode; railItems?: readonly IqujiDesktopRailItem[] | undefined; railLabel?: string | undefined; railFooter?: ReactNode; railShowDivider?: boolean | undefined; skipLinkLabel?: string | undefined; contentId?: string | undefined; className?: string | undefined; windowControls?: ReactNode; windowControlsPlacement?: \"start\" | \"end\" | undefined; windowControlsSpace?: number | string | undefined; dragRegion?: boolean | undefined; titleBarAttributes?: { [key: `data-${string}`]: string | undefined; }; historyNavigation?: IqujiDesktopWorkbenchHistoryNavigation | undefined; leadingActions?: ReactNode; globalActions?: ReactNode; sidebarToggleLabel?: string | undefined; left?: ReactNode; leftAvailable?: boolean | undefined; leftWidth?: number | undefined; defaultLeftWidth?: number | undefined; onLeftWidthChange?: ((width: number) => void) | undefined; leftMinWidth?: number | undefined; leftMaxWidth?: number | undefined; leftCollapsed?: boolean | undefined; defaultLeftCollapsed?: boolean | undefined; onLeftCollapsedChange?: ((collapsed: boolean) => void) | undefined; leftResizeLabel?: string | undefined; leftClassName?: string | undefined; center: ReactNode; centerTitle?: ReactNode; centerIcon?: ReactNode; centerTabLabel?: string | undefined; centerActions?: ReactNode; centerMinWidth?: number | undefined; centerClassName?: string | undefined; right?: ReactNode; rightAvailable?: boolean | undefined; rightTabs?: readonly IqujiDesktopWorkbenchTab[] | undefined; activeRightTabId?: string | null | undefined; defaultActiveRightTabId?: string | null | undefined; onActiveRightTabChange?: ((id: string) => void) | undefined; onRightTabClose?: ((id: string) => void) | undefined; onRightTabAdd?: (() => void) | undefined; addRightTabLabel?: string | undefined; closeRightTabLabel?: ((tab: IqujiDesktopTab) => string) | undefined; rightTabsLabel?: string | undefined; rightWidth?: number | undefined; defaultRightWidth?: number | undefined; onRightWidthChange?: ((width: number) => void) | undefined; rightMinWidth?: number | undefined; rightMaxWidth?: number | undefined; rightOpen?: boolean | undefined; defaultRightOpen?: boolean | undefined; onRightOpenChange?: ((open: boolean) => void) | undefined; rightResizeLabel?: string | undefined; rightToggleLabel?: string | undefined; rightClassName?: string | undefined; rightFullscreen?: boolean | undefined; defaultRightFullscreen?: boolean | undefined; onRightFullscreenChange?: ((fullscreen: boolean) => void) | undefined; fullscreenTarget?: IqujiDesktopWorkbenchFullscreenTarget | undefined; defaultFullscreenTarget?: IqujiDesktopWorkbenchFullscreenTarget | undefined; onFullscreenTargetChange?: ((target: IqujiDesktopWorkbenchFullscreenTarget) => void) | undefined; enterFullscreenLabel?: string | undefined; exitFullscreenLabel?: string | undefined; restoreSplitLabel?: string | undefined; onLayoutChange?: ((geometry: IqujiWorkbenchGeometry) => void) | undefined; };",
+      "dependencies": [
+        "./desktop-rail.js",
+        "./desktop-tabs.js",
+        "./workbench.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDesktopWorkbenchTab",
+      "kind": "type",
+      "category": "desktop-workbench-types",
+      "sourcePath": "component/src/desktop-workbench-types.ts",
+      "signature": "export type IqujiDesktopWorkbenchTab = IqujiDesktopTab & { content?: ReactNode; };",
+      "dependencies": [
+        "./desktop-rail.js",
+        "./desktop-tabs.js",
+        "./workbench.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDiagnosticBanner",
+      "kind": "value",
+      "category": "diagnostic",
+      "sourcePath": "component/src/diagnostic.tsx",
+      "signature": "({ action, className, compact, description, errorCode, headingLevel, title, tone, }: IqujiDiagnosticBannerProps) => JSX.Element",
+      "dependencies": [
+        "./feedback.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDiagnosticBannerProps",
+      "kind": "type",
+      "category": "diagnostic",
+      "sourcePath": "component/src/diagnostic.tsx",
+      "signature": "export type IqujiDiagnosticBannerProps = { title: ReactNode; description?: ReactNode | undefined; errorCode?: string | undefined; tone?: IqujiTone | undefined; compact?: boolean | undefined; headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined; action?: ReactNode | undefined; className?: string | undefined; };",
+      "dependencies": [
+        "./feedback.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDialog",
+      "kind": "value",
+      "category": "overlays",
+      "sourcePath": "component/src/overlays.tsx",
+      "signature": "(props: IqujiDialogProps) => JSX.Element",
+      "dependencies": [
+        "./index.js",
+        "./overlay-focus.js",
+        "./overlay-layer.js",
+        "./overlay-presence.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/dialog",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDialogProps",
+      "kind": "type",
+      "category": "overlays",
+      "sourcePath": "component/src/overlays.tsx",
+      "signature": "export type IqujiDialogProps = Omit<HTMLAttributes<HTMLDivElement>, \"children\" | \"title\" | \"onClose\" | \"onCancel\"> & { open: boolean; onOpenChange?: ((open: boolean) => void) | undefined; onCloseComplete?: (() => void) | undefined; title?: ReactNode; description?: ReactNode; heading?: ReactNode; headerActions?: ReactNode; closeLabel?: string | undefined; children?: ReactNode; actions?: ReactNode; initialFocusRef?: RefObject<HTMLElement | null> | undefined; popupRef?: Ref<HTMLDivElement> | undefined; mandatory?: boolean | undefined; destroyOnClose?: boolean | undefined; size?: \"sm\" | \"md\" | \"lg\" | undefined; surface?: \"panel\" | \"glass\" | undefined; layout?: \"standard\" | \"compact\" | undefined; width?: CSSProperties[\"width\"] | undefined; };",
+      "dependencies": [
+        "./index.js",
+        "./overlay-focus.js",
+        "./overlay-layer.js",
+        "./overlay-presence.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/dialog",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDrawer",
+      "kind": "value",
+      "category": "drawer",
+      "sourcePath": "component/src/drawer.tsx",
+      "signature": "(props: IqujiDrawerProps) => JSX.Element",
+      "dependencies": [
+        "./index.js",
+        "./overlay-focus.js",
+        "./overlay-layer.js",
+        "./overlay-presence.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/drawer",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDrawerProps",
+      "kind": "type",
+      "category": "drawer",
+      "sourcePath": "component/src/drawer.tsx",
+      "signature": "export type IqujiDrawerProps = { open: boolean; onOpenChange?: ((open: boolean) => void) | undefined; onCloseComplete?: (() => void) | undefined; onEscape?: (() => boolean) | undefined; initialFocusRef?: RefObject<HTMLElement | null> | undefined; title?: ReactNode; description?: ReactNode; closeLabel: string; headerMeta?: ReactNode; headerToolbar?: ReactNode; actions?: ReactNode; actionBarLayout?: \"end\" | \"full\" | undefined; children?: ReactNode; size?: IqujiDrawerSize | undefined; width?: CSSProperties[\"width\"] | undefined; surface?: \"panel\" | \"canvas\" | undefined; className?: string | undefined; bodyClassName?: string | undefined; destroyOnClose?: boolean | undefined; };",
+      "dependencies": [
+        "./index.js",
+        "./overlay-focus.js",
+        "./overlay-layer.js",
+        "./overlay-presence.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/drawer",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDrawerSize",
+      "kind": "type",
+      "category": "drawer",
+      "sourcePath": "component/src/drawer.tsx",
+      "signature": "export type IqujiDrawerSize = \"sm\" | \"md\" | \"lg\" | \"xl\" | number | string;",
+      "dependencies": [
+        "./index.js",
+        "./overlay-focus.js",
+        "./overlay-layer.js",
+        "./overlay-presence.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/drawer",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDropdownMenu",
+      "kind": "value",
+      "category": "floating",
+      "sourcePath": "component/src/floating.tsx",
+      "signature": "({ trigger, items, open, onOpenChange, align, side, sideOffset, anchor, collisionBoundary, finalFocus, popupStyle, ariaLabel, }: IqujiDropdownMenuProps) => JSX.Element",
+      "dependencies": [
+        "./overlay-focus.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/menu",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDropdownMenuEntry",
+      "kind": "type",
+      "category": "floating",
+      "sourcePath": "component/src/floating.tsx",
+      "signature": "export type IqujiDropdownMenuEntry = IqujiDropdownMenuItem | IqujiDropdownMenuSubmenu | IqujiDropdownMenuSeparator | IqujiDropdownMenuLabel;",
+      "dependencies": [
+        "./overlay-focus.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/menu",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDropdownMenuItem",
+      "kind": "type",
+      "category": "floating",
+      "sourcePath": "component/src/floating.tsx",
+      "signature": "export type IqujiDropdownMenuItem = { kind?: \"item\"; key: string; label: ReactNode; icon?: ReactNode; shortcut?: ReactNode; keyshortcuts?: string; disabled?: boolean; tone?: \"neutral\" | \"danger\"; onSelect?: () => void; submenu?: ReactNode; };",
+      "dependencies": [
+        "./overlay-focus.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/menu",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDropdownMenuLabel",
+      "kind": "type",
+      "category": "floating",
+      "sourcePath": "component/src/floating.tsx",
+      "signature": "export type IqujiDropdownMenuLabel = { kind: \"label\"; key: string; label: ReactNode; };",
+      "dependencies": [
+        "./overlay-focus.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/menu",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDropdownMenuProps",
+      "kind": "type",
+      "category": "floating",
+      "sourcePath": "component/src/floating.tsx",
+      "signature": "export interface IqujiDropdownMenuProps { trigger: ReactElement; items: readonly IqujiDropdownMenuEntry[]; open?: boolean; onOpenChange?: ComponentProps<typeof BaseMenu.Root>[\"onOpenChange\"]; align?: \"start\" | \"center\" | \"end\"; side?: \"top\" | \"right\" | \"bottom\" | \"left\"; sideOffset?: number; anchor?: ComponentProps<typeof BaseMenu.Positioner>[\"anchor\"]; collisionBoundary?: ComponentProps<typeof BaseMenu.Positioner>[\"collisionBoundary\"]; finalFocus?: ComponentProps<typeof BaseMenu.Popup>[\"finalFocus\"]; popupStyle?: CSSProperties; ariaLabel?: string; }",
+      "dependencies": [
+        "./overlay-focus.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/menu",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDropdownMenuSeparator",
+      "kind": "type",
+      "category": "floating",
+      "sourcePath": "component/src/floating.tsx",
+      "signature": "export type IqujiDropdownMenuSeparator = { kind: \"separator\"; key: string; };",
+      "dependencies": [
+        "./overlay-focus.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/menu",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiDropdownMenuSubmenu",
+      "kind": "type",
+      "category": "floating",
+      "sourcePath": "component/src/floating.tsx",
+      "signature": "export type IqujiDropdownMenuSubmenu = { kind: \"submenu\"; key: string; label: ReactNode; icon?: ReactNode; shortcut?: ReactNode; disabled?: boolean; items: readonly IqujiDropdownMenuEntry[]; };",
+      "dependencies": [
+        "./overlay-focus.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/menu",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEmojiOption",
+      "kind": "type",
+      "category": "emoji-picker",
+      "sourcePath": "component/src/emoji-picker.tsx",
+      "signature": "export type IqujiEmojiOption = { value: string; label: string; keywords?: string; category?: string; };",
+      "dependencies": [
+        "./floating.js",
+        "./index.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEmojiPicker",
+      "kind": "value",
+      "category": "emoji-picker",
+      "sourcePath": "component/src/emoji-picker.tsx",
+      "signature": "({ value, options, onChange, label, searchLabel, emptyLabel, clearLabel, allLabel, disabled, variant }: IqujiEmojiPickerProps) => JSX.Element",
+      "dependencies": [
+        "./floating.js",
+        "./index.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEmojiPickerProps",
+      "kind": "type",
+      "category": "emoji-picker",
+      "sourcePath": "component/src/emoji-picker.tsx",
+      "signature": "export interface IqujiEmojiPickerProps { value: string | null; options: readonly IqujiEmojiOption[]; onChange(value: string | null): void; label: string; searchLabel: string; emptyLabel: string; clearLabel: string; allLabel?: string; disabled?: boolean; variant?: IqujiButtonVariant; }",
+      "dependencies": [
+        "./floating.js",
+        "./index.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEmptyState",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "({ action, body, className, icon, title, titleId, children, ...sectionProps }: IqujiEmptyStateProps) => JSX.Element",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEmptyStateProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "export type IqujiEmptyStateProps = HTMLAttributes<HTMLElement> & { icon?: ReactNode; title?: string; titleId?: string; body?: string; action?: ReactNode; className?: string; };",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiField",
+      "kind": "value",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "({ children, className, description, error, id, label, required, }: IqujiFieldProps) => JSX.Element",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiFieldProps",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiFieldProps = { children: ReactElement<FieldControlProps>; label: ReactNode; description?: ReactNode; error?: ReactNode; id?: string; required?: boolean; className?: string; };",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiFormDialog",
+      "kind": "value",
+      "category": "form-dialog",
+      "sourcePath": "component/src/form-dialog.tsx",
+      "signature": "({ expanded, onExpandedChange, expandLabel, collapseLabel, className, headerActions, width, ...props }: IqujiFormDialogProps) => JSX.Element",
+      "dependencies": [
+        "./form-dialog-resize.js",
+        "./index.js",
+        "./overlays.js",
+        "./utils.js",
+        "@iquji-community/web-icons"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiFormDialogProps",
+      "kind": "type",
+      "category": "form-dialog",
+      "sourcePath": "component/src/form-dialog.tsx",
+      "signature": "export type IqujiFormDialogProps = Omit<IqujiDialogProps, \"layout\" | \"surface\" | \"size\" | \"popupRef\"> & { expanded: boolean; onExpandedChange: (expanded: boolean) => void; expandLabel: string; collapseLabel: string; };",
+      "dependencies": [
+        "./form-dialog-resize.js",
+        "./index.js",
+        "./overlays.js",
+        "./utils.js",
+        "@iquji-community/web-icons"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiFormStep",
+      "kind": "type",
+      "category": "form-steps",
+      "sourcePath": "component/src/form-steps.tsx",
+      "signature": "export type IqujiFormStep<Id extends string> = { id: Id; label: ReactNode; description?: ReactNode; disabled?: boolean; completed?: boolean; };",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiFormSteps",
+      "kind": "value",
+      "category": "form-steps",
+      "sourcePath": "component/src/form-steps.tsx",
+      "signature": "<Id extends string>({ label, steps, value, onChange, className, completedLabel, }: IqujiFormStepsProps<Id>) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiFormStepsProps",
+      "kind": "type",
+      "category": "form-steps",
+      "sourcePath": "component/src/form-steps.tsx",
+      "signature": "export type IqujiFormStepsProps<Id extends string> = { label: string; steps: readonly IqujiFormStep<Id>[]; value: Id; onChange: (id: Id) => void; className?: string; completedLabel?: string; };",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiInput",
+      "kind": "value",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "React.ForwardRefExoticComponent<IqujiInputProps & React.RefAttributes<HTMLInputElement>>",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiInputProps",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiInputProps = InputHTMLAttributes<HTMLInputElement>;",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiLoadingState",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "({ className, label, ...divProps }: IqujiLoadingStateProps) => JSX.Element",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiLoadingStateProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "export type IqujiLoadingStateProps = HTMLAttributes<HTMLDivElement> & { label: string; className?: string; };",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiLogEntry",
+      "kind": "type",
+      "category": "log-viewer",
+      "sourcePath": "component/src/log-viewer.tsx",
+      "signature": "export type IqujiLogEntry = { id?: string | undefined; timestamp?: string | undefined; level?: IqujiLogLevel | string | undefined; source?: string | undefined; phase?: string | undefined; message: string; errorSummary?: string | undefined; };",
+      "dependencies": [
+        "./floating.js",
+        "./log-viewer-messages.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiLogErrorInfo",
+      "kind": "type",
+      "category": "log-viewer",
+      "sourcePath": "component/src/log-viewer.tsx",
+      "signature": "export type IqujiLogErrorInfo = { title?: ReactNode | undefined; message?: ReactNode | undefined; code?: string | undefined; };",
+      "dependencies": [
+        "./floating.js",
+        "./log-viewer-messages.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiLogLevel",
+      "kind": "type",
+      "category": "log-viewer",
+      "sourcePath": "component/src/log-viewer.tsx",
+      "signature": "export type IqujiLogLevel = \"debug\" | \"info\" | \"warn\" | \"error\";",
+      "dependencies": [
+        "./floating.js",
+        "./log-viewer-messages.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiLogViewer",
+      "kind": "value",
+      "category": "log-viewer",
+      "sourcePath": "component/src/log-viewer.tsx",
+      "signature": "({ actions, className, copyLabel, customCopyText, emptyLabel, error, fill, label, locale, loading, logs, maxHeight, onCopy, onRefresh, refreshing, refreshLabel, showLineNumbers, showTimestamps, toolbar, wrapLines, }: IqujiLogViewerProps) => JSX.Element",
+      "dependencies": [
+        "./floating.js",
+        "./log-viewer-messages.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiLogViewerProps",
+      "kind": "type",
+      "category": "log-viewer",
+      "sourcePath": "component/src/log-viewer.tsx",
+      "signature": "export type IqujiLogViewerProps = { logs: ReadonlyArray<IqujiLogEntry | string>; error?: IqujiLogErrorInfo | undefined; label?: string | undefined; locale?: \"zh-CN\" | \"en-US\" | undefined; maxHeight?: number | string | undefined; fill?: boolean | undefined; toolbar?: boolean | undefined; showLineNumbers?: boolean | undefined; showTimestamps?: boolean | undefined; wrapLines?: boolean | undefined; loading?: boolean | undefined; emptyLabel?: string | undefined; copyLabel?: string | undefined; customCopyText?: string | (() => Promise<string> | string) | undefined; onRefresh?: (() => void) | undefined; refreshing?: boolean | undefined; refreshLabel?: string | undefined; actions?: ReactNode | undefined; onCopy?: ((text: string) => void) | undefined; className?: string | undefined; };",
+      "dependencies": [
+        "./floating.js",
+        "./log-viewer-messages.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiMultiSelect",
+      "kind": "value",
+      "category": "multi-select",
+      "sourcePath": "component/src/multi-select.tsx",
+      "signature": "<Value extends string>({ className, clearLabel, clearOptionLabel, disabled, emptyLabel, label, onChange, options, placeholder, searchable, searchLabel, selectAllLabel, value, variant, }: IqujiMultiSelectProps<Value>) => JSX.Element",
+      "dependencies": [
+        "./floating.js",
+        "./forms.js",
+        "./index.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiMultiSelectOption",
+      "kind": "type",
+      "category": "multi-select",
+      "sourcePath": "component/src/multi-select.tsx",
+      "signature": "export type IqujiMultiSelectOption<Value extends string> = { value: Value; label: ReactNode; description?: ReactNode; disabled?: boolean; };",
+      "dependencies": [
+        "./floating.js",
+        "./forms.js",
+        "./index.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiMultiSelectProps",
+      "kind": "type",
+      "category": "multi-select",
+      "sourcePath": "component/src/multi-select.tsx",
+      "signature": "export type IqujiMultiSelectProps<Value extends string> = { label: string; options: readonly IqujiMultiSelectOption<Value>[]; value: readonly Value[]; onChange: (value: Value[]) => void; placeholder?: string; disabled?: boolean; searchable?: boolean; searchLabel?: string; emptyLabel?: string; selectAllLabel?: string; clearLabel?: string; clearOptionLabel?: string; variant?: \"select\" | \"tags\" | \"checkbox\"; className?: string; };",
+      "dependencies": [
+        "./floating.js",
+        "./forms.js",
+        "./index.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiNotificationApi",
+      "kind": "type",
+      "category": "notification",
+      "sourcePath": "component/src/notification.tsx",
+      "signature": "export type IqujiNotificationApi = { open(options: IqujiNotificationOptions): string; close(key?: string): void; };",
+      "dependencies": [
+        "./feedback.js",
+        "./index.js",
+        "./overlay-layer.js",
+        "@base-ui/react/toast",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiNotificationOptions",
+      "kind": "type",
+      "category": "notification",
+      "sourcePath": "component/src/notification.tsx",
+      "signature": "export type IqujiNotificationOptions = { key?: string; title: ReactNode; description?: ReactNode; tone?: Exclude<IqujiTone, \"neutral\">; duration?: number; actions?: ReactNode; onClose?: () => void; };",
+      "dependencies": [
+        "./feedback.js",
+        "./index.js",
+        "./overlay-layer.js",
+        "@base-ui/react/toast",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiNotificationPlacement",
+      "kind": "type",
+      "category": "notification",
+      "sourcePath": "component/src/notification.tsx",
+      "signature": "export type IqujiNotificationPlacement = \"topLeft\" | \"topRight\" | \"bottomLeft\" | \"bottomRight\";",
+      "dependencies": [
+        "./feedback.js",
+        "./index.js",
+        "./overlay-layer.js",
+        "@base-ui/react/toast",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiNotificationProvider",
+      "kind": "value",
+      "category": "notification",
+      "sourcePath": "component/src/notification.tsx",
+      "signature": "({ children, closeLabel, label, placement, duration, maxCount, }: IqujiNotificationProviderProps) => JSX.Element",
+      "dependencies": [
+        "./feedback.js",
+        "./index.js",
+        "./overlay-layer.js",
+        "@base-ui/react/toast",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiNotificationProviderProps",
+      "kind": "type",
+      "category": "notification",
+      "sourcePath": "component/src/notification.tsx",
+      "signature": "export type IqujiNotificationProviderProps = { children: ReactNode; closeLabel: string; label?: string; placement?: IqujiNotificationPlacement; duration?: number; maxCount?: number; };",
+      "dependencies": [
+        "./feedback.js",
+        "./index.js",
+        "./overlay-layer.js",
+        "@base-ui/react/toast",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiOverlayContainer",
+      "kind": "type",
+      "category": "overlay-scope",
+      "sourcePath": "component/src/overlay-scope.tsx",
+      "signature": "export type IqujiOverlayContainer = HTMLElement | ShadowRoot | RefObject<HTMLElement | ShadowRoot | null> | null;",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiOverlayProvider",
+      "kind": "value",
+      "category": "overlay-layer",
+      "sourcePath": "component/src/overlay-layer.tsx",
+      "signature": "({ children }: { children: ReactNode; }) => JSX.Element",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiOverlayScopeProvider",
+      "kind": "value",
+      "category": "overlay-scope",
+      "sourcePath": "component/src/overlay-scope.tsx",
+      "signature": "({ children, container, }: IqujiOverlayScopeProviderProps) => JSX.Element",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiOverlayScopeProviderProps",
+      "kind": "type",
+      "category": "overlay-scope",
+      "sourcePath": "component/src/overlay-scope.tsx",
+      "signature": "export type IqujiOverlayScopeProviderProps = { children: ReactNode; container: IqujiOverlayContainer; };",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiPageHeader",
+      "kind": "value",
+      "category": "layout",
+      "sourcePath": "component/src/layout.tsx",
+      "signature": "({ actions, className, description, eyebrow, title, titleId, ...headerProps }: IqujiPageHeaderProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiPageHeaderProps",
+      "kind": "type",
+      "category": "layout",
+      "sourcePath": "component/src/layout.tsx",
+      "signature": "export type IqujiPageHeaderProps = HTMLAttributes<HTMLElement> & { title: ReactNode; eyebrow?: ReactNode; description?: ReactNode; actions?: ReactNode; titleId?: string; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiPageHeading",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "({ aside, className, kicker, summary, title, titleId, }: IqujiPageHeadingProps) => JSX.Element",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiPageHeadingProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "export type IqujiPageHeadingProps = { kicker?: string; title: string; titleId?: string; summary?: string; aside?: ReactNode; className?: string; };",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiPagination",
+      "kind": "value",
+      "category": "pagination",
+      "sourcePath": "component/src/pagination.tsx",
+      "signature": "({ page, pageSize, total, label, previousLabel, nextLabel, summary, onPageChange, className, }: IqujiPaginationProps) => JSX.Element",
+      "dependencies": [
+        "./index.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiPaginationProps",
+      "kind": "type",
+      "category": "pagination",
+      "sourcePath": "component/src/pagination.tsx",
+      "signature": "export type IqujiPaginationProps = { page: number; pageSize: number; total: number; label: string; previousLabel: string; nextLabel: string; summary?: (total: number, range: [ number, number ]) => ReactNode; onPageChange?: (page: number, pageSize: number) => void; className?: string; };",
+      "dependencies": [
+        "./index.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiPanel",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "({ className, header, children, ...sectionProps }: IqujiPanelProps) => JSX.Element",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiPanelProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "export type IqujiPanelProps = HTMLAttributes<HTMLElement> & { header?: ReactNode; className?: string; };",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiPopover",
+      "kind": "value",
+      "category": "floating",
+      "sourcePath": "component/src/floating.tsx",
+      "signature": "({ anchor, trigger, children, open, onOpenChange, side, align, sideOffset, collisionBoundary, collisionPadding, collisionAvoidance, popupClassName, popupStyle, finalFocus, }: IqujiPopoverProps) => JSX.Element",
+      "dependencies": [
+        "./overlay-focus.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/menu",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiPopoverProps",
+      "kind": "type",
+      "category": "floating",
+      "sourcePath": "component/src/floating.tsx",
+      "signature": "export interface IqujiPopoverProps { anchor?: ComponentProps<typeof BasePopover.Positioner>[\"anchor\"]; finalFocus?: ComponentProps<typeof BasePopover.Popup>[\"finalFocus\"]; trigger: ReactElement; children: ReactNode; open?: boolean | undefined; onOpenChange?: ComponentProps<typeof BasePopover.Root>[\"onOpenChange\"]; side?: \"top\" | \"right\" | \"bottom\" | \"left\" | undefined; align?: \"start\" | \"center\" | \"end\" | undefined; sideOffset?: number | undefined; collisionBoundary?: ComponentProps<typeof BasePopover.Positioner>[\"collisionBoundary\"]; collisionPadding?: ComponentProps<typeof BasePopover.Positioner>[\"collisionPadding\"]; collisionAvoidance?: ComponentProps<typeof BasePopover.Positioner>[\"collisionAvoidance\"]; popupClassName?: string | undefined; popupStyle?: CSSProperties | undefined; }",
+      "dependencies": [
+        "./overlay-focus.js",
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/menu",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiProgressBar",
+      "kind": "value",
+      "category": "progress-bar",
+      "sourcePath": "component/src/progress-bar.tsx",
+      "signature": "({ className, formatValue, indeterminate, label, max, showValue, tone, value, ...divProps }: IqujiProgressBarProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiProgressBarProps",
+      "kind": "type",
+      "category": "progress-bar",
+      "sourcePath": "component/src/progress-bar.tsx",
+      "signature": "export type IqujiProgressBarProps = Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & { label: string; value?: number; max?: number; tone?: IqujiProgressTone; indeterminate?: boolean; showValue?: boolean; formatValue?: (value: number, max: number) => ReactNode; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiProgressTone",
+      "kind": "type",
+      "category": "progress-bar",
+      "sourcePath": "component/src/progress-bar.tsx",
+      "signature": "export type IqujiProgressTone = \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\";",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiRadio",
+      "kind": "value",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "(props: IqujiRadioProps) => JSX.Element",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiRadioProps",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiRadioProps = ChoiceProps;",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiScrollArea",
+      "kind": "value",
+      "category": "scroll-area",
+      "sourcePath": "component/src/scroll-area.tsx",
+      "signature": "({ children, className, height, label, maxHeight, orientation, style, tabIndex, ...divProps }: IqujiScrollAreaProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiScrollAreaProps",
+      "kind": "type",
+      "category": "scroll-area",
+      "sourcePath": "component/src/scroll-area.tsx",
+      "signature": "export type IqujiScrollAreaProps = Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & { label: string; children?: ReactNode; height?: number | string; maxHeight?: number | string; orientation?: \"vertical\" | \"horizontal\" | \"both\"; tabIndex?: number; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSearchDialog",
+      "kind": "value",
+      "category": "search-dialog",
+      "sourcePath": "component/src/search-dialog.tsx",
+      "signature": "({ open, onOpenChange, title, placeholder, emptyLabel, closeLabel, groups, onSelect, }: IqujiSearchDialogProps) => JSX.Element",
+      "dependencies": [
+        "./overlays.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSearchDialogGroup",
+      "kind": "type",
+      "category": "search-dialog",
+      "sourcePath": "component/src/search-dialog.tsx",
+      "signature": "export type IqujiSearchDialogGroup = { id: string; label: string; items: readonly IqujiSearchDialogItem[]; };",
+      "dependencies": [
+        "./overlays.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSearchDialogItem",
+      "kind": "type",
+      "category": "search-dialog",
+      "sourcePath": "component/src/search-dialog.tsx",
+      "signature": "export type IqujiSearchDialogItem = { id: string; title: string; description?: string | undefined; metadata?: ReactNode; icon?: ReactNode; keywords?: string | undefined; disabled?: boolean | undefined; };",
+      "dependencies": [
+        "./overlays.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSearchDialogProps",
+      "kind": "type",
+      "category": "search-dialog",
+      "sourcePath": "component/src/search-dialog.tsx",
+      "signature": "export type IqujiSearchDialogProps = { open: boolean; onOpenChange(open: boolean): void; title: string; placeholder: string; emptyLabel: string; closeLabel: string; groups: readonly IqujiSearchDialogGroup[]; onSelect(id: string): void; };",
+      "dependencies": [
+        "./overlays.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSegmentedControl",
+      "kind": "value",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "<Value extends string>({ className, disabled, label, onChange, options, value, }: IqujiSegmentedControlProps<Value>) => JSX.Element",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSegmentedControlProps",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiSegmentedControlProps<Value extends string> = { label: string; options: readonly IqujiSegmentedOption<Value>[]; value: Value; onChange: (value: Value) => void; className?: string; disabled?: boolean; };",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSegmentedOption",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiSegmentedOption<Value extends string> = { label: ReactNode; value: Value; disabled?: boolean; };",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSelect",
+      "kind": "value",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "<Value>({ \"aria-invalid\": ariaInvalid, autoComplete, className, compact, defaultValue, disabled, groups, iconStart, id, invalid, name, onValueChange, options, placeholder, ref, required, triggerPresentation, value, ...triggerProps }: IqujiSelectProps<Value>) => JSX.Element",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSelectOption",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiSelectOption<Value> = { label: ReactNode; value: Value; disabled?: boolean; key?: Key; };",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSelectOptionGroup",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiSelectOptionGroup<Value> = { key: Key; label: ReactNode; options: readonly IqujiSelectOption<Value>[]; };",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSelectProps",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiSelectProps<Value> = Omit<ButtonHTMLAttributes<HTMLButtonElement>, \"children\" | \"defaultValue\" | \"disabled\" | \"name\" | \"onChange\" | \"value\"> & { options: readonly IqujiSelectOption<Value>[]; groups?: readonly IqujiSelectOptionGroup<Value>[]; value?: Value | null; defaultValue?: Value | null; onValueChange?: (value: Value | null) => void; placeholder?: ReactNode; disabled?: boolean; invalid?: boolean; required?: boolean; compact?: boolean; iconStart?: ReactNode; triggerPresentation?: IqujiSelectTriggerPresentation; name?: string; autoComplete?: string; ref?: Ref<HTMLButtonElement>; };",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSelectTriggerPresentation",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiSelectTriggerPresentation = \"value\" | \"icon-only\";",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsActionRow",
+      "kind": "value",
+      "category": "settings-rows",
+      "sourcePath": "component/src/settings-rows.tsx",
+      "signature": "({ label, description, value, action, disabled, align, className, valueClassName, controlClassName, }: IqujiSettingsActionRowProps) => JSX.Element",
+      "dependencies": [
+        "./forms.js",
+        "./utils.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsActionRowProps",
+      "kind": "type",
+      "category": "settings-rows",
+      "sourcePath": "component/src/settings-rows.tsx",
+      "signature": "export type IqujiSettingsActionRowProps = { label: ReactNode; description?: ReactNode; value?: ReactNode; action?: ReactNode; disabled?: boolean | undefined; align?: \"center\" | \"start\" | undefined; className?: string | undefined; valueClassName?: string | undefined; controlClassName?: string | undefined; };",
+      "dependencies": [
+        "./forms.js",
+        "./utils.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsContent",
+      "kind": "value",
+      "category": "settings-layout",
+      "sourcePath": "component/src/settings-layout.tsx",
+      "signature": "({ actions, children, className, description, title, titleId, ...sectionProps }: IqujiSettingsContentProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsContentProps",
+      "kind": "type",
+      "category": "settings-layout",
+      "sourcePath": "component/src/settings-layout.tsx",
+      "signature": "export type IqujiSettingsContentProps = Omit<HTMLAttributes<HTMLElement>, \"children\" | \"title\"> & { title: ReactNode; titleId?: string | undefined; description?: ReactNode; actions?: ReactNode; children?: ReactNode; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsLayout",
+      "kind": "value",
+      "category": "settings-layout",
+      "sourcePath": "component/src/settings-layout.tsx",
+      "signature": "({ navigation, children, className, navigationClassName, contentClassName, ...divProps }: IqujiSettingsLayoutProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsLayoutProps",
+      "kind": "type",
+      "category": "settings-layout",
+      "sourcePath": "component/src/settings-layout.tsx",
+      "signature": "export type IqujiSettingsLayoutProps = Omit<HTMLAttributes<HTMLDivElement>, \"children\"> & { navigation: ReactNode; children: ReactNode; navigationClassName?: string | undefined; contentClassName?: string | undefined; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsNav",
+      "kind": "value",
+      "category": "settings-nav",
+      "sourcePath": "component/src/settings-nav.tsx",
+      "signature": "({ label, groups, header, search, emptyLabel, className, }: IqujiSettingsNavProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsNavGroup",
+      "kind": "type",
+      "category": "settings-nav",
+      "sourcePath": "component/src/settings-nav.tsx",
+      "signature": "export type IqujiSettingsNavGroup = { key: string; label?: ReactNode; items: readonly IqujiSettingsNavItem[]; };",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsNavItem",
+      "kind": "type",
+      "category": "settings-nav",
+      "sourcePath": "component/src/settings-nav.tsx",
+      "signature": "export type IqujiSettingsNavItem = { key: string; label: ReactNode; icon?: ReactNode; active?: boolean; disabled?: boolean; href?: string; onSelect?: (() => void) | undefined; trailing?: ReactNode; };",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsNavProps",
+      "kind": "type",
+      "category": "settings-nav",
+      "sourcePath": "component/src/settings-nav.tsx",
+      "signature": "export type IqujiSettingsNavProps = { label: string; groups: readonly IqujiSettingsNavGroup[]; header?: ReactNode; search?: IqujiSettingsNavSearch; emptyLabel?: ReactNode; className?: string | undefined; };",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsNavSearch",
+      "kind": "type",
+      "category": "settings-nav",
+      "sourcePath": "component/src/settings-nav.tsx",
+      "signature": "export type IqujiSettingsNavSearch = { label: string; placeholder?: string; value: string; onChange: (value: string) => void; };",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsRow",
+      "kind": "value",
+      "category": "settings-rows",
+      "sourcePath": "component/src/settings-rows.tsx",
+      "signature": "({ label, description, control, htmlFor, labelId, descriptionId, align, disabled, className, labelClassName, controlClassName, }: IqujiSettingsRowProps) => JSX.Element",
+      "dependencies": [
+        "./forms.js",
+        "./utils.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsRowProps",
+      "kind": "type",
+      "category": "settings-rows",
+      "sourcePath": "component/src/settings-rows.tsx",
+      "signature": "export type IqujiSettingsRowProps = { label: ReactNode; description?: ReactNode; control: ReactNode; htmlFor?: string | undefined; labelId?: string | undefined; descriptionId?: string | undefined; align?: \"center\" | \"start\" | undefined; disabled?: boolean | undefined; className?: string | undefined; labelClassName?: string | undefined; controlClassName?: string | undefined; };",
+      "dependencies": [
+        "./forms.js",
+        "./utils.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsSection",
+      "kind": "value",
+      "category": "settings-layout",
+      "sourcePath": "component/src/settings-layout.tsx",
+      "signature": "({ actions, children, className, description, title, titleId, ...sectionProps }: IqujiSettingsSectionProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsSectionProps",
+      "kind": "type",
+      "category": "settings-layout",
+      "sourcePath": "component/src/settings-layout.tsx",
+      "signature": "export type IqujiSettingsSectionProps = Omit<HTMLAttributes<HTMLElement>, \"children\" | \"title\"> & { title: ReactNode; titleId?: string | undefined; description?: ReactNode; actions?: ReactNode; children?: ReactNode; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsSelectRow",
+      "kind": "value",
+      "category": "settings-rows",
+      "sourcePath": "component/src/settings-rows.tsx",
+      "signature": "<Value>({ label, description, options, groups, value, defaultValue, onValueChange, placeholder, disabled, invalid, required, compact, name, id, align, className, labelClassName, controlClassName, }: IqujiSettingsSelectRowProps<Value>) => JSX.Element",
+      "dependencies": [
+        "./forms.js",
+        "./utils.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsSelectRowProps",
+      "kind": "type",
+      "category": "settings-rows",
+      "sourcePath": "component/src/settings-rows.tsx",
+      "signature": "export type IqujiSettingsSelectRowProps<Value> = { label: ReactNode; description?: ReactNode; options: readonly IqujiSelectOption<Value>[]; groups?: readonly IqujiSelectOptionGroup<Value>[] | undefined; value?: Value | null | undefined; defaultValue?: Value | null | undefined; onValueChange?: ((value: Value | null) => void) | undefined; placeholder?: ReactNode; disabled?: boolean | undefined; invalid?: boolean | undefined; required?: boolean | undefined; compact?: boolean | undefined; name?: string | undefined; id?: string | undefined; align?: \"center\" | \"start\" | undefined; className?: string | undefined; labelClassName?: string | undefined; controlClassName?: string | undefined; };",
+      "dependencies": [
+        "./forms.js",
+        "./utils.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsSwitchRow",
+      "kind": "value",
+      "category": "settings-rows",
+      "sourcePath": "component/src/settings-rows.tsx",
+      "signature": "({ className, ...props }: IqujiSettingsSwitchRowProps) => JSX.Element",
+      "dependencies": [
+        "./forms.js",
+        "./utils.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSettingsSwitchRowProps",
+      "kind": "type",
+      "category": "settings-rows",
+      "sourcePath": "component/src/settings-rows.tsx",
+      "signature": "export type IqujiSettingsSwitchRowProps = Omit<IqujiSwitchProps, \"className\"> & { className?: string | undefined; };",
+      "dependencies": [
+        "./forms.js",
+        "./utils.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSkeleton",
+      "kind": "value",
+      "category": "feedback",
+      "sourcePath": "component/src/feedback.tsx",
+      "signature": "({ className, height, shape, style, width, ...spanProps }: IqujiSkeletonProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSkeletonProps",
+      "kind": "type",
+      "category": "feedback",
+      "sourcePath": "component/src/feedback.tsx",
+      "signature": "export type IqujiSkeletonProps = HTMLAttributes<HTMLSpanElement> & { height?: number | string; width?: number | string; shape?: \"line\" | \"block\" | \"circle\"; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSwitch",
+      "kind": "value",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "({ className, ...props }: IqujiSwitchProps) => JSX.Element",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiSwitchProps",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiSwitchProps = ChoiceProps;",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTab",
+      "kind": "type",
+      "category": "navigation",
+      "sourcePath": "component/src/navigation.tsx",
+      "signature": "export type IqujiTab<Value extends string> = { label: ReactNode; value: Value; disabled?: boolean; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTableFrame",
+      "kind": "value",
+      "category": "layout",
+      "sourcePath": "component/src/layout.tsx",
+      "signature": "({ busy, children, className, label, toolbar, ...divProps }: IqujiTableFrameProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTableFrameProps",
+      "kind": "type",
+      "category": "layout",
+      "sourcePath": "component/src/layout.tsx",
+      "signature": "export type IqujiTableFrameProps = HTMLAttributes<HTMLDivElement> & { label: string; busy?: boolean; toolbar?: ReactNode; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTabs",
+      "kind": "value",
+      "category": "navigation",
+      "sourcePath": "component/src/navigation.tsx",
+      "signature": "<Value extends string>({ id, className, label, onChange, panelId, tabs, value, variant, }: IqujiTabsProps<Value>) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTabsProps",
+      "kind": "type",
+      "category": "navigation",
+      "sourcePath": "component/src/navigation.tsx",
+      "signature": "export type IqujiTabsProps<Value extends string> = { id?: string; label: string; tabs: readonly IqujiTab<Value>[]; value: Value; onChange: (value: Value) => void; className?: string; panelId?: string; variant?: \"underline\" | \"segmented\"; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTag",
+      "kind": "value",
+      "category": "tag",
+      "sourcePath": "component/src/tag.tsx",
+      "signature": "React.ForwardRefExoticComponent<Omit<HTMLAttributes<HTMLElement>, \"onChange\" | \"onClick\"> & { tone?: IqujiTone | undefined; variant?: IqujiTagVariant | undefined; size?: IqujiTagSize | undefined; selected?: boolean | undefined; interactive?: boolean | undefined; disabled?: boolean | undefined; iconStart?: ReactNode; iconEnd?: ReactNode; type?: ButtonHTMLAttributes<HTMLButtonElement>[\"type\"] | undefined; onClick?: MouseEventHandler<HTMLElement> | undefined; onSelectedChange?: ((selected: boolean) => void) | undefined; } & React.RefAttributes<HTMLElement>>",
+      "dependencies": [
+        "./feedback.js",
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTagProps",
+      "kind": "type",
+      "category": "tag",
+      "sourcePath": "component/src/tag.tsx",
+      "signature": "export type IqujiTagProps = Omit<HTMLAttributes<HTMLElement>, \"onChange\" | \"onClick\"> & { tone?: IqujiTone | undefined; variant?: IqujiTagVariant | undefined; size?: IqujiTagSize | undefined; selected?: boolean | undefined; interactive?: boolean | undefined; disabled?: boolean | undefined; iconStart?: ReactNode; iconEnd?: ReactNode; type?: ButtonHTMLAttributes<HTMLButtonElement>[\"type\"] | undefined; onClick?: MouseEventHandler<HTMLElement> | undefined; onSelectedChange?: ((selected: boolean) => void) | undefined; };",
+      "dependencies": [
+        "./feedback.js",
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTagSize",
+      "kind": "type",
+      "category": "tag",
+      "sourcePath": "component/src/tag.tsx",
+      "signature": "export type IqujiTagSize = \"sm\" | \"md\";",
+      "dependencies": [
+        "./feedback.js",
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTagVariant",
+      "kind": "type",
+      "category": "tag",
+      "sourcePath": "component/src/tag.tsx",
+      "signature": "export type IqujiTagVariant = \"subtle\" | \"outline\";",
+      "dependencies": [
+        "./feedback.js",
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTextarea",
+      "kind": "value",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "React.ForwardRefExoticComponent<IqujiTextareaProps & React.RefAttributes<HTMLTextAreaElement>>",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTextareaProps",
+      "kind": "type",
+      "category": "forms",
+      "sourcePath": "component/src/forms.tsx",
+      "signature": "export type IqujiTextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>;",
+      "dependencies": [
+        "./overlay-scope.js",
+        "./utils.js",
+        "@base-ui/react/select",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTimeline",
+      "kind": "value",
+      "category": "timeline",
+      "sourcePath": "component/src/timeline.tsx",
+      "signature": "({ className, emptyLabel, items, label, ...sectionProps }: IqujiTimelineProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTimelineItem",
+      "kind": "type",
+      "category": "timeline",
+      "sourcePath": "component/src/timeline.tsx",
+      "signature": "export type IqujiTimelineItem = { id: string; title: ReactNode; description?: ReactNode; timestamp?: ReactNode; tone?: IqujiTimelineTone; icon?: ReactNode; status?: ReactNode; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTimelineProps",
+      "kind": "type",
+      "category": "timeline",
+      "sourcePath": "component/src/timeline.tsx",
+      "signature": "export type IqujiTimelineProps = Omit<HTMLAttributes<HTMLElement>, \"children\"> & { label: string; items: readonly IqujiTimelineItem[]; emptyLabel?: string; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTimelineTone",
+      "kind": "type",
+      "category": "timeline",
+      "sourcePath": "component/src/timeline.tsx",
+      "signature": "export type IqujiTimelineTone = \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\";",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTitleBarActions",
+      "kind": "value",
+      "category": "titlebar-action-tooltip",
+      "sourcePath": "component/src/titlebar-action-tooltip.tsx",
+      "signature": "({ children }: { children: ReactNode; }) => JSX.Element",
+      "dependencies": [
+        "@base-ui/react/tooltip",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTone",
+      "kind": "type",
+      "category": "feedback",
+      "sourcePath": "component/src/feedback.tsx",
+      "signature": "export type IqujiTone = \"neutral\" | \"info\" | \"success\" | \"warning\" | \"danger\";",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTooltip",
+      "kind": "value",
+      "category": "tooltip",
+      "sourcePath": "component/src/tooltip.tsx",
+      "signature": "({ children, className, content, placement, }: IqujiTooltipProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTooltipProps",
+      "kind": "type",
+      "category": "tooltip",
+      "sourcePath": "component/src/tooltip.tsx",
+      "signature": "export type IqujiTooltipProps = { children: ReactElement<TooltipTriggerProps>; content: ReactNode; className?: string; placement?: \"top\" | \"right\" | \"bottom\" | \"left\"; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTour",
+      "kind": "value",
+      "category": "tour",
+      "sourcePath": "component/src/tour.tsx",
+      "signature": "({ open, step, progress, actions, closeLabel, onClose, }: IqujiTourProps) => JSX.Element | null",
+      "dependencies": [
+        "./index.js",
+        "./overlay-layer.js",
+        "./overlay-scope.js",
+        "./tour-target.js",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTourProps",
+      "kind": "type",
+      "category": "tour",
+      "sourcePath": "component/src/tour.tsx",
+      "signature": "export type IqujiTourProps = { open: boolean; step: IqujiTourStep; progress?: ReactNode; actions?: ReactNode; closeLabel: string; onClose: () => void; };",
+      "dependencies": [
+        "./index.js",
+        "./overlay-layer.js",
+        "./overlay-scope.js",
+        "./tour-target.js",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTourStep",
+      "kind": "type",
+      "category": "tour",
+      "sourcePath": "component/src/tour.tsx",
+      "signature": "export type IqujiTourStep = { id: string; target: () => HTMLElement | null; title: ReactNode; description: ReactNode; placement?: \"top\" | \"right\" | \"bottom\" | \"left\"; };",
+      "dependencies": [
+        "./index.js",
+        "./overlay-layer.js",
+        "./overlay-scope.js",
+        "./tour-target.js",
+        "@base-ui/react/popover",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiWorkbenchDisplayMode",
+      "kind": "type",
+      "category": "workbench",
+      "sourcePath": "component/src/workbench.tsx",
+      "signature": "export type IqujiWorkbenchDisplayMode = \"split\" | \"fullscreen-center\" | \"fullscreen-right\";",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiWorkbenchGeometry",
+      "kind": "type",
+      "category": "workbench",
+      "sourcePath": "component/src/workbench.tsx",
+      "signature": "export type IqujiWorkbenchGeometry = { leftWidth: number; centerWidth: number; rightWidth: number; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiWorkbenchLayout",
+      "kind": "value",
+      "category": "workbench",
+      "sourcePath": "component/src/workbench.tsx",
+      "signature": "({ left, center, right, leftWidth, defaultLeftWidth, onLeftWidthChange, leftMinWidth, leftMaxWidth, leftCollapsed, rightWidth, defaultRightWidth, onRightWidthChange, rightMinWidth, rightMaxWidth, rightCollapsed, centerMinWidth, surfaceMode, displayMode, onLayoutChange, leftResizeLabel, rightResizeLabel, className, leftClassName, centerClassName, rightClassName, workspaceClassName, }: IqujiWorkbenchLayoutProps) => JSX.Element",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiWorkbenchLayoutProps",
+      "kind": "type",
+      "category": "workbench",
+      "sourcePath": "component/src/workbench.tsx",
+      "signature": "export type IqujiWorkbenchLayoutProps = { left?: ReactNode; center: ReactNode; right?: ReactNode; leftWidth?: number | undefined; defaultLeftWidth?: number | undefined; onLeftWidthChange?: ((width: number) => void) | undefined; leftMinWidth?: number | undefined; leftMaxWidth?: number | undefined; leftCollapsed?: boolean | undefined; rightWidth?: number | undefined; defaultRightWidth?: number | undefined; onRightWidthChange?: ((width: number) => void) | undefined; rightMinWidth?: number | undefined; rightMaxWidth?: number | undefined; rightCollapsed?: boolean | undefined; centerMinWidth?: number | undefined; surfaceMode?: IqujiWorkbenchSurfaceMode | undefined; displayMode?: IqujiWorkbenchDisplayMode | undefined; onLayoutChange?: ((geometry: IqujiWorkbenchGeometry) => void) | undefined; leftResizeLabel?: string | undefined; rightResizeLabel?: string | undefined; className?: string | undefined; leftClassName?: string | undefined; centerClassName?: string | undefined; rightClassName?: string | undefined; workspaceClassName?: string | undefined; };",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiWorkbenchSurfaceMode",
+      "kind": "type",
+      "category": "workbench",
+      "sourcePath": "component/src/workbench.tsx",
+      "signature": "export type IqujiWorkbenchSurfaceMode = \"flat\" | \"split-card\";",
+      "dependencies": [
+        "./utils.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "StatusBadge",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "({ tone, className, ...props }: StatusBadgeProps) => JSX.Element",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "StatusBadgeProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "component/src/index.tsx",
+      "signature": "export type StatusBadgeProps = HTMLAttributes<HTMLSpanElement> & { tone?: \"neutral\" | \"positive\" | \"warning\" | \"critical\"; };",
+      "dependencies": [
+        "./titlebar-action-tooltip.js",
+        "react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "formatCalendarDate",
+      "kind": "value",
+      "category": "calendar",
+      "sourcePath": "component/src/calendar.tsx",
+      "signature": "export function formatCalendarDate(date: Date): string",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "normalizeIqujiColor",
+      "kind": "value",
+      "category": "color-picker",
+      "sourcePath": "component/src/color-picker.tsx",
+      "signature": "(value: string) => string | null",
+      "dependencies": [
+        "./floating.js",
+        "./index.js",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "parseCalendarDate",
+      "kind": "value",
+      "category": "calendar",
+      "sourcePath": "component/src/calendar.tsx",
+      "signature": "export function parseCalendarDate(str?: string | null): Date | null",
+      "dependencies": [
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "parseLogLine",
+      "kind": "value",
+      "category": "log-viewer",
+      "sourcePath": "component/src/log-viewer.tsx",
+      "signature": "export function parseLogLine(raw: string, index: number): IqujiLogEntry",
+      "dependencies": [
+        "./floating.js",
+        "./log-viewer-messages.js",
+        "./utils.js",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "useIqujiNotification",
+      "kind": "value",
+      "category": "notification",
+      "sourcePath": "component/src/notification.tsx",
+      "signature": "export function useIqujiNotification(): IqujiNotificationApi",
+      "dependencies": [
+        "./feedback.js",
+        "./index.js",
+        "./overlay-layer.js",
+        "@base-ui/react/toast",
+        "@iquji-community/web-icons",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "useIqujiOverlayContainer",
+      "kind": "value",
+      "category": "overlay-scope",
+      "sourcePath": "component/src/overlay-scope.tsx",
+      "signature": "() => IqujiOverlayContainer | undefined",
+      "dependencies": [
+        "react"
+      ]
+    }
+  ],
+  "editor": [
+    {
+      "entry": ".",
+      "name": "EDITOR_ALIGNMENT_TOOLS",
+      "kind": "value",
+      "category": "rich-text-toolbar",
+      "sourcePath": "editor/src/rich-text-toolbar.tsx",
+      "signature": "{ readonly left: \"alignLeft\"; readonly center: \"alignCenter\"; readonly right: \"alignRight\"; readonly justify: \"alignJustify\"; }",
+      "dependencies": [
+        "./editor-format-icon.js",
+        "@iquji-community/web-component",
+        "@tiptap/core",
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "EDITOR_HIGHLIGHT_COLORS",
+      "kind": "value",
+      "category": "colors",
+      "sourcePath": "editor/src/colors.ts",
+      "signature": "readonly [\"yellow\", \"green\", \"blue\", \"purple\", \"pink\"]",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "EDITOR_HIGHLIGHT_PALETTE",
+      "kind": "value",
+      "category": "colors",
+      "sourcePath": "editor/src/colors.ts",
+      "signature": "Record<\"yellow\" | \"green\" | \"blue\" | \"purple\" | \"pink\", `#${string}`>",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "EDITOR_TEXT_PALETTE",
+      "kind": "value",
+      "category": "colors",
+      "sourcePath": "editor/src/colors.ts",
+      "signature": "readonly [\"#171717\", \"#525252\", \"#b91c1c\", \"#c2410c\", \"#a16207\", \"#15803d\", \"#0e7490\", \"#1d4ed8\", \"#7e22ce\", \"#be185d\"]",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "EditorColor",
+      "kind": "type",
+      "category": "colors",
+      "sourcePath": "editor/src/colors.ts",
+      "signature": "export type EditorColor = `#${string}`;",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "EditorHighlight",
+      "kind": "value",
+      "category": "rich-text-colors",
+      "sourcePath": "editor/src/rich-text-colors.ts",
+      "signature": "Mark<any, any>",
+      "dependencies": [
+        "./colors.js",
+        "@tiptap/core",
+        "@tiptap/pm/state"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "EditorHighlightColor",
+      "kind": "type",
+      "category": "colors",
+      "sourcePath": "editor/src/colors.ts",
+      "signature": "export type EditorHighlightColor = EditorHighlightPreset | EditorColor;",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "EditorHighlightPreset",
+      "kind": "type",
+      "category": "colors",
+      "sourcePath": "editor/src/colors.ts",
+      "signature": "export type EditorHighlightPreset = (typeof EDITOR_HIGHLIGHT_COLORS)[number];",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "EditorTextColor",
+      "kind": "value",
+      "category": "rich-text-colors",
+      "sourcePath": "editor/src/rich-text-colors.ts",
+      "signature": "Mark<any, any>",
+      "dependencies": [
+        "./colors.js",
+        "@tiptap/core",
+        "@tiptap/pm/state"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "EditorToolbarSlots",
+      "kind": "type",
+      "category": "rich-text-toolbar",
+      "sourcePath": "editor/src/rich-text-toolbar.tsx",
+      "signature": "export type EditorToolbarSlots = { marks?: ReactNode; history?: ReactNode; paragraph?: ReactNode; spacing?: ReactNode; insert?: ReactNode; };",
+      "dependencies": [
+        "./editor-format-icon.js",
+        "@iquji-community/web-component",
+        "@tiptap/core",
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IQUJI_EDITOR_PRESETS",
+      "kind": "value",
+      "category": "presets",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "readonly [\"richText\", \"markdown\", \"json\", \"yaml\", \"toml\", \"shell\", \"text\"]",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IQUJI_FORMATTABLE_PRESETS",
+      "kind": "value",
+      "category": "presets",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "readonly [\"json\", \"yaml\"]",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEditorColorControl",
+      "kind": "value",
+      "category": "editor-color-control",
+      "sourcePath": "editor/src/editor-color-control.tsx",
+      "signature": "({ editor, kind, disabled, selectionOnly, trigger, labels, colorLabel, }: IqujiEditorColorControlProps) => JSX.Element",
+      "dependencies": [
+        "./colors.js",
+        "@iquji-community/web-component",
+        "@tiptap/core",
+        "@tiptap/pm/state",
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEditorColorControlProps",
+      "kind": "type",
+      "category": "editor-color-control",
+      "sourcePath": "editor/src/editor-color-control.tsx",
+      "signature": "export interface IqujiEditorColorControlProps { editor: Editor | null; kind: \"highlight\" | \"textColor\"; disabled?: boolean | undefined; selectionOnly?: boolean | undefined; trigger?: ReactElement | undefined; labels: Pick<IqujiColorPickerProps, \"label\" | \"defaultLabel\" | \"customLabel\" | \"hexLabel\" | \"applyLabel\" | \"cancelLabel\">; colorLabel(value: string): string; }",
+      "dependencies": [
+        "./colors.js",
+        "@iquji-community/web-component",
+        "@tiptap/core",
+        "@tiptap/pm/state",
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEditorLayout",
+      "kind": "value",
+      "category": "editor-layout",
+      "sourcePath": "editor/src/editor-layout.tsx",
+      "signature": "({ toolbar, footer, children, className, ...props }: IqujiEditorLayoutProps) => JSX.Element",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEditorLayoutProps",
+      "kind": "type",
+      "category": "editor-layout",
+      "sourcePath": "editor/src/editor-layout.tsx",
+      "signature": "export interface IqujiEditorLayoutProps extends HTMLAttributes<HTMLDivElement> { toolbar?: ReactNode; footer?: ReactNode; children: ReactNode; }",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEditorPreset",
+      "kind": "type",
+      "category": "presets",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export type IqujiEditorPreset = \"richText\" | IqujiTextPreset;",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEditorViewport",
+      "kind": "value",
+      "category": "editor-viewport",
+      "sourcePath": "editor/src/editor-viewport.tsx",
+      "signature": "({ toolbar, overlay, footer, zoom, scrollRef, onBodyInteract, classes, children, className, ...props }: IqujiEditorViewportProps) => JSX.Element",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiEditorViewportProps",
+      "kind": "type",
+      "category": "editor-viewport",
+      "sourcePath": "editor/src/editor-viewport.tsx",
+      "signature": "export interface IqujiEditorViewportProps extends HTMLAttributes<HTMLDivElement> { toolbar?: ReactNode; overlay?: ReactNode; footer?: ReactNode; zoom?: number; scrollRef?: Ref<HTMLDivElement>; onBodyInteract?(target: EventTarget): void; classes?: Partial<Record<\"workspace\" | \"viewport\" | \"scroll\" | \"page\" | \"footer\", string>>; }",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiRichTextAssembly",
+      "kind": "type",
+      "category": "rich-text-editor",
+      "sourcePath": "editor/src/rich-text-editor.tsx",
+      "signature": "export interface IqujiRichTextAssembly { extensions: Extensions; serialize?(content: JSONContent): JSONContent; }",
+      "dependencies": [
+        "./editor-layout.js",
+        "./rich-text-content.js",
+        "@tiptap/core",
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiRichTextContent",
+      "kind": "value",
+      "category": "rich-text-content",
+      "sourcePath": "editor/src/rich-text-content.tsx",
+      "signature": "(props: Omit<EditorContentProps, \"ref\">) => JSX.Element",
+      "dependencies": [
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiRichTextEditor",
+      "kind": "value",
+      "category": "rich-text-editor",
+      "sourcePath": "editor/src/rich-text-editor.tsx",
+      "signature": "(props: IqujiRichTextEditorProps) => JSX.Element",
+      "dependencies": [
+        "./editor-layout.js",
+        "./rich-text-content.js",
+        "@tiptap/core",
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiRichTextEditorProps",
+      "kind": "type",
+      "category": "rich-text-editor",
+      "sourcePath": "editor/src/rich-text-editor.tsx",
+      "signature": "export interface IqujiRichTextEditorProps { assembly: IqujiRichTextAssembly; value: JSONContent; onChange(value: JSONContent): void; readOnly?: boolean; ariaLabel: string; toolbar?: ReactNode | ((editor: Editor | null) => ReactNode); footer?: ReactNode; onReady?(editor: Editor | null): void; }",
+      "dependencies": [
+        "./editor-layout.js",
+        "./rich-text-content.js",
+        "@tiptap/core",
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiRichTextOptions",
+      "kind": "type",
+      "category": "rich-text-editor",
+      "sourcePath": "editor/src/rich-text-editor.tsx",
+      "signature": "export type IqujiRichTextOptions = UseEditorOptions & { assembly: IqujiRichTextAssembly; };",
+      "dependencies": [
+        "./editor-layout.js",
+        "./rich-text-content.js",
+        "@tiptap/core",
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiRichTextToolbar",
+      "kind": "value",
+      "category": "rich-text-toolbar",
+      "sourcePath": "editor/src/rich-text-toolbar.tsx",
+      "signature": "({ editor, disabled, t, zoom, onZoom, actions, tools, slots, canClear, onClear, insertAvailable, className, }: IqujiRichTextToolbarProps) => JSX.Element | null",
+      "dependencies": [
+        "./editor-format-icon.js",
+        "@iquji-community/web-component",
+        "@tiptap/core",
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiRichTextToolbarProps",
+      "kind": "type",
+      "category": "rich-text-toolbar",
+      "sourcePath": "editor/src/rich-text-toolbar.tsx",
+      "signature": "export interface IqujiRichTextToolbarProps { editor: Editor | null; tools: readonly string[]; slots?: EditorToolbarSlots; canClear?: boolean; onClear?: () => void; insertAvailable?: boolean; className?: string; disabled?: boolean; t: (key: string) => string; zoom: number; onZoom: (zoom: number) => void; actions?: ReactNode; }",
+      "dependencies": [
+        "./editor-format-icon.js",
+        "@iquji-community/web-component",
+        "@tiptap/core",
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTextEditor",
+      "kind": "value",
+      "category": "text-editor",
+      "sourcePath": "editor/src/text-editor.tsx",
+      "signature": "(props: IqujiTextEditorProps) => JSX.Element",
+      "dependencies": [
+        "./editor-layout.js",
+        "./markdown.js",
+        "./presets.js",
+        "@codemirror/commands",
+        "@codemirror/language",
+        "@codemirror/lint",
+        "@codemirror/search",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@iquji-community/web-component",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTextEditorProps",
+      "kind": "type",
+      "category": "text-editor",
+      "sourcePath": "editor/src/text-editor.tsx",
+      "signature": "export interface IqujiTextEditorProps { preset: IqujiTextPreset; value: string; onChange(value: string): void; ariaLabel: string; labels: { edit: string; preview: string; format: string; invalid: string; }; documentKey?: string | undefined; readOnly?: boolean | undefined; footer?: ReactNode; className?: string | undefined; onSelectionChange?(selection: IqujiTextSelection): void; onReady?(view: EditorView | null): void; }",
+      "dependencies": [
+        "./editor-layout.js",
+        "./markdown.js",
+        "./presets.js",
+        "@codemirror/commands",
+        "@codemirror/language",
+        "@codemirror/lint",
+        "@codemirror/search",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@iquji-community/web-component",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTextPreset",
+      "kind": "type",
+      "category": "presets",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export type IqujiTextPreset = \"markdown\" | \"json\" | \"yaml\" | \"toml\" | \"shell\" | \"text\";",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTextSelection",
+      "kind": "type",
+      "category": "text-editor",
+      "sourcePath": "editor/src/text-editor.tsx",
+      "signature": "export type IqujiTextSelection = { from: number; to: number; text: string; document: string; };",
+      "dependencies": [
+        "./editor-layout.js",
+        "./markdown.js",
+        "./presets.js",
+        "@codemirror/commands",
+        "@codemirror/language",
+        "@codemirror/lint",
+        "@codemirror/search",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@iquji-community/web-component",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "createRichTextPreset",
+      "kind": "value",
+      "category": "rich-text-preset",
+      "sourcePath": "editor/src/rich-text-preset.ts",
+      "signature": "export function createRichTextPreset( extensions: Extensions = [], ): IqujiRichTextAssembly",
+      "dependencies": [
+        "./rich-text-colors.js",
+        "./rich-text-editor.js",
+        "@tiptap/core",
+        "@tiptap/extension-text-align",
+        "@tiptap/extension-underline",
+        "@tiptap/starter-kit"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "editorHighlightCss",
+      "kind": "value",
+      "category": "colors",
+      "sourcePath": "editor/src/colors.ts",
+      "signature": "(value: EditorHighlightColor) => string",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "formatEditorText",
+      "kind": "value",
+      "category": "presets",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export function formatEditorText( preset: IqujiTextPreset, value: string, ): string",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "isEditorColor",
+      "kind": "value",
+      "category": "colors",
+      "sourcePath": "editor/src/colors.ts",
+      "signature": "(value: unknown) => value is EditorColor",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "isEditorHighlightColor",
+      "kind": "value",
+      "category": "colors",
+      "sourcePath": "editor/src/colors.ts",
+      "signature": "(value: unknown) => value is EditorHighlightColor",
+      "dependencies": []
+    },
+    {
+      "entry": ".",
+      "name": "isFormattablePreset",
+      "kind": "value",
+      "category": "presets",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export function isFormattablePreset(preset: IqujiTextPreset): boolean",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "renderEditorMarkdown",
+      "kind": "value",
+      "category": "markdown",
+      "sourcePath": "editor/src/markdown.ts",
+      "signature": "export function renderEditorMarkdown(value: string): string",
+      "dependencies": [
+        "dompurify",
+        "marked"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "textPresetExtensions",
+      "kind": "value",
+      "category": "presets",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export function textPresetExtensions(preset: IqujiTextPreset): Extension[]",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "tomlDiagnostics",
+      "kind": "value",
+      "category": "presets",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export function tomlDiagnostics(value: string): Diagnostic[]",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "useIqujiRichTextEditor",
+      "kind": "value",
+      "category": "rich-text-editor",
+      "sourcePath": "editor/src/rich-text-editor.tsx",
+      "signature": "({ assembly, ...options }: IqujiRichTextOptions) => Editor | null",
+      "dependencies": [
+        "./editor-layout.js",
+        "./rich-text-content.js",
+        "@tiptap/core",
+        "@tiptap/react",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "yamlDiagnostics",
+      "kind": "value",
+      "category": "presets",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export function yamlDiagnostics(value: string): Diagnostic[]",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "IQUJI_EDITOR_PRESETS",
+      "kind": "value",
+      "category": "text",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "readonly [\"richText\", \"markdown\", \"json\", \"yaml\", \"toml\", \"shell\", \"text\"]",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "IQUJI_FORMATTABLE_PRESETS",
+      "kind": "value",
+      "category": "text",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "readonly [\"json\", \"yaml\"]",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "IqujiEditorLayout",
+      "kind": "value",
+      "category": "text",
+      "sourcePath": "editor/src/editor-layout.tsx",
+      "signature": "({ toolbar, footer, children, className, ...props }: IqujiEditorLayoutProps) => JSX.Element",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "IqujiEditorLayoutProps",
+      "kind": "type",
+      "category": "text",
+      "sourcePath": "editor/src/editor-layout.tsx",
+      "signature": "export interface IqujiEditorLayoutProps extends HTMLAttributes<HTMLDivElement> { toolbar?: ReactNode; footer?: ReactNode; children: ReactNode; }",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "IqujiEditorPreset",
+      "kind": "type",
+      "category": "text",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export type IqujiEditorPreset = \"richText\" | IqujiTextPreset;",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "IqujiEditorViewport",
+      "kind": "value",
+      "category": "text",
+      "sourcePath": "editor/src/editor-viewport.tsx",
+      "signature": "({ toolbar, overlay, footer, zoom, scrollRef, onBodyInteract, classes, children, className, ...props }: IqujiEditorViewportProps) => JSX.Element",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "IqujiEditorViewportProps",
+      "kind": "type",
+      "category": "text",
+      "sourcePath": "editor/src/editor-viewport.tsx",
+      "signature": "export interface IqujiEditorViewportProps extends HTMLAttributes<HTMLDivElement> { toolbar?: ReactNode; overlay?: ReactNode; footer?: ReactNode; zoom?: number; scrollRef?: Ref<HTMLDivElement>; onBodyInteract?(target: EventTarget): void; classes?: Partial<Record<\"workspace\" | \"viewport\" | \"scroll\" | \"page\" | \"footer\", string>>; }",
+      "dependencies": [
+        "react"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "IqujiTextEditor",
+      "kind": "value",
+      "category": "text",
+      "sourcePath": "editor/src/text-editor.tsx",
+      "signature": "(props: IqujiTextEditorProps) => JSX.Element",
+      "dependencies": [
+        "./editor-layout.js",
+        "./markdown.js",
+        "./presets.js",
+        "@codemirror/commands",
+        "@codemirror/language",
+        "@codemirror/lint",
+        "@codemirror/search",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@iquji-community/web-component",
+        "react"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "IqujiTextEditorProps",
+      "kind": "type",
+      "category": "text",
+      "sourcePath": "editor/src/text-editor.tsx",
+      "signature": "export interface IqujiTextEditorProps { preset: IqujiTextPreset; value: string; onChange(value: string): void; ariaLabel: string; labels: { edit: string; preview: string; format: string; invalid: string; }; documentKey?: string | undefined; readOnly?: boolean | undefined; footer?: ReactNode; className?: string | undefined; onSelectionChange?(selection: IqujiTextSelection): void; onReady?(view: EditorView | null): void; }",
+      "dependencies": [
+        "./editor-layout.js",
+        "./markdown.js",
+        "./presets.js",
+        "@codemirror/commands",
+        "@codemirror/language",
+        "@codemirror/lint",
+        "@codemirror/search",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@iquji-community/web-component",
+        "react"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "IqujiTextPreset",
+      "kind": "type",
+      "category": "text",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export type IqujiTextPreset = \"markdown\" | \"json\" | \"yaml\" | \"toml\" | \"shell\" | \"text\";",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "IqujiTextSelection",
+      "kind": "type",
+      "category": "text",
+      "sourcePath": "editor/src/text-editor.tsx",
+      "signature": "export type IqujiTextSelection = { from: number; to: number; text: string; document: string; };",
+      "dependencies": [
+        "./editor-layout.js",
+        "./markdown.js",
+        "./presets.js",
+        "@codemirror/commands",
+        "@codemirror/language",
+        "@codemirror/lint",
+        "@codemirror/search",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@iquji-community/web-component",
+        "react"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "formatEditorText",
+      "kind": "value",
+      "category": "text",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export function formatEditorText( preset: IqujiTextPreset, value: string, ): string",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "isFormattablePreset",
+      "kind": "value",
+      "category": "text",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export function isFormattablePreset(preset: IqujiTextPreset): boolean",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "textPresetExtensions",
+      "kind": "value",
+      "category": "text",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export function textPresetExtensions(preset: IqujiTextPreset): Extension[]",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "tomlDiagnostics",
+      "kind": "value",
+      "category": "text",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export function tomlDiagnostics(value: string): Diagnostic[]",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    },
+    {
+      "entry": "./text",
+      "name": "yamlDiagnostics",
+      "kind": "value",
+      "category": "text",
+      "sourcePath": "editor/src/presets.ts",
+      "signature": "export function yamlDiagnostics(value: string): Diagnostic[]",
+      "dependencies": [
+        "./shell.js",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/lang-yaml",
+        "@codemirror/language",
+        "@codemirror/legacy-modes/mode/toml",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "smol-toml",
+        "yaml"
+      ]
+    }
+  ],
+  "terminal": [
+    {
+      "entry": ".",
+      "name": "IqujiTerminal",
+      "kind": "value",
+      "category": "index",
+      "sourcePath": "terminal/src/index.tsx",
+      "signature": "({ label, connect, onError }: IqujiTerminalProps) => JSX.Element",
+      "dependencies": [
+        "@xterm/addon-fit",
+        "@xterm/xterm",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTerminalProps",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "terminal/src/index.tsx",
+      "signature": "export type IqujiTerminalProps = { label: string; connect: (surface: IqujiTerminalSurface) => () => void; onError: () => void; };",
+      "dependencies": [
+        "@xterm/addon-fit",
+        "@xterm/xterm",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTerminalSize",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "terminal/src/index.tsx",
+      "signature": "export type IqujiTerminalSize = { cols: number; rows: number; };",
+      "dependencies": [
+        "@xterm/addon-fit",
+        "@xterm/xterm",
+        "react"
+      ]
+    },
+    {
+      "entry": ".",
+      "name": "IqujiTerminalSurface",
+      "kind": "type",
+      "category": "index",
+      "sourcePath": "terminal/src/index.tsx",
+      "signature": "export type IqujiTerminalSurface = { getSize: () => IqujiTerminalSize; onData: (listener: (data: Uint8Array) => void) => () => void; onResize: (listener: (size: IqujiTerminalSize) => void) => () => void; write: (data: Uint8Array) => void; };",
+      "dependencies": [
+        "@xterm/addon-fit",
+        "@xterm/xterm",
+        "react"
+      ]
+    }
+  ]
+}

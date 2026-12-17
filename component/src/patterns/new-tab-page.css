@@ -1,0 +1,101 @@
+.iquji-new-tab-page {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(14px, 3%, 28px);
+}
+
+.iquji-new-tab-page__content {
+  width: min(100%, 576px);
+  min-width: 0;
+  margin: auto;
+}
+
+.iquji-new-tab-page__content:has(.iquji-new-tab-page__item:only-child) {
+  max-width: 150px;
+}
+
+.iquji-new-tab-page__content:has(
+    .iquji-new-tab-page__item:nth-child(2):last-child
+  ) {
+  max-width: 308px;
+}
+
+.iquji-new-tab-page__content h2 {
+  margin: 0 var(--iquji-density-space-0-5) var(--iquji-density-space-2-5);
+  color: var(--iquji-color-muted);
+  font-size: var(--iquji-font-size-body-sm);
+  font-weight: var(--iquji-font-weight-medium);
+  line-height: var(--iquji-line-height-body-sm);
+}
+
+.iquji-new-tab-page__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(118px, 100%), 1fr));
+  gap: var(--iquji-density-space-2);
+}
+
+.iquji-button.iquji-new-tab-page__item {
+  justify-content: flex-start;
+  min-width: 0;
+  min-height: 82px;
+  height: auto;
+  padding: var(--iquji-density-space-3) var(--iquji-density-space-3-5);
+  border: var(--iquji-border-width) var(--iquji-border-style) transparent;
+  border-radius: var(--iquji-radius-panel);
+  text-align: start;
+}
+
+.iquji-button.iquji-new-tab-page__item:enabled {
+  background: color-mix(
+    in srgb,
+    var(--iquji-color-text) 5%,
+    var(--iquji-appearance-surface)
+  );
+  color: var(--iquji-color-text);
+  transition:
+    background-color var(--iquji-motion-control) var(--iquji-ease-standard),
+    border-color var(--iquji-motion-control) var(--iquji-ease-standard),
+    transform var(--iquji-motion-control) var(--iquji-ease-standard);
+}
+
+.iquji-new-tab-page__item .iquji-button__label {
+  display: grid;
+  justify-items: start;
+  gap: var(--iquji-density-space-2);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@media (hover: hover) {
+  .iquji-button.iquji-new-tab-page__item:enabled:hover {
+    background: color-mix(
+      in srgb,
+      var(--iquji-color-text) 8%,
+      var(--iquji-appearance-surface)
+    );
+    border-color: var(--iquji-appearance-border);
+  }
+}
+
+.iquji-button.iquji-new-tab-page__item:enabled:active {
+  background: color-mix(
+    in srgb,
+    var(--iquji-color-text) 12%,
+    var(--iquji-appearance-surface)
+  );
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .iquji-new-tab-page__item:enabled:active {
+    transform: scale(0.985);
+  }
+}
+
+.iquji-new-tab-page__icon,
+.iquji-new-tab-page__icon svg {
+  display: flex;
+  width: 16px;
+  height: 16px;
+}

@@ -1,0 +1,81 @@
+.iquji-color-picker {
+  border: 0;
+  box-sizing: border-box;
+  margin: 0;
+  display: grid;
+  gap: var(--iquji-density-space-2);
+  min-width: 0;
+  width: min(260px, 78vw);
+  max-width: 100%;
+  padding: var(--iquji-density-space-1);
+}
+.iquji-color-presets {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--iquji-density-space-1);
+}
+.iquji-color-swatch {
+  display: inline-block;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--iquji-radius-xs);
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-color-control-border);
+}
+.iquji-color-spectrum {
+  width: 100%;
+  height: 76px;
+  cursor: pointer;
+}
+.iquji-color-hex {
+  display: grid;
+  gap: var(--iquji-density-space-1);
+  font-size: var(--iquji-font-size-body-sm);
+}
+.iquji-color-hex input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--iquji-density-space-2);
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-color-control-border);
+  border-radius: var(--iquji-radius-sm);
+  background: var(--iquji-appearance-surface);
+  color: inherit;
+  min-height: var(--iquji-density-control-height-compact);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.iquji-color-presets .iquji-button {
+  min-width: 0;
+  padding: var(--iquji-density-space-1);
+}
+
+.iquji-color-presets button[aria-pressed="true"] {
+  background: var(--iquji-color-accent-soft);
+  border-color: var(--iquji-color-accent);
+}
+
+.iquji-color-hex input[aria-invalid="true"] {
+  border-color: var(--iquji-color-critical-text);
+}
+
+.iquji-color-hex input:focus-visible,
+.iquji-color-spectrum:focus-visible {
+  outline: var(--iquji-focus-ring);
+  outline-offset: var(--iquji-focus-offset);
+}
+
+.iquji-color-actions {
+  flex-wrap: wrap;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--iquji-density-space-2);
+}
+.iquji-color-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

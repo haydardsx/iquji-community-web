@@ -28,3 +28,5 @@ export function Editor() {
   );
 }
 ```
+
+根入口仅导出 `IqujiEditorLayout`、`IqujiEditorViewport` 及其属性类型。从 `/text` 引入 CodeMirror 组件、预设、诊断、格式化和 Markdown。通过 `/rich-text` 引入 Tiptap 组件、`createIqujiRichTextPreset`、`useIqujiRichTextEditor`、工具栏和颜色控件。使用 `IqujiRichTextTool` 选择工具。无 DOM 时，`renderIqujiEditorMarkdown` 返回转义后的源码。请在挂载后开启 HTML 预览，确保水合首帧一致。

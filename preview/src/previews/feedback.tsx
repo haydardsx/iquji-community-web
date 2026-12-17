@@ -3,15 +3,17 @@ import {
   IqujiAsyncStateFrame,
   IqujiBadge,
   IqujiDiagnosticBanner,
-  type IqujiLogEntry,
-  IqujiLogViewer,
   IqujiPopover,
   IqujiProgressBar,
   IqujiSkeleton,
   IqujiTag,
   IqujiTimeline,
-  parseLogLine,
 } from "@iquji-community/web-component";
+import {
+  type IqujiLogEntry,
+  IqujiLogViewer,
+  parseIqujiLogLine,
+} from "@iquji-community/web-component/log-viewer";
 import { useIqujiLocale } from "@iquji-community/web-i18n";
 import { useState } from "react";
 import type { ComponentPreview } from "../catalog";
@@ -76,11 +78,11 @@ function AlertDemo() {
       </IqujiAlert>
       <IqujiDiagnosticBanner
         description={text(
-          "请先选择导出格式。",
-          "Choose an export format to continue.",
+          "在导出设置中选择 PDF 或 Markdown 后重试。",
+          "Select PDF or Markdown in export settings and try again.",
         )}
         headingLevel={3}
-        title={text("导出设置待补充", "Export settings incomplete")}
+        title={text("未选择导出格式", "Missing export format")}
         tone="warning"
       />
     </div>
@@ -190,7 +192,7 @@ function LogDemo() {
   const [refreshed, setRefreshed] = useState(false);
   const logs: IqujiLogEntry[] = [
     {
-      ...parseLogLine("2000-01-01T10:00:00Z info", 0),
+      ...parseIqujiLogLine("2000-01-01T10:00:00Z info", 0),
       source: text("文档", "Document"),
       phase: text("校验", "validation"),
       message: text("已读取示例文档。", "The sample document was read."),

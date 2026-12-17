@@ -1,9 +1,10 @@
+import {IqujiAppShell} from "./layouts.js";
 import { describe, expect, test } from "bun:test";
 import { IqujiIcon } from "@iquji-community/web-icons";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  AppShell,
-  IconButton,
+
+  IqujiIconButton,
   IqujiAlert,
   IqujiAsyncStateFrame,
   IqujiButton,
@@ -19,12 +20,11 @@ import {
 } from "./index.js";
 
 describe("通用控件正式行为", () => {
-  test("AppShell supports semantic navigation groups while retaining item state", () => {
+  test("IqujiAppShell supports semantic navigation groups while retaining item state", () => {
     const markup = renderToStaticMarkup(
-      <AppShell
+      <IqujiAppShell
         brand="Gallery"
         header="Header"
-        navigation={[]}
         navigationGroups={[
           {
             id: "projects",
@@ -35,7 +35,7 @@ describe("通用控件正式行为", () => {
         navigationLabel="项目导航"
       >
         <div>Content</div>
-      </AppShell>,
+      </IqujiAppShell>,
     );
 
     expect(markup).toContain('<section aria-labelledby="projects-navigation-heading"');
@@ -173,7 +173,7 @@ describe("通用控件正式行为", () => {
         >
           Continue
         </IqujiButtonLink>
-        <IconButton
+        <IqujiIconButton
           icon={<span>+</span>}
           label="Add Project"
           variant="primary"

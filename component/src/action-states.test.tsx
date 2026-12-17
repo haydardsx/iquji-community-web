@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { fileURLToPath } from "node:url";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { IconButton, IqujiButton, IqujiButtonLink } from "./index.js";
+import { IqujiIconButton, IqujiButton, IqujiButtonLink } from "./index.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: Root[] = [];
@@ -127,7 +127,7 @@ for (const theme of ["light", "dark"]) {
         (["primary", "danger"] as const).map((variant) => (
           <section key={variant}>
             <IqujiButton variant={variant}>执行</IqujiButton>
-            <IconButton
+            <IqujiIconButton
               icon={<span>×</span>}
               label="执行图标"
               variant={variant}
@@ -138,7 +138,7 @@ for (const theme of ["light", "dark"]) {
             <IqujiButton disabled variant={variant}>
               禁用
             </IqujiButton>
-            <IconButton
+            <IqujiIconButton
               disabled
               icon={<span>×</span>}
               label="禁用图标"
@@ -160,9 +160,9 @@ for (const theme of ["light", "dark"]) {
             20,
           );
         }
-        expect(
-          Math.min(...channels(style.backgroundColor)),
-        ).toBeGreaterThanOrEqual(200);
+        const disabledLuminance = luminance(style.backgroundColor);
+        if (theme === "light") expect(disabledLuminance).toBeGreaterThan(0.55);
+        else expect(disabledLuminance).toBeLessThan(0.2);
         expect(style.opacity).toBe("1");
       } else {
         expect(channels(style.color)).toEqual([255, 255, 255]);

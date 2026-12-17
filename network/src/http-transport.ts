@@ -1,16 +1,16 @@
-export type FetchImplementation = (
+export type IqujiFetchImplementation = (
   input: RequestInfo | URL,
   init?: RequestInit,
 ) => Promise<Response>;
 
-export type HttpTransportOptions = {
-  fetchImplementation?: FetchImplementation;
+export type IqujiHttpTransportOptions = {
+  fetchImplementation?: IqujiFetchImplementation;
   timeoutMs?: number;
 };
 
-export type HttpRequestOptions = RequestInit & { timeoutMs?: number };
+export type IqujiHttpRequestOptions = RequestInit & { timeoutMs?: number };
 
-export class HttpTimeoutError extends Error {
+export class IqujiHttpTimeoutError extends Error {
   readonly timeoutMs: number;
 
   constructor(timeoutMs: number) {
@@ -29,15 +29,15 @@ function validateTimeout(timeoutMs: number | undefined): void {
   }
 }
 
-export function createHttpTransport({
+export function createIqujiHttpTransport({
   fetchImplementation = globalThis.fetch,
   timeoutMs,
-}: HttpTransportOptions = {}) {
+}: IqujiHttpTransportOptions = {}) {
   validateTimeout(timeoutMs);
 
   return async function request(
     input: RequestInfo | URL,
-    options: HttpRequestOptions = {},
+    options: IqujiHttpRequestOptions = {},
   ): Promise<Response> {
     const { timeoutMs: requestTimeout = timeoutMs, ...init } = options;
     validateTimeout(requestTimeout);
@@ -59,7 +59,9 @@ export function createHttpTransport({
     const timer = timeoutController
       ? setTimeout(
           () =>
-            timeoutController.abort(new HttpTimeoutError(requestTimeout ?? 0)),
+            timeoutController.abort(
+              new IqujiHttpTimeoutError(requestTimeout ?? 0),
+            ),
           requestTimeout,
         )
       : undefined;

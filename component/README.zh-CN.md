@@ -18,6 +18,12 @@ export function SaveButton() {
 }
 ```
 
-## 交互终端
+## 按需选择入口
 
-`IqujiTerminal` 已迁至 `@iquji-community/web-terminal`。请按[交互终端指南](https://community-web.iquji.com/zh/terminal#example-terminal)更新 JavaScript 和 CSS 导入。
+根入口提供常用控件和 IqujiNavigationRail。页面标题 IqujiPageHeader、表单、设置和搜索组合从 `/patterns` 导入。应用框架 IqujiAppShell 和设置布局 IqujiSettingsLayout 位于 `/layouts`。工作台 IqujiWorkbench、分栏 IqujiSplitView 和页签 IqujiDocumentTabs 位于 `/workbench`。窗口装饰与日志分别使用 `/window` 和 `/log-viewer`。使用 `/data-table` 时安装 @tanstack/react-table 8.21.3。
+
+浏览文件夹用 `IqujiTree`，每行还要显示说明、状态或操作时用 `IqujiTreeList`。两者都从根入口导入。需要按列排序时，从 `/data-table` 导入 `IqujiTreeTable`。三者共用 `items`、`getId`、`getLabel`、`getChildren`，节点标识在整棵树中保持唯一。
+
+先加载主题变量，再导入完整 styles.css，或使用 core.css 搭配 patterns.css、workbench.css 等领域样式。局部偏好使用 IqujiThemeScope，浮层挂载在相同作用域。为图标按钮提供可访问名称，关闭控件后恢复键盘焦点。
+
+从已安装的 design.json 读取签名、迁移说明、页面模式和工作台指南。[文档审阅示例](https://community-web.iquji.com/zh/review-full) 展示受控布局和本地草稿。

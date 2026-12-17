@@ -6,8 +6,8 @@ import {
   useState,
 } from "react";
 import { IqujiIcon } from "@iquji-community/web-icons";
-import { IqujiPopover } from "./floating.js";
-import { logViewerMessages } from "./log-viewer-messages.js";
+import { IqujiPopover } from "./overlays/floating.js";
+import { logViewerMessages } from "./log-viewer/log-viewer-messages.js";
 import { classNames } from "./utils.js";
 
 export type IqujiLogLevel = "debug" | "info" | "warn" | "error";
@@ -75,7 +75,7 @@ const ISO_DATE_PATTERN =
 const LEVEL_PATTERN =
   /^(info|information|warn|warning|error|err|failed|debug|trace|fatal)\b\s*/i;
 
-export function parseLogLine(raw: string, index: number): IqujiLogEntry {
+export function parseIqujiLogLine(raw: string, index: number): IqujiLogEntry {
   let text = raw.trim();
   let timestamp: string | undefined;
   let level: IqujiLogLevel | string = "info";
@@ -202,7 +202,7 @@ export function IqujiLogViewer({
   const normalized = useMemo(() => {
     return logs.map((item, index) => {
       if (typeof item === "string") {
-        return parseLogLine(item, index);
+        return parseIqujiLogLine(item, index);
       }
       return {
         ...item,

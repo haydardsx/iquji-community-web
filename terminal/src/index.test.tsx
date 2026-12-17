@@ -12,10 +12,9 @@ const device = (
   }
 ).happyDOM.settings.device;
 const originalScheme = device.prefersColorScheme;
-const rootAttributes = ["data-theme", "data-density"].map((name) => [
-  name,
-  document.documentElement.getAttribute(name),
-] as const);
+const rootAttributes = ["data-theme", "data-density"].map(
+  (name) => [name, document.documentElement.getAttribute(name)] as const,
+);
 const styles: HTMLStyleElement[] = [];
 let root: Root | undefined;
 
@@ -349,4 +348,18 @@ test("终端卸载时移除主题监听", async () => {
     window.matchMedia = originalMatchMedia;
     globalThis.MutationObserver = OriginalMutationObserver;
   }
+});
+
+test("局部作用域切换品牌时同步颜色，无需改变文档主题", async () => {
+  const { host } = await mountTerminal();
+  const style = document.createElement("style");
+  style.textContent =
+    '[data-brand="sample"] .iquji-terminal__surface { --iquji-color-terminal-bg: #121314; }';
+  document.head.append(style);
+  styles.push(style);
+  host.dataset.brand = "sample";
+  await waitFor(() => {
+    const node = host.querySelector<HTMLElement>(".xterm-scrollable-element");
+    return node && getComputedStyle(node).backgroundColor === "#121314";
+  }, "局部品牌颜色");
 });

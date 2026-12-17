@@ -35,3 +35,18 @@ Keep `connect` stable for the same session and return a function that closes the
 The stylesheet includes xterm.js styles and works on its own. It uses Community Web theme tokens when the app imports `@iquji-community/web-theme/tokens.css`.
 
 To migrate from `@iquji-community/web-component`, update the imports for `IqujiTerminal` and its types and add the terminal stylesheet shown above.
+
+### Optional same-origin WebSocket
+
+Use the transport entry to adapt a same-origin WebSocket. The caller controls the optional first frame. Resizing sends JSON with `cols` and `rows` by default. Both encoders can return a string or bytes. A remote close reports the original event. Disconnecting releases subscriptions and closes the socket.
+
+```ts
+import { createIqujiTerminalConnection } from "@iquji-community/web-terminal/transport";
+
+const connect = createIqujiTerminalConnection("/stream", {
+  initialize: (size) => JSON.stringify({ start: size }),
+  resize: (size) => JSON.stringify({ resize: size }),
+  onClose: (event) => console.info(event.code),
+  onError: () => console.error("Terminal connection failed."),
+});
+```

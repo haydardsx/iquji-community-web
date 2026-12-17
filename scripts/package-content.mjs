@@ -8,7 +8,7 @@ const MAX_UNPACKED_BYTES = 128 * 1024 * 1024;
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
 export function isPackageFile(name) {
-  return /^(?:dist\/[a-z][a-z0-9-]*\.(?:js|css|d\.ts)|package\.json|README(?:\.zh-CN)?\.md|LICENSE)$/.test(name);
+  return /^(?:dist\/(?:(?:(?:actions|forms|feedback|navigation|overlays|data-display|patterns|layouts|workbench|window|data-table|log-viewer|internal(?:\/(?:focus|overlay|selection|resize))?)\/)?[a-z][a-z0-9-]*\.(?:js|css|d\.ts)|(?:design|tokens)\.json|design\/(?:consumer|patterns|workbench|migration|package)\.md)|package\.json|README(?:\.zh-CN)?\.md|LICENSE)$/.test(name);
 }
 
 function field(header, start, length) {

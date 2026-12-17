@@ -2,9 +2,9 @@ import { afterEach, expect, test } from "bun:test";
 import { fileURLToPath } from "node:url";
 import { act, useRef, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { IqujiConfirmDialog } from "./confirmation.js";
-import { IqujiOverlayProvider } from "./overlay-layer.js";
-import { IqujiDialog } from "./overlays.js";
+import { IqujiConfirmDialog } from "./patterns/confirmation.js";
+import { IqujiOverlayProvider } from "./internal/overlay/overlay-layer.js";
+import { IqujiDialog } from "./overlays/overlays.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 const roots: Root[] = [];
@@ -172,7 +172,7 @@ test("仅确认被禁用时仍可取消并保留附加保存动作，等待语�
   expect(document.querySelector('[role="dialog"][data-open]')).toBeNull();
 });
 
-test("正式确认样式隐藏空正文，取消与危险操作按满宽纵向排列", async () => {
+test("正式确认样式隐藏空正文，操作靠末端对齐且允许换行，初始焦点在取消按钮", async () => {
   for (const path of [
     "@iquji-community/web-theme/tokens.css",
     "@iquji-community/web-component/styles.css",
@@ -203,10 +203,13 @@ test("正式确认样式隐藏空正文，取消与危险操作按满宽纵向�
   const actions = popup().querySelector<HTMLElement>("footer");
   if (!content || !actions) throw new Error("缺少确认布局");
   expect(getComputedStyle(content).display).toBe("none");
-  expect(getComputedStyle(actions).flexDirection).toBe("column");
+  const layout = getComputedStyle(actions);
+  expect(layout.display).toBe("flex");
+  expect(layout.justifyContent).toBe("flex-end");
+  expect(layout.flexWrap).toBe("wrap");
   expect(actions.firstElementChild).toBe(button("继续编辑"));
   expect(actions.lastElementChild).toBe(button("放弃修改"));
-  expect(getComputedStyle(button("继续编辑")).width).toBe("100%");
-  expect(getComputedStyle(button("放弃修改")).width).toBe("100%");
+  expect(getComputedStyle(button("继续编辑")).maxWidth).toBe("100%");
+  expect(getComputedStyle(button("放弃修改")).maxWidth).toBe("100%");
   expect(document.activeElement).toBe(button("继续编辑"));
 });

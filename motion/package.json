@@ -4,7 +4,7 @@
     "name": "IQuji Community",
     "email": "community@iqu.lol"
   },
-  "version": "0.4.2",
+  "version": "1.0.0",
   "license": "MIT",
   "type": "module",
   "files": [
@@ -21,16 +21,18 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./design.json": "./dist/design.json"
   },
   "sideEffects": false,
   "scripts": {
-    "build": "bun ./scripts/build.mjs",
+    "build": "bun ./scripts/build.mjs && node ../scripts/design.mjs motion",
     "test": "bun test ./src",
     "typecheck": "bun --bun tsc --noEmit -p tsconfig.json",
     "check": "bun run build && bun run typecheck && bun run test"
   },
   "peerDependencies": {
+    "csstype": "3.2.3",
     "react": "19.2.4",
     "framer-motion": "12.34.0"
   },
@@ -55,7 +57,7 @@
     "url": "git+https://github.com/haydardsx/iquji-community-web.git",
     "directory": "motion"
   },
-  "homepage": "https://haydardsx.github.io/iquji-community-web/",
+  "homepage": "https://community-web.iquji.com/motion",
   "bugs": {
     "url": "https://github.com/haydardsx/iquji-community-web/issues"
   }

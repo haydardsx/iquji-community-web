@@ -5,7 +5,7 @@
     "": {
       "name": "@iquji-community/web-theme-appearance",
       "peerDependencies": {
-        "@iquji-community/web-theme": "0.4.2",
+        "@iquji-community/web-theme": "1.0.0",
       },
     },
   },

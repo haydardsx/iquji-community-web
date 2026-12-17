@@ -1,0 +1,107 @@
+.iquji-data-table tbody tr[data-clickable="true"] {
+  cursor: pointer;
+  transition: background var(--iquji-motion-control) var(--iquji-ease-standard);
+}
+
+.iquji-data-table tbody tr[data-clickable="true"]:hover {
+  background: var(--iquji-appearance-surface-hover, #eff0ef);
+}
+
+.iquji-data-table tbody tr[data-clickable="true"]:focus-visible {
+  outline: var(--iquji-focus-ring);
+  outline-offset: calc(-1 * var(--iquji-focus-offset));
+}
+
+/* 固定首尾列样式 */
+.iquji-data-table th.is-pinned-left,
+.iquji-data-table td.is-pinned-left {
+  background: var(--iquji-appearance-surface, #ffffff);
+  left: 0;
+  position: sticky;
+  z-index: var(--iquji-z-local, 2);
+}
+
+.iquji-data-table th.is-pinned-left {
+  background: var(--iquji-appearance-surface-muted, #f5f5f4);
+  z-index: var(--iquji-z-local-raised, 3);
+}
+
+.iquji-data-table td.is-pinned-left::after,
+.iquji-data-table th.is-pinned-left::after {
+  background: var(--iquji-appearance-border);
+  bottom: -1px;
+  box-shadow: var(--iquji-shadow-edge-start);
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 1px;
+}
+
+.iquji-data-table th.is-pinned-right,
+.iquji-data-table td.is-pinned-right {
+  background: var(--iquji-appearance-surface, #ffffff);
+  position: sticky;
+  right: 0;
+  z-index: var(--iquji-z-local, 2);
+}
+
+.iquji-data-table th.is-pinned-right {
+  background: var(--iquji-appearance-surface-muted, #f5f5f4);
+  z-index: var(--iquji-z-local-raised, 3);
+}
+
+.iquji-data-table td.is-pinned-right::before,
+.iquji-data-table th.is-pinned-right::before {
+  background: var(--iquji-appearance-border);
+  bottom: -1px;
+  box-shadow: var(--iquji-shadow-edge-end);
+  content: "";
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  width: 1px;
+}
+
+.iquji-data-table tbody tr[data-clickable="true"]:hover td.is-pinned-left,
+.iquji-data-table tbody tr[data-clickable="true"]:hover td.is-pinned-right,
+.iquji-data-table tbody tr:hover td.is-pinned-left,
+.iquji-data-table tbody tr:hover td.is-pinned-right {
+  background: var(--iquji-appearance-surface-hover, #eff0ef);
+}
+
+.iquji-tree-frame .iquji-table-frame__toolbar {
+  flex-wrap: wrap;
+}
+.iquji-tree-frame .iquji-table-frame__toolbar .iquji-input {
+  flex: 1 1 12rem;
+  max-width: 20rem;
+}
+.iquji-tree-table__sort {
+  align-items: center;
+  display: inline-flex;
+  gap: var(--iquji-space-1-5);
+  font: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  min-height: var(--iquji-space-6);
+  background: transparent;
+  cursor: pointer;
+  border-radius: var(--iquji-radius-xs);
+}
+.iquji-tree-table__sort:hover, th[aria-sort] .iquji-tree-table__sort {
+  color: var(--iquji-color-accent-strong);
+}
+.iquji-tree-table__sort:focus-visible {
+  outline: var(--iquji-focus-ring);
+  outline-offset: var(--iquji-focus-offset);
+}
+.iquji-tree-table__end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--iquji-space-2);
+}

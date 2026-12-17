@@ -1,35 +1,39 @@
-import { IqujiButton } from "@iquji-community/web-component";
+import "@iquji-community/web-editor/styles.css";
+import { IqujiSelect } from "@iquji-community/web-component";
 import {
-  createRichTextPreset,
-  EDITOR_ALIGNMENT_TOOLS,
-  EDITOR_HIGHLIGHT_COLORS,
-  EDITOR_HIGHLIGHT_PALETTE,
-  EDITOR_TEXT_PALETTE,
-  EditorHighlight,
-  type EditorHighlightPreset,
-  EditorTextColor,
-  editorHighlightCss,
-  formatEditorText,
-  IQUJI_EDITOR_PRESETS,
-  IQUJI_FORMATTABLE_PRESETS,
-  IqujiEditorColorControl,
   IqujiEditorLayout,
   IqujiEditorViewport,
+} from "@iquji-community/web-editor";
+import {
+  createIqujiRichTextPreset,
+  getIqujiEditorHighlightCss,
+  IQUJI_EDITOR_ALIGNMENT_TOOLS,
+  IQUJI_EDITOR_HIGHLIGHT_COLORS,
+  IQUJI_EDITOR_HIGHLIGHT_PALETTE,
+  IQUJI_EDITOR_TEXT_PALETTE,
+  IqujiEditorColorControl,
+  IqujiEditorHighlight,
+  type IqujiEditorHighlightPreset,
+  IqujiEditorTextColor,
   IqujiRichTextContent,
   IqujiRichTextEditor,
   type IqujiRichTextEditorProps,
   IqujiRichTextToolbar,
+  isIqujiEditorColor,
+  isIqujiEditorHighlightColor,
+  useIqujiRichTextEditor,
+} from "@iquji-community/web-editor/rich-text";
+import {
+  createIqujiTextPresetExtensions,
+  formatIqujiEditorText,
+  getIqujiTomlDiagnostics,
+  getIqujiYamlDiagnostics,
+  IQUJI_FORMATTABLE_PRESETS,
   IqujiTextEditor,
   type IqujiTextSelection,
-  isEditorColor,
-  isEditorHighlightColor,
-  isFormattablePreset,
-  renderEditorMarkdown,
-  textPresetExtensions,
-  tomlDiagnostics,
-  useIqujiRichTextEditor,
-  yamlDiagnostics,
-} from "@iquji-community/web-editor";
+  isIqujiFormattablePreset,
+  renderIqujiEditorMarkdown,
+} from "@iquji-community/web-editor/text";
 import { useEffect, useMemo, useState } from "react";
 import type { ComponentPreview } from "../catalog";
 import { usePreviewText } from "../i18n/use-preview-text";
@@ -41,8 +45,8 @@ type BilingualText = readonly [chinese: string, english: string];
 
 const SAMPLE_VALUES: Record<TextPreset, BilingualText> = {
   markdown: [
-    "# 社区编辑器\n\n编辑源码或切换预览。预览会清理 HTML。",
-    "# Community editor\n\nEdit the source or switch to the preview, which sanitizes HTML.",
+    "# 城市漫步指南\n\n从图书馆出发，沿河走到老桥。\n\n## 沿途停留\n\n- 河岸书店\n- 旧车站",
+    "# City walk guide\n\nStart at the library and follow the river to the old bridge.\n\n## Stops along the way\n\n- Riverside bookshop\n- Old station",
   ],
   json: ['{\n  "ready": true\n}\n', '{\n  "ready": true\n}\n'],
   yaml: ["ready: true\n", "ready: true\n"],
@@ -54,10 +58,13 @@ const SAMPLE_VALUES: Record<TextPreset, BilingualText> = {
     'host = "example.com"\nport = 8080\n',
     'host = "example.com"\nport = 8080\n',
   ],
-  text: ["这是一个纯文本编辑器预设。", "This is the plain-text editor preset."],
+  text: [
+    "在这里输入文字，换行和空格都会保留。",
+    "Type here to keep line breaks and spaces.",
+  ],
 };
 
-const COLOR_LABELS: Record<EditorHighlightPreset, BilingualText> = {
+const COLOR_LABELS: Record<IqujiEditorHighlightPreset, BilingualText> = {
   yellow: ["黄色", "Yellow"],
   green: ["绿色", "Green"],
   blue: ["蓝色", "Blue"],
@@ -98,16 +105,20 @@ const TOOLBAR_TEXT: Record<string, BilingualText> = {
 
 function EditorUtilities() {
   const t = usePreviewText();
-  const markdown = renderEditorMarkdown(
-    t("**安全的 Markdown**", "**Sanitized Markdown**") +
-      "\n\n<script></script>",
-  );
-  const formatted = formatEditorText("json", '{"ready":true}');
-  const diagnostics = yamlDiagnostics("ready: true\nready: false");
-  const tomlIssues = tomlDiagnostics("serverPort = \n");
-  const extensions = textPresetExtensions("json");
-  const validColor = isEditorColor("#1d4ed8");
-  const validHighlight = isEditorHighlightColor("yellow");
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const markdown = mounted
+    ? renderIqujiEditorMarkdown(
+        t("**安全的 Markdown**", "**Sanitized Markdown**") +
+          "\n\n<script></script>",
+      )
+    : "";
+  const formatted = formatIqujiEditorText("json", '{"ready":true}');
+  const diagnostics = getIqujiYamlDiagnostics("ready: true\nready: false");
+  const tomlIssues = getIqujiTomlDiagnostics("serverPort = \n");
+  const extensions = createIqujiTextPresetExtensions("json");
+  const validColor = isIqujiEditorColor("#1d4ed8");
+  const validHighlight = isIqujiEditorHighlightColor("yellow");
   return (
     <div className="catalog-preview-stack">
       <IqujiEditorLayout
@@ -133,9 +144,11 @@ function EditorUtilities() {
         </p>
       </IqujiEditorLayout>
       <div className="catalog-preview-grid">
-        {EDITOR_HIGHLIGHT_COLORS.map((name) => (
+        {IQUJI_EDITOR_HIGHLIGHT_COLORS.map((name) => (
           <span className="catalog-color-swatch" key={name}>
-            <i style={{ backgroundColor: EDITOR_HIGHLIGHT_PALETTE[name] }} />
+            <i
+              style={{ backgroundColor: IQUJI_EDITOR_HIGHLIGHT_PALETTE[name] }}
+            />
             {t(...COLOR_LABELS[name])}
           </span>
         ))}
@@ -144,8 +157,8 @@ function EditorUtilities() {
         <dt>{t("文字色板", "Text palette")}</dt>
         <dd>
           {t(
-            `${EDITOR_TEXT_PALETTE.length} 种颜色`,
-            `${EDITOR_TEXT_PALETTE.length} colors`,
+            `${IQUJI_EDITOR_TEXT_PALETTE.length} 种颜色`,
+            `${IQUJI_EDITOR_TEXT_PALETTE.length} colors`,
           )}
         </dd>
         <dt>{t("颜色校验", "Color validation")}</dt>
@@ -153,7 +166,8 @@ function EditorUtilities() {
           <code>#1d4ed8</code>{" "}
           {validColor ? t("有效", "valid") : t("无效", "invalid")}
           {" · "}
-          {t("黄色", "Yellow")} <code>{editorHighlightCss("yellow")}</code>{" "}
+          {t("黄色", "Yellow")}{" "}
+          <code>{getIqujiEditorHighlightCss("yellow")}</code>{" "}
           {validHighlight ? t("有效", "valid") : t("无效", "invalid")}
         </dd>
         <dt>{t("可格式化的预设", "Formattable presets")}</dt>
@@ -164,7 +178,7 @@ function EditorUtilities() {
         </dd>
         <dt>{t("TOML 格式化支持", "TOML formatting support")}</dt>
         <dd>
-          {isFormattablePreset("toml")
+          {isIqujiFormattablePreset("toml")
             ? t("支持", "Supported")
             : t("不支持", "Unsupported")}
         </dd>
@@ -176,8 +190,8 @@ function EditorUtilities() {
         </dd>
         <dt>{t("富文本标记标识", "Rich text mark identifiers")}</dt>
         <dd>
-          <code>{EditorHighlight.name}</code> ·{" "}
-          <code>{EditorTextColor.name}</code>
+          <code>{IqujiEditorHighlight.name}</code> ·{" "}
+          <code>{IqujiEditorTextColor.name}</code>
         </dd>
       </dl>
       <code className="catalog-code-block">{formatted}</code>
@@ -217,13 +231,14 @@ function RichTextAssemblyDemo() {
     }),
     [t],
   );
-  const assembly = useMemo(() => createRichTextPreset(), []);
+  const assembly = useMemo(() => createIqujiRichTextPreset(), []);
   const editor = useIqujiRichTextEditor({
     assembly,
     content: sample,
     editable: true,
     editorProps: {
       attributes: {
+        class: "iquji-rich-editor",
         "aria-label": t("富文本排版示例", "Rich text formatting example"),
       },
     },
@@ -256,7 +271,7 @@ function RichTextAssemblyDemo() {
           <>
             <IqujiEditorColorControl
               colorLabel={(color) =>
-                isEditorHighlightColor(color) && !isEditorColor(color)
+                isIqujiEditorHighlightColor(color) && !isIqujiEditorColor(color)
                   ? t(...COLOR_LABELS[color])
                   : color
               }
@@ -289,7 +304,7 @@ function RichTextAssemblyDemo() {
         "bulletList",
         "orderedList",
         "zoom",
-        ...Object.values(EDITOR_ALIGNMENT_TOOLS),
+        ...Object.values(IQUJI_EDITOR_ALIGNMENT_TOOLS),
       ]}
       zoom={zoom}
     />
@@ -312,11 +327,12 @@ function RichTextAssemblyDemo() {
 function EditorDemo() {
   const t = usePreviewText();
   const [preset, setPreset] = useState<TextPreset>("markdown");
-  const [draft, setDraft] = useState<string>();
+  const [drafts, setDrafts] = useState<Partial<Record<TextPreset, string>>>({});
+  const [advanced, setAdvanced] = useState(false);
   const [selection, setSelection] = useState<IqujiTextSelection>();
   const [richDraft, setRichDraft] =
     useState<IqujiRichTextEditorProps["value"]>();
-  const value = draft ?? t(...SAMPLE_VALUES[preset]);
+  const value = drafts[preset] ?? t(...SAMPLE_VALUES[preset]);
   const richValue = richDraft ?? {
     type: "doc",
     content: [
@@ -326,42 +342,41 @@ function EditorDemo() {
           {
             type: "text",
             text: t(
-              "应用提供富文本内容和保存逻辑。",
-              "The application supplies the rich text content and save logic.",
+              "试着输入一段文字，选中后按 Ctrl 或 ⌘ 加 B 来加粗。",
+              "Type a sentence and select a word. Press Ctrl+B or ⌘B to make it bold.",
             ),
           },
         ],
       },
     ],
   };
-  const assembly = useMemo(() => createRichTextPreset(), []);
-  const presetLabel = (option: (typeof IQUJI_EDITOR_PRESETS)[number]) => {
+  const assembly = useMemo(() => createIqujiRichTextPreset(), []);
+  const presetLabel = (option: TextPreset) => {
     if (option === "shell") return "Shell";
     if (option === "text") return t("纯文本", "Plain text");
-    if (option === "richText") return t("富文本", "Rich text");
     return option === "markdown" ? "Markdown" : option.toUpperCase();
   };
 
   return (
     <div className="catalog-preview-stack catalog-preview-wide">
-      <p className="catalog-preview-copy">
-        {t("可用预设：", "Available presets: ")}
-        {IQUJI_EDITOR_PRESETS.map(presetLabel).join(t("、", ", "))}
-      </p>
-      <div className="catalog-preview-grid">
-        {PRESETS.map((option) => (
-          <IqujiButton
-            compact
-            key={option}
-            onClick={() => {
-              setPreset(option);
-              setDraft(undefined);
-            }}
-            variant={preset === option ? "primary" : "secondary"}
-          >
-            {presetLabel(option)}
-          </IqujiButton>
-        ))}
+      <div
+        className="catalog-preview-grid"
+        style={{ justifyContent: "space-between" }}
+      >
+        <strong>{t("源码编辑", "Source editor")}</strong>
+        <IqujiSelect<TextPreset>
+          aria-label={t("文档格式", "Document format")}
+          style={{ width: "10rem", maxWidth: "100%" }}
+          compact
+          value={preset}
+          onValueChange={(next) => {
+            if (next) setPreset(next);
+          }}
+          options={PRESETS.map((option) => ({
+            value: option,
+            label: presetLabel(option),
+          }))}
+        />
       </div>
       <IqujiTextEditor
         ariaLabel={t(
@@ -369,11 +384,13 @@ function EditorDemo() {
           `${presetLabel(preset)} editor`,
         )}
         footer={
-          <span className="catalog-preview-copy">
-            {t(
-              "选区数据包含当前源码。",
-              "Selection data includes the current source.",
-            )}
+          <span>
+            {t(`${value.length} 个字符`, `${value.length} characters`)}
+            {selection?.text &&
+              t(
+                ` · 已选中 ${selection.text.length} 个字符`,
+                ` · ${selection.text.length} selected`,
+              )}
           </span>
         }
         labels={{
@@ -382,32 +399,36 @@ function EditorDemo() {
           format: t("格式化", "Format"),
           invalid: t("内容格式无效", "Invalid content format"),
         }}
-        onChange={setDraft}
+        onChange={(next) =>
+          setDrafts((values) => ({ ...values, [preset]: next }))
+        }
         onSelectionChange={setSelection}
         preset={preset}
         value={value}
       />
-      <p className="catalog-preview-copy">
-        {t(`当前源码长度：${value.length}`, `Source length: ${value.length}`)}
-      </p>
-      <p aria-live="polite" className="catalog-preview-copy">
-        {t("当前选区：", "Current selection: ")}
-        {selection?.text
-          ? `${selection.from}–${selection.to} · ${selection.text}`
-          : t("未选择文本", "No text selected")}
-      </p>
-      <IqujiRichTextEditor
-        ariaLabel={t("富文本编辑器", "Rich text editor")}
-        assembly={assembly}
-        onChange={setRichDraft}
-        value={richValue}
-      />
-      <p className="catalog-preview-copy">
-        {t("富文本 JSON 节点数：", "Rich text JSON nodes: ")}
-        {richValue.content?.length ?? 0}
-      </p>
+      <strong style={{ marginBlockStart: "var(--iquji-space-4)" }}>
+        {t("富文本排版", "Rich text formatting")}
+      </strong>
       <RichTextAssemblyDemo />
-      <EditorUtilities />
+      <details onToggle={(event) => setAdvanced(event.currentTarget.open)}>
+        <summary style={{ cursor: "pointer" }}>
+          {t(
+            "查看基础编辑器、颜色和格式化示例",
+            "Explore the basic editor, colors and formatting",
+          )}
+        </summary>
+        {advanced && (
+          <>
+            <IqujiRichTextEditor
+              ariaLabel={t("富文本编辑器", "Rich text editor")}
+              assembly={assembly}
+              onChange={setRichDraft}
+              value={richValue}
+            />
+            <EditorUtilities />
+          </>
+        )}
+      </details>
     </div>
   );
 }
@@ -420,7 +441,7 @@ export const editorPreviews: readonly ComponentPreview[] = [
     packageName: "@iquji-community/web-editor",
     category: "编辑器",
     description:
-      "操作 Markdown、JSON、YAML、TOML、Shell 源码预设和富文本，并查看宿主组合、工具栏、选区与颜色协议。",
+      "切换文档格式查看语法高亮，预览 Markdown，或用工具栏调整文字的颜色和对齐方式。",
     keywords:
       "editor markdown json yaml toml shell text rich text tiptap toolbar colors config",
     render: () => <EditorDemo />,

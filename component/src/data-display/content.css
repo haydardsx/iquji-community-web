@@ -1,0 +1,142 @@
+.iquji-table-frame {
+  background: var(--iquji-appearance-surface);
+  background-image: var(--iquji-surface-sheen);
+  color: var(--iquji-color-text);
+  font-family: var(--iquji-font-sans);
+  border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border);
+  border-radius: var(--iquji-radius-panel);
+  min-width: 0;
+  box-shadow: var(--iquji-shadow-surface);
+  overflow: hidden;
+}
+
+.iquji-table-frame__toolbar {
+  align-items: center;
+  border-bottom: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border);
+  display: flex;
+  gap: var(--iquji-density-space-inline);
+  justify-content: space-between;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  min-height: calc(var(--iquji-density-control-height) + var(--iquji-density-space-inline));
+  padding: var(--iquji-density-space-2) var(--iquji-density-space-4);
+}
+
+.iquji-table-frame__scroller {
+  min-width: 0;
+  overflow: auto;
+}
+
+.iquji-table-frame__scroller:focus-visible {
+  outline: var(--iquji-focus-ring);
+  outline-offset: calc(-1 * var(--iquji-focus-offset-wide));
+}
+
+.iquji-table-frame table {
+  border-collapse: collapse;
+  min-width: 100%;
+  width: max-content;
+}
+
+.iquji-table-frame tr {
+  height: var(--iquji-density-table-row-min-height);
+}
+
+.iquji-table-frame th,
+.iquji-table-frame td {
+  border-bottom: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border);
+  font-size: var(--iquji-font-size-body-md);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--iquji-line-height-body-md);
+  padding: var(--iquji-density-space-control-block) var(--iquji-density-space-control-inline);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.iquji-table-frame th {
+  background: var(--iquji-appearance-surface-muted);
+  color: var(--iquji-color-muted);
+  font-size: var(--iquji-font-size-body-sm);
+  font-weight: var(--iquji-font-weight-semibold);
+}
+
+.iquji-table-frame tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.iquji-tooltip {
+  display: inline-flex;
+  position: relative;
+}
+
+.iquji-tooltip__content {
+  background: var(--iquji-color-text);
+  border-radius: var(--iquji-radius-control);
+  color: var(--iquji-appearance-surface);
+  font-size: var(--iquji-font-size-caption);
+  line-height: var(--iquji-line-height-caption);
+  max-width: min(260px, calc(100vw - 24px));
+  opacity: 0;
+  overflow-wrap: anywhere;
+  padding: var(--iquji-density-space-1-5) var(--iquji-density-space-2);
+  pointer-events: none;
+  position: absolute;
+  transition:
+    opacity var(--iquji-motion-overlay) var(--iquji-ease-enter),
+    transform var(--iquji-motion-overlay) var(--iquji-ease-enter);
+  visibility: hidden;
+  width: max-content;
+  z-index: var(--iquji-z-popover);
+}
+
+.iquji-tooltip__content[data-placement="top"] {
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translate(-50%, 2px);
+}
+
+.iquji-tooltip__content[data-placement="bottom"] {
+  left: 50%;
+  top: calc(100% + 7px);
+  transform: translate(-50%, -2px);
+}
+
+.iquji-tooltip__content[data-placement="left"] {
+  right: calc(100% + 7px);
+  top: 50%;
+  transform: translate(2px, -50%);
+}
+
+.iquji-tooltip__content[data-placement="right"] {
+  left: calc(100% + 7px);
+  top: 50%;
+  transform: translate(-2px, -50%);
+}
+
+.iquji-tooltip:hover .iquji-tooltip__content,
+.iquji-tooltip:focus-within .iquji-tooltip__content {
+  opacity: 1;
+  visibility: visible;
+}
+
+.iquji-tooltip:hover .iquji-tooltip__content[data-placement="top"],
+.iquji-tooltip:focus-within .iquji-tooltip__content[data-placement="top"],
+.iquji-tooltip:hover .iquji-tooltip__content[data-placement="bottom"],
+.iquji-tooltip:focus-within .iquji-tooltip__content[data-placement="bottom"] {
+  transform: translate(-50%, 0);
+}
+
+.iquji-tooltip:hover .iquji-tooltip__content[data-placement="left"],
+.iquji-tooltip:focus-within .iquji-tooltip__content[data-placement="left"],
+.iquji-tooltip:hover .iquji-tooltip__content[data-placement="right"],
+.iquji-tooltip:focus-within .iquji-tooltip__content[data-placement="right"] {
+  transform: translate(0, -50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iquji-skeleton,
+  .iquji-async-state-frame__progress,
+  .iquji-button__spinner {
+    animation: none;
+  }
+}

@@ -1,16 +1,16 @@
 import { IqujiButton } from "@iquji-community/web-component";
 import {
-  createHttpTransport,
-  createJsonTransport,
-  type FetchImplementation,
-  HttpTimeoutError,
-  JsonTransportError,
+  createIqujiHttpTransport,
+  createIqujiJsonTransport,
+  type IqujiFetchImplementation,
+  IqujiHttpTimeoutError,
+  IqujiJsonTransportError,
 } from "@iquji-community/web-network";
 import { useState } from "react";
 import type { ComponentPreview } from "../catalog";
 import { usePreviewText } from "../i18n/use-preview-text";
 
-const previewFetch: FetchImplementation = async (input, init) => {
+const previewFetch: IqujiFetchImplementation = async (input, init) => {
   const request = new Request(input, init);
   const path = new URL(request.url).pathname;
   if (path === "/raw-error") return new Response("offline", { status: 503 });
@@ -70,20 +70,20 @@ function NetworkDemo() {
     }
   };
   const errorDetails = (error: unknown) => {
-    if (error instanceof HttpTimeoutError) {
+    if (error instanceof IqujiHttpTimeoutError) {
       return text(
         `请求在 ${error.timeoutMs} 毫秒后超时`,
         `Timed out after ${error.timeoutMs} ms`,
       );
     }
-    if (error instanceof JsonTransportError) return `HTTP ${error.status}`;
+    if (error instanceof IqujiJsonTransportError) return `HTTP ${error.status}`;
     if (error instanceof Error && error.name === "AbortError") {
       return text("请求已取消", "Request canceled");
     }
     return text("请求失败", "Request failed");
   };
-  const raw = createHttpTransport({ fetchImplementation: previewFetch });
-  const requestJson = createJsonTransport({
+  const raw = createIqujiHttpTransport({ fetchImplementation: previewFetch });
+  const requestJson = createIqujiJsonTransport({
     baseUrl: "https://preview.invalid/api",
     fetchImplementation: previewFetch,
   });
@@ -135,7 +135,7 @@ function NetworkDemo() {
         <IqujiButton
           onClick={() =>
             void run("timeout", () =>
-              createHttpTransport({
+              createIqujiHttpTransport({
                 fetchImplementation: previewFetch,
                 timeoutMs: 40,
               })("https://preview.invalid/timeout"),

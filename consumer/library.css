@@ -1,0 +1,30 @@
+body {
+  margin: 0;
+}
+
+.library[data-brand="forest"] {
+  --iquji-color-action-primary: #166353;
+  --iquji-color-action-primary-hover: #104d40;
+}
+
+.library {
+  font-family: var(--iquji-font-sans);
+  font-size: var(--iquji-font-size-body-md);
+  color: var(--iquji-color-text);
+  background: var(--iquji-color-canvas);
+}
+
+.library-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--iquji-density-space-group);
+  padding: var(--iquji-density-space-section);
+}
+.library-content > button {
+  justify-self: start;
+}
+.library-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--iquji-space-2);
+}

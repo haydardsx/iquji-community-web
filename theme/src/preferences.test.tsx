@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { runInNewContext } from "node:vm";
 import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { createRoot, hydrateRoot, type Root } from "react-dom/client";
 import {
-  createThemePrepaintScript,
+  createIqujiThemePrepaintScript,
   IqujiThemeProvider,
+  IqujiThemeScope,
   useIqujiTheme,
 } from "./index.js";
 
@@ -71,20 +73,16 @@ function Preference() {
   );
 }
 
-async function mount(options: {
-  storageKey?: string;
-  densityStorageKey?: string;
-} = {}) {
+async function mount(
+  options: { storageKey?: string; densityStorageKey?: string } = {},
+) {
   const element = document.createElement("div");
   document.body.append(element);
   const root = createRoot(element);
   roots.push(root);
   await act(async () => {
     root.render(
-      <IqujiThemeProvider
-        density="compact"
-        {...options}
-      >
+      <IqujiThemeProvider density="compact" {...options}>
         <Preference />
       </IqujiThemeProvider>,
     );
@@ -231,11 +229,14 @@ test("首帧脚本无存储键不读存储，受限存储时按系统降级", ()
       throw new Error("storage disabled");
     },
   };
-  runInNewContext(createThemePrepaintScript({ density: "compact" }), context);
+  runInNewContext(
+    createIqujiThemePrepaintScript({ density: "compact" }),
+    context,
+  );
   expect(reads).toBe(0);
   expect(document.documentElement.dataset.theme).toBe("dark");
   runInNewContext(
-    createThemePrepaintScript({
+    createIqujiThemePrepaintScript({
       storageKey: "consumer.theme",
       density: "compact",
     }),
@@ -254,6 +255,94 @@ test("父组件更新密度时同步使用者和根元素", async () => {
       </IqujiThemeProvider>,
     );
   });
-  expect(element.querySelector("output")?.textContent).toBe("system/light/spacious");
+  expect(element.querySelector("output")?.textContent).toBe(
+    "system/light/spacious",
+  );
   expect(document.documentElement.dataset.density).toBe("spacious");
+});
+
+test("local preferences stay within their scope", async () => {
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  roots.push(root);
+  function Appearance() {
+    const { setAppearance } = useIqujiTheme();
+    return (
+      <button onClick={() => setAppearance("flat")} type="button">
+        Flat
+      </button>
+    );
+  }
+  await act(async () => {
+    root.render(
+      <>
+        <IqujiThemeScope defaultMode="light" appearance="frosted">
+          <Preference />
+          <Appearance />
+        </IqujiThemeScope>
+        <IqujiThemeScope defaultMode="dark">
+          <Preference />
+        </IqujiThemeScope>
+      </>,
+    );
+  });
+  const [first, second] = host.querySelectorAll<HTMLDivElement>(
+    "[data-iquji-theme-scope]",
+  );
+  expect(first?.dataset.theme).toBe("light");
+  expect(first?.dataset.appearance).toBe("frosted");
+  expect(second?.dataset.theme).toBe("dark");
+  await choose(host, 0);
+  await choose(host, 2);
+  await choose(host, 4);
+  expect(first?.dataset.theme).toBe("dark");
+  expect(first?.dataset.density).toBe("spacious");
+  expect(first?.dataset.appearance).toBe("flat");
+  expect(second?.dataset.density).toBe("standard");
+  expect(second?.dataset.appearance).toBeUndefined();
+  expect(document.documentElement.dataset.theme).toBeUndefined();
+  expect(document.documentElement.dataset.density).toBeUndefined();
+});
+
+test("系统深色和本地偏好只在水合后应用，首帧结构与服务端一致", async () => {
+  const element = document.createElement("div");
+  document.body.append(element);
+  const tree = (
+    <IqujiThemeProvider storageKey="mode">
+      <Preference />
+      <IqujiThemeScope>
+        <Preference />
+      </IqujiThemeScope>
+    </IqujiThemeProvider>
+  );
+  element.innerHTML = renderToString(tree);
+  expect(
+    element
+      .querySelector("[data-iquji-theme-scope]")
+      ?.getAttribute("data-theme"),
+  ).toBe("light");
+  device.prefersColorScheme = "dark";
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    value: { getItem: () => "dark" },
+  });
+  const errors: unknown[] = [];
+  await act(async () => {
+    roots.push(
+      hydrateRoot(element, tree, {
+        onRecoverableError: (error) => errors.push(error),
+      }),
+    );
+  });
+  expect(errors).toHaveLength(0);
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(
+    element
+      .querySelector("[data-iquji-theme-scope]")
+      ?.getAttribute("data-theme"),
+  ).toBe("dark");
+  expect(
+    Array.from(element.querySelectorAll("output"), (node) => node.textContent),
+  ).toEqual(["dark/dark/standard", "system/dark/standard"]);
 });

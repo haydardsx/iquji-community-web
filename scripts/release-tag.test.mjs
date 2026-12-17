@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import childProcess from "node:child_process";
+import { syncBuiltinESMExports } from "node:module";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,25 +11,36 @@ import { checkMainTag } from "./tag-main.mjs";
 
 test("发布标签必须固定主线中的提交，并与公开包的版本一致", (context) => {
   const cwd = mkdtempSync(join(tmpdir(), "release-tag-"));
-  context.after(() => rmSync(cwd, {recursive:true, force:true}));
-  const git = (...args) => execFileSync("git", ["-c","user.name=Example","-c","user.email=example@example.invalid",...args], {cwd, stdio:"pipe", encoding:"utf8"}).trim();
-  git("init","-q","-b","main");
+  let head = revision;
+  const readGit = context.mock.method(childProcess, "execFileSync", (command, args, options) => {
+    assert.equal(command, "git");
+    assert.deepEqual(options, { cwd, encoding: "utf8" });
+    if (args.join(" ") === "rev-parse HEAD") return head;
+    if (args[0] === "rev-parse") {
+      assert.deepEqual(args.slice(0, 2), ["rev-parse", "--verify"]);
+      assert.match(args[2], /^refs\/tags\/v1\.[012]\.0\^\{commit\}$/);
+      return args[2] === "refs/tags/v1.1.0^{commit}" ? anotherRevision : revision;
+    }
+    assert.deepEqual(args, ["merge-base", "--is-ancestor", head, "refs/remotes/origin/main"]);
+    if (head === anotherRevision) throw new Error("提交不在主线");
+    return "";
+  });
+  syncBuiltinESMExports();
+  context.after(() => {
+    readGit.mock.restore();
+    syncBuiltinESMExports();
+    rmSync(cwd, { recursive: true, force: true });
+  });
   for (const item of packages) {
-    mkdirSync(join(cwd,item));
-    writeFileSync(join(cwd,item,"package.json"), JSON.stringify({name:packageName(item), version:"1.0.0"}));
+    mkdirSync(join(cwd, item));
+    writeFileSync(join(cwd, item, "package.json"), JSON.stringify({ name: packageName(item), version: "1.0.0" }));
   }
-  git("add","."); git("commit","-qm","test: add manifests");
-  git("tag","v1.0.0");
-  git("update-ref","refs/remotes/origin/main","HEAD");
-  assert.equal(verifyReleaseTag("v1.0.0",cwd),git("rev-parse","HEAD"));
-  assert.throws(() => verifyReleaseTag("v1.00.0",cwd));
-  git("tag","v1.2.0");
-  assert.throws(() => verifyReleaseTag("v1.2.0",cwd),/标签不符/);
-  git("switch","-qc","change");
-  git("commit","-q","--allow-empty","-m","test: branch change");
-  git("tag","v1.1.0");
-  assert.throws(() => verifyReleaseTag("v1.0.0",cwd),/检出与标签不匹配/);
-  assert.throws(() => verifyReleaseTag("v1.1.0",cwd));
+  assert.equal(verifyReleaseTag(tag, cwd), revision);
+  assert.throws(() => verifyReleaseTag("v1.00.0", cwd), /需要 vX.Y.Z 标签/);
+  assert.throws(() => verifyReleaseTag("v1.2.0", cwd), /标签不符/);
+  head = anotherRevision;
+  assert.throws(() => verifyReleaseTag(tag, cwd), /检出与标签不匹配/);
+  assert.throws(() => verifyReleaseTag("v1.1.0", cwd), /提交不在主线/);
 });
 
 const revision = "1".repeat(40);

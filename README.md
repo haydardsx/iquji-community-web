@@ -1,48 +1,65 @@
 # Iquji Community Web
 
-[简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md) · [Documentation and live examples](https://community-web.iquji.com/) · [Migration from 0.4.2](docs/migration.md)
 
-Iquji Community Web is a React and TypeScript UI toolkit for building admin dashboards and developer tools. Its npm packages include data tables, forms, rich text and code editors, and an interactive terminal.
+Community Web is an open-source React and TypeScript toolkit for web and desktop interfaces. Start with a form or a list, combine page patterns, or build a resizable document workbench. A desktop host can supply its own window controls.
+
+## Quick start
+
+Use the same version across Community Web packages. The 1.0.0 examples target React and React DOM 19.2.4 with an ESM build that supports CSS imports.
 
 ```sh
-npm install @iquji-community/web-component @iquji-community/web-theme
+npm install @iquji-community/web-component@1.0.0 @iquji-community/web-theme@1.0.0
 ```
 
-Explore the [component documentation and interactive examples](https://community-web.iquji.com/).
+```tsx
+import "@iquji-community/web-theme/tokens.css";
+import "@iquji-community/web-component/core.css";
+import { IqujiButton } from "@iquji-community/web-component";
+import { IqujiThemeScope } from "@iquji-community/web-theme";
 
-| Package | Purpose |
+export function SaveAction({ onSave }: { onSave: () => void }) {
+  return (
+    <IqujiThemeScope defaultMode="system" density="standard">
+      <IqujiButton onClick={onSave}>Save draft</IqujiButton>
+    </IqujiThemeScope>
+  );
+}
+```
+
+For the full component stylesheet, replace `core.css` with `styles.css`. Start with the [consumer guidelines](docs/consumer.md) for the default `#8c1c21` brand, theme overrides and accessible states. See [page patterns](docs/patterns.md) or the [workbench guide](docs/workbench.md) when choosing a layout. Each package exposes `./design.json` with its version, public exports and paths to the bundled guides.
+
+## Packages
+
+| Package | Use it for |
 | --- | --- |
-| [`@iquji-community/web-component`](component/README.md) | React components for forms, tables, dialogs, navigation and logs. |
-| [`@iquji-community/web-terminal`](terminal/README.md) | Interactive React terminal with an injectable byte-stream connection. |
-| [`@iquji-community/web-editor`](editor/README.md) | Rich text and code editors for React. The text editor supports Markdown, JSON, YAML, TOML, Shell and plain text. |
-| [`@iquji-community/web-theme`](theme/README.md) | CSS tokens, a React theme provider and light, dark and system modes. |
-| [`@iquji-community/web-theme-appearance`](appearance/README.md) | Optional flat and frosted styles that work with all three densities. |
-| [`@iquji-community/web-icons`](icons/README.md) | React icons with explicit decorative and accessible label options. |
-| [`@iquji-community/web-motion`](motion/README.md) | Animation presets and a React provider that respects reduced motion preferences. |
-| [`@iquji-community/web-i18n`](i18n/README.md) | English and Chinese locale selection, message dictionaries and string interpolation. |
-| [`@iquji-community/web-network`](network/README.md) | HTTP requests, typed JSON responses with timeouts and cancellation, and a same-origin WebSocket terminal transport. |
-| [`@iquji-community/web-query`](query/README.md) | A TanStack Query client and React provider with configurable retry behavior. |
+| [`@iquji-community/web-component`](component/README.md) | Forms, actions and overlays. Use `/patterns`, `/layouts`, `/workbench`, `/window`, `/log-viewer` and `/data-table` for specialized imports. DataTable requires `@tanstack/react-table@8.21.3`. |
+| [`@iquji-community/web-theme`](theme/README.md) | Design tokens, local theme scopes, system preferences and density. |
+| [`@iquji-community/web-theme-appearance`](appearance/README.md) | Optional flat and frosted surfaces. |
+| [`@iquji-community/web-icons`](icons/README.md) | Decorative icons and icons with accessible labels. |
+| [`@iquji-community/web-motion`](motion/README.md) | Motion presets and reduced-motion preferences. |
+| [`@iquji-community/web-editor`](editor/README.md) | Shared editor layout, CodeMirror at `/text` and Tiptap at `/rich-text`. |
+| [`@iquji-community/web-terminal`](terminal/README.md) | A byte-stream terminal with an optional same-origin WebSocket adapter at `/transport`. |
+| [`@iquji-community/web-network`](network/README.md) | HTTP and JSON requests with timeouts, cancellation and `/test-support`. |
+| [`@iquji-community/web-query`](query/README.md) | A TanStack Query client and provider with configurable retries. |
+| [`@iquji-community/web-i18n`](i18n/README.md) | Catalog-based locale selection, fallback messages and interpolation. |
 
-From the repository root, use Bun 1.3.14, Node.js 24 and npm to build the packages, run tests and verify the archives.
+## Contribute
+
+Fork the repository, branch from `main` and open a pull request to `main`. Use your GitHub noreply address. CI runs with read-only permissions and maintainers review changes. See [Contributing](CONTRIBUTING.md) for branch names, titles, optional Git hooks and UI checks.
+
+Use Bun 1.3.14, Node.js 24, npm, Git and Python 3.10 or later. Run the following from the repository root to build packages and documentation, run tests and validate tarballs in a temporary consumer.
 
 ```sh
+bun install --frozen-lockfile
+bunx --no-install playwright install --with-deps chromium
 bun run check
 ```
 
-## Submitting a change
-
-Start product changes on a branch such as `feat/interactive-terminal` from the target `release/X.Y.Z`. Open the PR against that release branch, then open a release PR to `main`. Documentation, tests, CI and preview-site maintenance can go directly to `main` through a PR when the change leaves product code, dependencies and versions intact. Write commit and PR titles as `type(scope): description`, for example `fix(component): keep terminal focus after resizing`.
-
-Enable the repository's Git hooks once per clone. Each commit runs the package and preview checks against the staged files and validates the branch and commit title. To run the staged checks yourself, omit `--install`. Both pull requests require this repository's CI.
-
-```sh
-python3 scripts/check_staged.py --install
-```
+The full release check also requires Firefox, WebKit and Docker. See [browser and visual checks](qa/README.md) for interaction tests, accessibility scans and screenshot baselines.
 
 ## Releases
 
-Add the release notes to [CHANGELOG.md](CHANGELOG.md). After the matching release PR merges and CI succeeds, the repository owner runs **Create Community Web release tag** on protected `main` with the `vX.Y.Z` tag and full merge SHA. The workflow verifies the package versions, creates or verifies the tag, and dispatches npm publication. The preview site deploys independently on `main`. [Create a release tag](.github/workflows/tag-main.yml)
-
-Run `node scripts/tag-main.mjs vX.Y.Z <commit-sha>` with an authenticated GitHub CLI to run the read-only preflight.
+Maintainers prepare `release/X.Y.Z`, update the [changelog](CHANGELOG.md) and run `bun run check:release` with all test browsers installed. After the release PR merges into protected `main` and CI succeeds, the owner uses the [release tag workflow](.github/workflows/tag-main.yml) with `vX.Y.Z` and the full merge SHA to verify the version, create or verify the tag and dispatch npm publication. The preview site deploys separately.
 
 Released under the [MIT License](LICENSE).

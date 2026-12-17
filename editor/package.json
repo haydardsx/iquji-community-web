@@ -4,7 +4,7 @@
     "name": "IQuji Community",
     "email": "community@iqu.lol"
   },
-  "version": "0.4.2",
+  "version": "1.0.0",
   "license": "MIT",
   "type": "module",
   "files": [
@@ -26,13 +26,18 @@
       "types": "./dist/text.d.ts",
       "import": "./dist/text.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./rich-text": {
+      "types": "./dist/rich-text.d.ts",
+      "import": "./dist/rich-text.js"
+    },
+    "./design.json": "./dist/design.json"
   },
   "sideEffects": [
     "./dist/styles.css"
   ],
   "scripts": {
-    "build": "bun ./scripts/build.mjs",
+    "build": "bun ./scripts/build.mjs && node ../scripts/design.mjs editor",
     "test": "bun test ./src",
     "typecheck": "bun --bun tsc --noEmit -p tsconfig.json",
     "check": "bun run build && bun run typecheck && bun run test"
@@ -73,9 +78,9 @@
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.43.15",
     "@fig/lezer-bash": "1.2.5",
-    "@iquji-community/web-component": "0.4.2",
-    "@iquji-community/web-icons": "0.4.2",
-    "@iquji-community/web-theme": "0.4.2",
+    "@iquji-community/web-component": "1.0.0",
+    "@iquji-community/web-icons": "1.0.0",
+    "@iquji-community/web-theme": "1.0.0",
     "@lezer/common": "1.5.4",
     "@lezer/highlight": "1.2.5",
     "@lezer/lr": "1.4.11",
@@ -102,7 +107,7 @@
     "url": "git+https://github.com/haydardsx/iquji-community-web.git",
     "directory": "editor"
   },
-  "homepage": "https://haydardsx.github.io/iquji-community-web/",
+  "homepage": "https://community-web.iquji.com/editor",
   "bugs": {
     "url": "https://github.com/haydardsx/iquji-community-web/issues"
   }

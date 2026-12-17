@@ -5,15 +5,49 @@ import {
 import type { Editor } from "@tiptap/core";
 import type { EditorState } from "@tiptap/pm/state";
 import { useEditorState } from "@tiptap/react";
-import { type ReactElement, useEffect, useRef } from "react";
+import { type ReactElement, useEffect, useRef, useState } from "react";
 import {
-  EDITOR_HIGHLIGHT_COLORS,
-  EDITOR_HIGHLIGHT_PALETTE,
-  EDITOR_TEXT_PALETTE,
-  editorHighlightCss,
-  isEditorColor,
-  isEditorHighlightColor,
+  highlightDefaults,
+  IQUJI_EDITOR_HIGHLIGHT_COLORS,
+  IQUJI_EDITOR_TEXT_PALETTE,
+  isIqujiEditorColor,
+  isIqujiEditorHighlightColor,
 } from "./colors.js";
+
+// The native color input requires a concrete hex value. Read the same variables
+// as the rendered marks, including overrides on a surrounding theme scope.
+function useHighlightPalette(editor: Editor | null) {
+  const [palette, setPalette] = useState(highlightDefaults);
+  useEffect(() => {
+    if (!editor || editor.isDestroyed) return;
+    const host = editor.view.dom;
+    const sync = () => {
+      const style = getComputedStyle(host);
+      const next = { ...highlightDefaults };
+      for (const name of IQUJI_EDITOR_HIGHLIGHT_COLORS) {
+        const value = style
+          .getPropertyValue(`--iquji-color-highlight-${name}`)
+          .trim();
+        if (isIqujiEditorColor(value)) next[name] = value;
+      }
+      setPalette(next);
+    };
+    const observer = new MutationObserver(sync);
+    for (let node: HTMLElement | null = host; node; node = node.parentElement) {
+      observer.observe(node, {
+        attributeFilter: ["data-theme", "data-brand", "style", "class"],
+      });
+    }
+    const media = window.matchMedia?.("(prefers-color-scheme: dark)");
+    media?.addEventListener("change", sync);
+    sync();
+    return () => {
+      observer.disconnect();
+      media?.removeEventListener("change", sync);
+    };
+  }, [editor]);
+  return palette;
+}
 
 export interface IqujiEditorColorControlProps {
   editor: Editor | null;
@@ -41,6 +75,7 @@ export function IqujiEditorColorControl({
   labels,
   colorLabel,
 }: IqujiEditorColorControlProps) {
+  const palette = useHighlightPalette(kind === "highlight" ? editor : null);
   const captured = useRef<{ editor: Editor; state: EditorState } | null>(null);
   const open = useRef(false);
   const changed = useRef(false);
@@ -51,6 +86,7 @@ export function IqujiEditorColorControl({
       color: value?.getAttributes(kind).color as unknown,
       allowed: Boolean(
         value?.isEditable &&
+          value.schema.marks[kind] &&
           (!selectionOnly || !value.state.selection.empty) &&
           value.can().setMark(kind, {
             color: kind === "highlight" ? "yellow" : "#171717",
@@ -59,9 +95,11 @@ export function IqujiEditorColorControl({
     }),
   });
   const color =
-    kind === "highlight" && isEditorHighlightColor(state?.color)
-      ? editorHighlightCss(state.color)
-      : isEditorColor(state?.color)
+    kind === "highlight" &&
+    isIqujiEditorHighlightColor(state?.color) &&
+    !isIqujiEditorColor(state.color)
+      ? palette[state.color]
+      : isIqujiEditorColor(state?.color)
         ? state.color
         : null;
   const blocked = disabled || !state?.allowed;
@@ -80,11 +118,11 @@ export function IqujiEditorColorControl({
       trigger={trigger}
       presets={
         kind === "highlight"
-          ? EDITOR_HIGHLIGHT_COLORS.map((name) => ({
-              value: EDITOR_HIGHLIGHT_PALETTE[name],
+          ? IQUJI_EDITOR_HIGHLIGHT_COLORS.map((name) => ({
+              value: palette[name],
               label: colorLabel(name),
             }))
-          : EDITOR_TEXT_PALETTE.map((value) => ({
+          : IQUJI_EDITOR_TEXT_PALETTE.map((value) => ({
               value,
               label: colorLabel(value),
             }))
@@ -153,8 +191,8 @@ export function IqujiEditorColorControl({
         else {
           const name =
             kind === "highlight"
-              ? EDITOR_HIGHLIGHT_COLORS.find(
-                  (entry) => EDITOR_HIGHLIGHT_PALETTE[entry] === value,
+              ? IQUJI_EDITOR_HIGHLIGHT_COLORS.find(
+                  (entry) => palette[entry] === value,
                 )
               : undefined;
           chain.setMark(kind, { color: name ?? value }).run();
