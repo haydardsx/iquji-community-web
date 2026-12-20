@@ -24,6 +24,13 @@ execFileSync(
   ["-B", "-m", "unittest", "discover", "-s", "scripts", "-p", "test_*.py"],
   { cwd: root, stdio: "inherit" },
 );
+// 仅在托管环境安装锁定的浏览器。本地继续使用预装的 Playwright 浏览器。
+const install = process.env.IQUJI_PLAYWRIGHT_INSTALL;
+if (install) {
+  if (install !== "all" && install !== "chromium") throw new Error("未知的浏览器安装范围。");
+  const browsers = install === "all" ? ["chromium", "firefox", "webkit"] : ["chromium"];
+  run("bunx", "--no-install", "playwright", "install", "--with-deps", ...browsers);
+}
 const releaseTests = readdirSync(join(root, "scripts"))
   .filter((file) => file.endsWith(".test.mjs"))
   .sort();

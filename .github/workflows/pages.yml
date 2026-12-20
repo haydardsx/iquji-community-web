@@ -29,9 +29,9 @@ jobs:
           node-version: 24
       - uses: actions/configure-pages@v5
         id: pages
-      - run: bun install --frozen-lockfile
-      - run: bunx --no-install playwright install --with-deps chromium firefox webkit
       - name: Verify packages, preview, isolated consumer, browsers, accessibility and screenshots
+        env:
+          IQUJI_PLAYWRIGHT_INSTALL: all
         run: bun run check:release
       - name: 检查预览站的发布文件
         run: python3 .github/scripts/community_guard.py --repo . --tree HEAD --site preview/doc_build

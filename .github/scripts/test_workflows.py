@@ -33,8 +33,9 @@ class WorkflowTests(unittest.TestCase):
                 steps = gate["steps"]
                 commands = [step.get("run") for step in steps]
                 index = commands.index("bun run check:release")
-                self.assertIn("bunx --no-install playwright install --with-deps chromium firefox webkit",
-                              commands[:index])
+                self.assertEqual(steps[index]["env"]["IQUJI_PLAYWRIGHT_INSTALL"], "all")
+                self.assertNotIn("bun install --frozen-lockfile", commands)
+                self.assertFalse(any("unittest discover" in (cmd or "") for cmd in commands))
                 self.assertNotIn("if", steps[index])
                 self.assertNotIn("continue-on-error", steps[index])
                 self.assertNotIn("continue-on-error", gate)
@@ -43,6 +44,19 @@ class WorkflowTests(unittest.TestCase):
                     self.assertEqual(jobs[publish]["permissions"]["id-token"], "write")
                     uploads = [i for i, step in enumerate(steps) if step.get("uses", "").startswith("actions/upload-")]
                     self.assertTrue(uploads and min(uploads) > index)
+
+    def test_check_owns_the_root_install_and_browser_setup(self):
+        source = (ROOT / "scripts/check.mjs").read_text()
+        install = 'run("bun", "install", "--frozen-lockfile")'
+        self.assertEqual(source.count(install), 1)
+        self.assertIn('install === "all" ? ["chromium", "firefox", "webkit"] : ["chromium"]', source)
+        browser = 'run("bunx", "--no-install", "playwright", "install", "--with-deps", ...browsers)'
+        self.assertLess(source.index(install), source.index(browser))
+        self.assertLess(source.index(browser), source.index('run("bun", "run", "test:consumer")'))
+        self.assertEqual(source.count('"unittest"'), 2)
+        verification = workflow("release")["jobs"]["verify-registry"]["steps"][-1]["run"]
+        self.assertIn("IQUJI_PLAYWRIGHT_INSTALL=chromium bun run check", verification)
+        self.assertNotIn("bun install", verification)
 
     def test_fork_ci_is_read_only(self):
         ci = workflow("ci")
