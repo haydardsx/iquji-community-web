@@ -18,6 +18,7 @@ bun run check
 
 | 改动 | 在仓库根目录执行 | 核对内容 |
 | --- | --- | --- |
+| 暂存文件 | `bun run preflight` | 在隔离快照中核对分支、公开内容和空白符 |
 | 模块移动或拆分 | `bun run check:architecture` | 循环依赖、跨层引用和非公开导入 |
 | 导出或类型 | `bun run check:api` | 公开声明与快照、迁移表是否一致 |
 | 主题和样式变量 | `bun run check:tokens` | 样式变量是否有定义，生成的样式和文档是否与源码一致 |

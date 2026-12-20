@@ -69,10 +69,18 @@ class StagedCheckTests(unittest.TestCase):
         self.assertEqual(self.run.call_args_list, [
             call([sys.executable, ".github/scripts/community_guard.py", "--repo", ".",
                   "--tree", "HEAD", "--since", HEAD], cwd=SNAPSHOT, env=clean, check=True),
-            call(["bun", "install", "--frozen-lockfile"], cwd=SNAPSHOT, env=clean, check=True),
+            call(["git", "diff", "--check", HEAD, "HEAD"], cwd=SNAPSHOT, env=clean, check=True),
             call(["bun", "run", "check"], cwd=SNAPSHOT, env=clean, check=True),
         ])
         self.assertEqual(os.environ["GIT_INDEX_FILE"], "selected-index")
+
+    def test_quick_preflight_uses_the_guard_without_a_build(self):
+        self.prepare_snapshot()
+        staged.check_staged(quick=True)
+        self.assertEqual([entry.args[0] for entry in self.run.call_args_list], [
+            [sys.executable, ".github/scripts/community_guard.py", "--repo", ".", "--tree", "HEAD", "--since", HEAD],
+            ["git", "diff", "--check", HEAD, "HEAD"],
+        ])
 
     def test_failed_guard_stops_before_dependency_install(self):
         self.prepare_snapshot()

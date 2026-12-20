@@ -18,6 +18,7 @@ bun run check
 
 | Change | Run at the repository root | What to check |
 | --- | --- | --- |
+| Staged files | `bun run preflight` | Branch, public content and whitespace in an isolated snapshot |
 | Module move or split | `bun run check:architecture` | Cycles, layer violations and private imports |
 | Exports or types | `bun run check:api` | Public declarations, snapshots and migration tables agree |
 | Themes and CSS variables | `bun run check:tokens` | CSS variables are defined and generated styles and docs match their source |

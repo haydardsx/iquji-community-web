@@ -20,7 +20,7 @@ def git(*args, cwd=ROOT, env=None):
     ).strip()
 
 
-def check_staged():
+def check_staged(*, quick=False):
     branch = git("symbolic-ref", "--short", "HEAD")
     check_branch(branch)
     head = git("rev-parse", "HEAD")
@@ -49,8 +49,9 @@ def check_staged():
             [sys.executable, ".github/scripts/community_guard.py", "--repo", ".", "--tree", "HEAD", "--since", head],
             cwd=snapshot, env=environment, check=True,
         )
-        subprocess.run(["bun", "install", "--frozen-lockfile"], cwd=snapshot, env=environment, check=True)
-        subprocess.run(["bun", "run", "check"], cwd=snapshot, env=environment, check=True)
+        subprocess.run(["git", "diff", "--check", head, "HEAD"], cwd=snapshot, env=environment, check=True)
+        if not quick:
+            subprocess.run(["bun", "run", "check"], cwd=snapshot, env=environment, check=True)
 
     if (git("write-tree"), git("rev-parse", "HEAD"), git("symbolic-ref", "--short", "HEAD")) != (tree, head, branch):
         raise ValueError("暂存区或当前分支在检查期间变化，请重新运行提交检查。")
@@ -82,10 +83,15 @@ def install():
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--install", action="store_true", help="安装 Git 提交钩子")
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--quick", action="store_true", help="只核对暂存内容的分支、公开范围和空白符")
+    choice.add_argument("--install", action="store_true", help="安装 Git 提交钩子")
     arguments = parser.parse_args()
     try:
-        (install if arguments.install else check_staged)()
+        if arguments.install:
+            install()
+        else:
+            check_staged(quick=arguments.quick)
     except ValueError as error:
         raise SystemExit(str(error)) from None
     except (OSError, subprocess.SubprocessError):

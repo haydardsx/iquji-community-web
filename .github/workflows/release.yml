@@ -40,9 +40,7 @@ jobs:
           [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           git merge-base --is-ancestor "$RELEASE_TAG^{commit}" HEAD
           git diff --exit-code "$RELEASE_TAG" HEAD -- appearance component editor i18n icons motion network query terminal theme >/dev/null
-          bun install --frozen-lockfile
-          bunx --no-install playwright install --with-deps chromium
-          bun run check >/dev/null 2>&1
+          IQUJI_PLAYWRIGHT_INSTALL=chromium bun run check >/dev/null 2>&1
           node scripts/release.mjs --verify-published >/dev/null 2>&1
 
   verify-tag:
@@ -78,9 +76,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: bun install --frozen-lockfile
-      - run: bunx --no-install playwright install --with-deps chromium firefox webkit
       - name: Verify packages, preview, isolated consumer, browsers, accessibility and screenshots
+        env:
+          IQUJI_PLAYWRIGHT_INSTALL: all
         run: bun run check:release
       - name: 准备首次注册制品
         id: archives
