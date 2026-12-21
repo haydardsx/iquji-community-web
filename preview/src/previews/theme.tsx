@@ -1,25 +1,38 @@
 import {
+  IqujiField,
   IqujiInput,
   IqujiSegmentedControl,
+  IqujiSelect,
   IqujiSwitch,
 } from "@iquji-community/web-component";
 import {
   createIqujiThemePrepaintScript,
   IQUJI_THEME_MODES,
+  IQUJI_THEME_PRESETS,
   IqujiThemePrepaintScript,
   IqujiThemeProvider,
   parseIqujiDensity,
   parseIqujiThemeMode,
+  parseIqujiThemePreset,
   resolveIqujiThemeMode,
   useIqujiTheme,
 } from "@iquji-community/web-theme";
 
+import { IQUJI_TOKENS } from "@iquji-community/web-theme/tokens";
 import type { ComponentPreview } from "../catalog";
 import { usePreviewText } from "../i18n/use-preview-text";
 
 function ThemeDemo() {
   const text = usePreviewText();
-  const { mode, resolvedTheme, setDensity, setMode, density } = useIqujiTheme();
+  const {
+    preset,
+    setPreset,
+    mode,
+    resolvedTheme,
+    setDensity,
+    setMode,
+    density,
+  } = useIqujiTheme();
   const modes = {
     light: text("浅色", "Light"),
     dark: text("深色", "Dark"),
@@ -32,6 +45,18 @@ function ThemeDemo() {
   };
   return (
     <div className="catalog-preview-stack theme-demo">
+      <IqujiField label={text("风格", "Style")}>
+        <IqujiSelect
+          value={preset}
+          onValueChange={(value) =>
+            setPreset(parseIqujiThemePreset(value) ?? "iquji")
+          }
+          options={IQUJI_THEME_PRESETS.map((value) => {
+            const profile = IQUJI_TOKENS.presets[value];
+            return { value, label: text(profile.zh, profile.en) };
+          })}
+        />
+      </IqujiField>
       <strong>{text("主题", "Theme")}</strong>
       <IqujiSegmentedControl
         label={text("主题", "Theme")}

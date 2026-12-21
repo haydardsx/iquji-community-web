@@ -224,7 +224,8 @@ async function verifySkinCss(page, cwd) {
   const tokens = readJSON(
     installed.resolve(packageName("theme") + "/tokens.json"),
   );
-  const names = new Set(Object.values(tokens).flatMap(Object.keys));
+  const names = new Set(Object.keys(tokens.light));
+  assert.equal(Object.keys(tokens.presets).length, 16);
   const primary = page
     .locator(".iquji-button--primary")
     .filter({ hasText: "Load collection" });
@@ -232,14 +233,17 @@ async function verifySkinCss(page, cwd) {
   const field = page.getByRole("textbox", { name: "Book title" });
   await page.getByRole("button", { name: "Edit title" }).click();
   await expect(field).toBeVisible();
+  await field.click();
   await field.fill("Meadow guide");
+  await expect(field).toBeFocused();
   await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Done" })).toBeFocused();
   const scenarios = [
-    ...["standard", "flat", "cartoon", "soft", "frosted", "glass"].map((name) =>
+    ...Object.keys(tokens.presets).map((name) =>
       createSkin(name, "spacious"),
     ),
     {
-      ...createSkin("glass", "compact"),
+      ...createSkin("liquid-glass", "compact"),
       color: "#164591",
       radius: 9,
       shadow: 3,
@@ -253,30 +257,35 @@ async function verifySkinCss(page, cwd) {
       assert.ok(names.has(key), key);
     const style = await page.addStyleTag({ content: css });
     try {
+      const profile = tokens.presets[name].dark;
+      const radius = profile["--iquji-control-outline-radius"] ?? skin.radius + "px";
       for (const element of [primary, field]) {
-        await expect(element).toHaveCSS("border-radius", skin.radius + "px");
+        await expect(element).toHaveCSS("border-radius", radius);
         await expect(element).toHaveCSS(
           "height",
           skin.density === "compact" ? "36px" : "52px",
         );
-        if (skin.shadow)
+        const key = element === primary ? "--iquji-control-shadow" : "--iquji-field-shadow";
+        if (skin.shadow !== tokens.presets[name].shadow ||
+            (profile[key] ?? tokens.light[key]) !== "none")
           await expect(element).not.toHaveCSS("box-shadow", "none");
         else await expect(element).toHaveCSS("box-shadow", "none");
       }
       await expect(frame).toHaveCSS(
         "border-radius",
-        name === "standard" ? "12px" : Math.round(skin.radius * 1.3) + "px",
+        profile["--iquji-radius-panel"] ??
+          (name === "iquji" ? "12px" : Math.round(skin.radius * 1.3) + "px"),
       );
       await expect(page.locator(".iquji-dialog__surface")).toHaveCSS(
         "border-radius",
-        name === "standard" ? "16px" : Math.round(skin.radius * 1.55) + "px",
+        name === "iquji" ? "16px" : Math.round(skin.radius * 1.55) + "px",
       );
-      if (name === "cartoon")
+      if (["pixel", "neo-brutalism", "hand-drawn"].includes(name))
         await expect(field).toHaveCSS("border-width", "2px");
-      if (name === "soft") await expect(field).toHaveCSS("box-shadow", /inset/);
-      if (name === "frosted")
+      if (name === "neumorphism") await expect(field).toHaveCSS("box-shadow", /inset/);
+      if (["glassmorphism", "liquid-glass"].includes(name))
         await expect(primary).toHaveCSS("backdrop-filter", /blur/);
-      if (name === "glass")
+      if (name === "liquid-glass")
         await expect(primary).toHaveCSS("background-image", /linear-gradient/);
       if (skin.color === "#164591") {
         await expect(primary).toHaveCSS("background-color", "rgb(22, 69, 145)");
@@ -300,7 +309,7 @@ async function verifySkinCss(page, cwd) {
   await expect(primary).toHaveCSS("background-color", "rgb(140, 28, 33)");
   await expect(primary).toHaveCSS("height", "44px");
   console.log(
-    "Verified exported CSS on installed buttons, fields, tables and dialogs.",
+    "Verified all 16 exported presets on installed buttons, fields, tables and dialogs.",
   );
 }
 

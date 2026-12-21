@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-CSS tokens, a React theme provider and light, dark and system modes.
+Design tokens and a React provider with 16 presets. Each supports light, dark and system modes.
 
 ```sh
 npm install react@19.2.4 react-dom@19.2.4 @iquji-community/web-theme
@@ -14,13 +14,17 @@ import { IqujiThemeProvider } from "@iquji-community/web-theme";
 import type { ReactNode } from "react";
 
 export function Theme({ children }: { children: ReactNode }) {
-  return <IqujiThemeProvider defaultMode="system">{children}</IqujiThemeProvider>;
+  return (
+    <IqujiThemeProvider defaultMode="system" preset="iquji" presetStorageKey="ui.preset">
+      {children}
+    </IqujiThemeProvider>
+  );
 }
 ```
 
 ## Tokens
 
-The stylesheets, JSON, motion and terminal defaults come from `theme/src/tokens.ts`. Maintainers run `bun run generate` in the theme package after editing it. Apps import `@iquji-community/web-theme/tokens.css` before other stylesheets. Tools can read `@iquji-community/web-theme/tokens.json`. Import `IQUJI_TOKENS` and the `IqujiTokenName` type from `@iquji-community/web-theme/tokens` for TypeScript access.
+The stylesheets, JSON, motion and terminal defaults come from `theme/src/tokens.ts` and `theme/src/presets.ts`. Run `bun run generate` in the theme package after editing either file. Apps import `@iquji-community/web-theme/tokens.css` before other stylesheets. Tools can read `@iquji-community/web-theme/tokens.json`. Import `IQUJI_TOKENS` and the `IqujiTokenName` type from `@iquji-community/web-theme/tokens` for TypeScript access.
 
 | Group | Representative tokens |
 | --- | --- |
@@ -29,31 +33,31 @@ The stylesheets, JSON, motion and terminal defaults come from `theme/src/tokens.
 | Accent and action | `--iquji-color-accent`, `--iquji-color-accent-strong`, `--iquji-color-accent-contrast`, `--iquji-color-accent-soft`, `--iquji-color-action-primary`, `--iquji-color-action-primary-hover`, `--iquji-color-action-danger`, `--iquji-color-action-danger-hover`, `--iquji-color-action-contrast` |
 | Status and disabled | `--iquji-color-neutral-{fill,text}`, `--iquji-color-{info,positive,warning,critical}-{fill,text,border}`, `--iquji-color-disabled-{fill,text}` |
 | Selection, highlights and terminal | `--iquji-color-selection`, `--iquji-color-highlight-{yellow,green,blue,purple,pink}`, `--iquji-color-terminal-{bg,text,border,cursor,selection}` |
-| Typography | `--iquji-font-sans`, `--iquji-font-mono`, `--iquji-font-size-{micro,caption,body-sm,body-md,body-lg,title-sm,title-md,title-lg,display-sm..display-2xl}`, `--iquji-line-height-*`, `--iquji-font-weight-{regular,medium,semibold,bold}` |
+| Typography | `--iquji-font-sans`, `--iquji-font-heading`, `--iquji-font-mono`, `--iquji-font-size-{micro,caption,body-sm,body-md,body-lg,title-sm,title-md,title-lg,display-sm..display-2xl}`, `--iquji-line-height-*`, `--iquji-font-weight-{regular,medium,semibold,bold}` |
 | Spacing and control heights | `--iquji-space-0-5` … `--iquji-space-16` (4px base with 2px half steps), `--iquji-density-space-*`, `--iquji-density-control-height*`, control padding, group and section gaps, table row height and navigation row height |
 | Radius | `--iquji-radius-{xs,sm,md,lg,xl,2xl,pill,circle}`, role aliases `--iquji-radius-control` (8px), `--iquji-radius-panel` (12px), `--iquji-radius-overlay` (16px) |
 | Elevation and layers | `--iquji-shadow-{surface,control,raised,overlay,modal,edge-start,edge-end}`, `--iquji-z-{content,sticky,shell,chrome,skip-link,window,popover,toast}`, `--iquji-blur-{sm,md,lg,xl}` |
 | Motion and focus | `--iquji-motion-{control,overlay,route}`, `--iquji-ease-{standard,enter,exit}`, `--iquji-focus-ring` |
 
-The light values live on `:root`. Dark overrides live under `:root[data-theme="dark"]` and under `@media (prefers-color-scheme: dark)` for `:root:not([data-theme])`; both dark blocks define the same token names. Action and terminal tokens keep the same values in both modes; disabled controls keep the same light-grey fill while their disabled text adjusts slightly for dark mode. Under `prefers-reduced-motion: reduce`, the motion durations collapse to `0.01ms`.
+## Presets and color modes
 
-The base theme provides semantic tokens and a neutral default appearance. Flat and frosted styles are optional CSS extensions that can be imported independently. Apps can also install only this package and override the semantic tokens themselves.
+`IQUJI_THEME_PRESETS` lists all IDs of type `IqujiThemePreset`. Validate external input with `parseIqujiThemePreset(value)`, which returns `undefined` for unknown IDs. `IQUJI_TOKENS.presets[id]` provides `zh` and `en` labels plus `light` and `dark` token overrides.
 
-The package tests assert that the published token groups exist, that body, status, accent and action color pairs keep at least 4.5:1 contrast in both themes, and that the explicit and system dark blocks provide the same token set.
+| Option | Default | Runtime example | Storage key | Root attribute |
+| --- | --- | --- | --- | --- |
+| `preset` | `iquji` | `setPreset("linear")` | `presetStorageKey` | `data-preset` |
+| `defaultMode` | `system` | `setMode("dark")` | `storageKey` | `data-theme` |
+| `density` | `standard` | `setDensity("compact")` | `densityStorageKey` | `data-density` |
 
-## Theme modes
+`useIqujiTheme()` returns `preset`, `mode`, `resolvedTheme`, `density`, `appearance` and their setters for configurable preferences. `system` tracks OS changes. Both `resolvedTheme` and `data-theme` are `light` or `dark`. Supply distinct optional storage keys to persist each preference independently.
 
-- `light` (default): `:root` supplies the light values and `color-scheme: light`.
-- `dark`: set `data-theme="dark"` on `<html>`; the provider does this when the resolved theme is dark.
-- `system`: `IqujiThemeProvider` resolves `prefers-color-scheme: dark` and follows changes while mounted. Without a provider, `tokens.css` also applies dark values under `@media (prefers-color-scheme: dark)` when `<html>` has no `data-theme`.
+CSS-only pages can set the attributes directly on `<html>`. Omitting `data-theme` follows the OS. Reduced motion shortens durations to `0.01ms`. Both glass presets support reduced transparency.
 
-`IqujiThemeProvider` accepts `defaultMode` (`"light"`, `"dark"` or `"system"`, default `"system"`), `density` (`"compact"`, `"standard"` or `"spacious"`, default `"standard"`), and optional `storageKey` and `densityStorageKey` values. The app supplies these keys to persist the mode and density separately. The provider writes the resolved theme to `data-theme`, the density to `data-density`, and `colorScheme` to `<html>`. `useIqujiTheme()` returns `{ mode, resolvedTheme, density, appearance, setMode, setDensity, setAppearance }`.
-
-To avoid a first-frame flash in server-rendered or code-split apps, render `IqujiThemePrepaintScript` (or use `createIqujiThemePrepaintScript`) in the document head with the same `defaultMode`, `density`, `storageKey` and `densityStorageKey` as the provider, before stylesheets and the app bundle. Pass `nonce` when your Content Security Policy requires it.
+For server rendering, place `IqujiThemePrepaintScript` before stylesheets and scripts in the document head or use `createIqujiThemePrepaintScript`. Match the provider’s initial options and storage keys to prevent a flash. Pass `nonce` if required by your Content Security Policy.
 
 ## Local themes
 
-`IqujiThemeScope` applies mode, density and appearance to a local container. It leaves the document root and browser storage untouched. Aliases resolve again at each scope. For portaled overlays, pass the container ref to the `container` prop of `IqujiOverlayScopeProvider` from `@iquji-community/web-component` so overlays inherit the local variables.
+`IqujiThemeScope` applies a preset, mode, density and appearance locally. Omit `preset` to inherit the parent context’s preset. It leaves the document root and browser storage untouched. Aliases resolve again at each scope. For portaled overlays, pass the container ref to the `container` prop of `IqujiOverlayScopeProvider` from `@iquji-community/web-component` so overlays inherit the local variables.
 
 ```tsx
 import { IqujiThemeScope } from "@iquji-community/web-theme";
@@ -61,7 +65,7 @@ import type { ReactNode } from "react";
 
 export function Panel({ children }: { children: ReactNode }) {
   return (
-    <IqujiThemeScope defaultMode="dark" density="compact" className="brand-scope">
+    <IqujiThemeScope preset="linear" defaultMode="dark" density="compact" className="brand-scope">
       {children}
     </IqujiThemeScope>
   );
@@ -70,9 +74,11 @@ export function Panel({ children }: { children: ReactNode }) {
 
 ## Density
 
-Set `density="compact"`, `"standard"` or `"spacious"` on `IqujiThemeProvider`, or set the matching `data-density` on `<html>`, to switch spacing scales, control padding and heights, table row heights and navigation row heights together. Standard mode uses 44px controls and rows, compact mode uses 36px, and spacious mode uses 52px. `setDensity()` switches at runtime and `densityStorageKey` can persist the choice. Components that consume density tokens update together; the desktop workbench can override individual dimensions in its own region.
+Set `density="compact"`, `"standard"` or `"spacious"` on `IqujiThemeProvider`, or set the matching `data-density` on `<html>`, to switch spacing scales, control padding and heights, table row heights and navigation row heights together. Standard mode uses 44px controls and rows, compact mode uses 36px, and spacious mode uses 52px. `setDensity()` switches at runtime and `densityStorageKey` can persist the choice. Components that consume density tokens update together. The desktop workbench can override individual dimensions in its own region.
 
-To use an optional appearance extension, install `@iquji-community/web-theme-appearance` and import a stylesheet from the app entry point. The base theme can still be used on its own.
+## Optional appearance extensions
+
+The base package includes all 16 presets. To add the independent flat or frosted extension, install `@iquji-community/web-theme-appearance` and import a stylesheet from the app entry point. The base theme can still be used on its own.
 
 ```sh
 npm install @iquji-community/web-theme @iquji-community/web-theme-appearance

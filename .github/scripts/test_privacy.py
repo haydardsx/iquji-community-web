@@ -14,12 +14,12 @@ class PrivacyTests(unittest.TestCase):
     def test_source_and_package_paths(self):
         allowed = policy.Scan()
         for path in ("AGENTS.md", "CONTRIBUTING.md", "CHANGELOG.md",
-                     "docs/tokens.md", "docs/consumer.zh-CN.md", "docs/visual-review.md"):
+                     "docs/tokens.md", "UI.md", "docs/visual-review.md"):
             allowed.path(path)
         allowed.path("dist/design/consumer.md", artifact=True, package=True)
         self.assertFalse(allowed.findings)
         for path, artifact in (("other/AGENTS.md", False), ("AGENTS.md", True),
-                               ("docs/local.md", False), ("docs/consumer.md", True),
+                               ("docs/local.md", False), ("docs/UI.md", False), ("docs/tools.md", False), ("docs/consumer.md", True),
                                ("dist/design/consumer.md", False), ("other/CHANGELOG.md", False),
                                ("dist/design/unknown.md", True), ("docs/.env", False)):
             denied = policy.Scan()

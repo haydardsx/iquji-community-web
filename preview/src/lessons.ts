@@ -171,7 +171,6 @@ export const guideIntro: Record<string, Label> = {
     "在本地检查改动并提交贡献。",
     "Check changes locally and prepare a contribution.",
   ],
-  tools: ["了解如何审查布局和可访问性。", "Review layouts and accessibility."],
   migration: [
     "查找旧接口的新名称和导入路径。",
     "Find renamed APIs and updated imports.",

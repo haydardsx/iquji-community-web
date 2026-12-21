@@ -76,12 +76,14 @@ export function ExampleScope({
   full?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const skin = useSkin();
   const locale = language === "en" ? "en-US" : "zh-CN";
   return (
     <IqujiThemeScope
       ref={host}
       defaultMode={useDark() ? "dark" : "light"}
-      density={useSkin().density}
+      density={skin.density}
+      preset={skin.preset}
       className={full ? "review-example" : "catalog-preview"}
     >
       {full && <StyleSheet />}

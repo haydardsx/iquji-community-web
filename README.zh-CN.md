@@ -27,7 +27,7 @@ export function SaveAction({ onSave }: { onSave: () => void }) {
 }
 ```
 
-需要完整组件样式时，将 `core.css` 替换为 `styles.css`。[使用指南](docs/consumer.zh-CN.md)介绍了默认品牌色 `#8c1c21`、主题定制和无障碍状态。选择布局时可参考[页面模式](docs/patterns.zh-CN.md)和[工作台指南](docs/workbench.zh-CN.md)。每个包都提供 `./design.json`，可在本地读取已安装版本、公开接口和随包分发的指南路径。
+需要完整组件样式时，将 `core.css` 替换为 `styles.css`。[使用指南](UI.md#组件使用规范)介绍了默认品牌色 `#8c1c21`、主题定制和无障碍状态。选择布局时可参考[页面模式](docs/patterns.zh-CN.md)和[工作台指南](docs/workbench.zh-CN.md)。每个包都提供 `./design.json`，可在本地读取已安装版本、公开接口和随包分发的指南路径。
 
 ## 包与用途
 

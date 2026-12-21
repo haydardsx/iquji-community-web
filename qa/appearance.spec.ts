@@ -25,9 +25,11 @@ test("@browser switching styles preserves form state and uses the same settings 
   const { field, trigger, panel, select } = await appearance(page);
   await field.fill("Unfinished draft");
   await trigger.click();
-  await select("卡通");
+  await select("新粗野主义");
   await expect(field).toHaveCSS("border-width", "2px");
-  await expect(field).toHaveCSS("border-radius", "14px");
+  await expect(
+    panel.locator('[data-preset-id="neo-brutalism"]'),
+  ).toHaveAttribute("aria-pressed", "true");
   await select("新拟态");
   await expect(field).toHaveCSS("box-shadow", /inset/);
   await select("液态玻璃");
@@ -59,6 +61,30 @@ test("@browser switching styles preserves form state and uses the same settings 
   await expect(submit).toHaveCSS("background-color", "rgb(140, 28, 33)");
   await expect(submit).toHaveCSS("height", "44px");
   await bench.close();
+});
+
+test("@browser an explicit mode survives OS changes until system mode is restored", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  const { trigger, panel } = await appearance(page);
+  const preview = page.locator(".catalog-preview");
+  await expect(preview).toHaveAttribute("data-theme", "dark");
+  await trigger.click();
+  await panel.locator('[data-mode="light"]').click();
+  await panel.locator('[data-preset-id="linear"]').click();
+  await expect(preview).toHaveAttribute("data-theme", "light");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.reload();
+  await expect(preview).toHaveAttribute("data-theme", "light");
+  await expect(preview).toHaveAttribute("data-preset", "linear");
+  await trigger.click();
+  await panel.locator('[data-mode="system"]').click();
+  await expect(preview).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(preview).toHaveAttribute("data-theme", "light");
+  await expect(preview).toHaveAttribute("data-preset", "linear");
 });
 
 test("@browser clipboard contains public CSS variables only", async ({
@@ -120,8 +146,8 @@ test("@browser popovers inherit the local scope and settings has a single naviga
 });
 
 for (const [name, dark] of [
-  ["卡通", false],
-  ["扁平磨砂", true],
+  ["黏土拟态", false],
+  ["玻璃拟态", true],
   ["新拟态", false],
   ["液态玻璃", true],
 ] as const) {
@@ -142,6 +168,41 @@ for (const [name, dark] of [
     ).toEqual([]);
   });
 }
+for (const mode of ["light", "dark"] as const) {
+  test(`@a11y every appearance preset in ${mode} mode`, async ({ page }) => {
+    test.setTimeout(90000);
+    const { trigger, panel } = await appearance(page);
+    await trigger.click();
+    await panel.locator(`[data-mode="${mode}"]`).click();
+    const scope = page.locator(".catalog-preview");
+    await expect(scope).toHaveAttribute("data-theme", mode);
+    const samples = panel.locator("[data-preset-id]");
+    await expect(samples).toHaveCount(16);
+    for (const sample of await samples.all()) {
+      const preset = await sample.getAttribute("data-preset-id");
+      if (!preset) throw new Error("缺少风格标识");
+      await sample.click();
+      await expect(sample).toHaveAttribute("aria-pressed", "true");
+      await expect(scope).toHaveAttribute("data-preset", preset);
+      // 在颜色过渡结束时测量。样式表中的中间帧不代表任一风格的文字对比度。
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        for (const animation of document.getAnimations())
+          if (animation instanceof CSSTransition) animation.finish();
+      });
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+        .analyze();
+      expect(
+        violations.flatMap((v) =>
+          v.nodes.map((n) => [v.id, n.target, n.failureSummary]),
+        ),
+        `${mode} ${preset}`,
+      ).toEqual([]);
+    }
+  });
+}
+
 for (const [width, path, cancel, remove] of [
   [1360, "/zh/example-confirm-dialog", "取消", "删除草稿"],
   [320, "/example-confirm-dialog", "Cancel", "Delete draft"],

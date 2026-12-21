@@ -52,3 +52,25 @@ test("creates an inline prepaint script without leaking raw storage keys", () =>
   expect(script).toContain("\\u003c/script>");
   expect(markup).toContain('nonce="nonce-value"');
 });
+
+test("首帧恢复经校验的风格，不接受未知值或脚本片段", () => {
+  const key = 'theme"</script>';
+  const script = createIqujiThemePrepaintScript({
+    presetStorageKey: key,
+    preset: "linear",
+  });
+  expect(script).not.toContain("</script>");
+  for (const saved of ["glassmorphism", "toString", null]) {
+    const documentElement = { dataset: { preset: "" }, style: {} };
+    runInNewContext(script, {
+      document: { documentElement },
+      matchMedia: () => ({ matches: false }),
+      localStorage: {
+        getItem: (name: string) => (name === key ? saved : null),
+      },
+    });
+    expect(documentElement.dataset.preset).toBe(
+      saved === "glassmorphism" ? saved : "linear",
+    );
+  }
+});

@@ -98,6 +98,7 @@
 | CSS 变量 | 声明值 |
 | --- | --- |
 | `--iquji-font-sans` | `Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif` |
+| `--iquji-font-heading` | `var(--iquji-font-sans)` |
 | `--iquji-font-mono` | `"SFMono-Regular", Consolas, "Liberation Mono", monospace` |
 | `--iquji-line-height-tight` | `1.4` |
 | `--iquji-line-height-normal` | `1.6` |
@@ -212,7 +213,9 @@
 | `--iquji-surface-backdrop-filter` | `none` |
 | `--iquji-border-style` | `solid` |
 | `--iquji-border-width` | `1px` |
-| `--iquji-control-shadow` | `none` |
+| `--iquji-control-shadow` | `0 1px 2px rgb(27 17 19 / 12%), inset 0 1px 0 rgb(255 255 255 / 12%)` |
+| `--iquji-control-outline-radius` | `var(--iquji-radius-control)` |
+| `--iquji-control-pressed-shadow` | `inset 0 1px 3px rgb(0 0 0 / 15%)` |
 | `--iquji-field-shadow` | `none` |
 | `--iquji-control-sheen` | `none` |
 | `--iquji-control-edge` | `transparent` |
@@ -239,8 +242,8 @@
 | `--iquji-shadow-edge-start` | `2px 0 6px rgb(0 0 0 / 5%)` |
 | `--iquji-shadow-edge-end` | `-2px 0 6px rgb(0 0 0 / 5%)` |
 | `--iquji-shadow-raised` | `0 4px 16px rgb(0 0 0 / 3%)` |
-| `--iquji-shadow-overlay` | `0 10px 32px rgb(0 0 0 / 7%)` |
-| `--iquji-shadow-modal` | `0 16px 48px rgb(0 0 0 / 10%)` |
+| `--iquji-shadow-overlay` | `0 2px 5px rgb(24 21 26 / 5%), 0 12px 32px rgb(24 21 26 / 9%)` |
+| `--iquji-shadow-modal` | `0 3px 8px rgb(24 21 26 / 7%), 0 20px 56px rgb(24 21 26 / 12%)` |
 
 ## 动效
 
@@ -283,6 +286,29 @@
 ## 模式与偏好覆盖
 
 下面只列出各模式重新声明的变量。明暗、密度与外观可以独立组合。在 `IqujiThemeScope` 容器上设置覆盖，别名会在该容器内重新计算。平面和磨砂预设需要导入对应的可选外观样式。
+
+### 风格预设
+
+在 `IqujiThemeProvider` 或 `IqujiThemeScope` 上设置 `preset`。未指定时根主题使用 `iquji`。每种风格的明暗覆盖分别见 `IQUJI_TOKENS.presets[id].light` 和 `.dark`。
+
+| 风格 | 标识 | 主操作色 |
+| --- | --- | --- |
+| iquji | `iquji` | `#8c1c21` |
+| 线性风格 | `linear` | `#5155bb` |
+| 玻璃拟态 | `glassmorphism` | `#8a5022` |
+| 液态玻璃 | `liquid-glass` | `#095b94` |
+| 极光风 | `aurora` | `#076559` |
+| 黏土拟态 | `claymorphism` | `#a13269` |
+| 新拟态 | `neumorphism` | `#35578a` |
+| 赛博朋克 | `cyberpunk` | `#96306b` |
+| 像素风 | `pixel` | `#7443b4` |
+| Y2K | `y2k` | `#852379` |
+| 手绘风 | `hand-drawn` | `#754421` |
+| 暗色奢华 | `dark-luxury` | `#785423` |
+| Bento 网格 | `bento` | `#365b20` |
+| 新粗野主义 | `neo-brutalism` | `#124abb` |
+| 瑞士风格 | `swiss` | `#bb251a` |
+| 杂志风 | `editorial` | `#97391d` |
 
 ### 深色模式 (`dark`)
 
@@ -386,6 +412,12 @@
 
 | CSS 变量 | 声明值 |
 | --- | --- |
+| `--iquji-control-outline-radius` | `var(--iquji-radius-control)` |
+| `--iquji-control-shadow` | `none` |
+| `--iquji-control-pressed-shadow` | `none` |
+| `--iquji-field-shadow` | `none` |
+| `--iquji-control-sheen` | `none` |
+| `--iquji-surface-sheen` | `none` |
 | `--iquji-radius-xs` | `0px` |
 | `--iquji-radius-sm` | `0px` |
 | `--iquji-radius-md` | `0px` |
@@ -419,6 +451,7 @@
 
 | CSS 变量 | 声明值 |
 | --- | --- |
+| `--iquji-control-outline-radius` | `var(--iquji-radius-control)` |
 | `--iquji-radius-xs` | `6px` |
 | `--iquji-radius-sm` | `8px` |
 | `--iquji-radius-md` | `12px` |

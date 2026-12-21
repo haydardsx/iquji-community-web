@@ -21,8 +21,10 @@ class WorkflowTests(unittest.TestCase):
     def test_all_publication_paths_require_the_same_checks(self):
         scripts = json.loads((ROOT / "package.json").read_text())["scripts"]
         self.assertEqual(scripts["check:release"].split(" && "), [
-            "bun run check", "bun run test:browser", "bun run test:a11y", "bun run test:visual",
+            "bun run check", "bun run test:browser", "bun run test:matrix",
+            "bun run test:a11y", "bun run test:visual",
         ])
+        self.assertEqual(scripts["test:matrix"], "playwright test --project chromium --grep @matrix")
         self.assertIn("test:consumer", (ROOT / "scripts/check.mjs").read_text())
         for name, check, publish in (
             ("ci", "check", None), ("pages", "build", "deploy"), ("release", "verify-tag", "publish"),

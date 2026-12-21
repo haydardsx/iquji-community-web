@@ -24,6 +24,7 @@ bun run check
 | Source and examples | `bun run check:privacy` | Private information in the current working tree |
 | Package build | `bun run test:consumer` | Install ten packages in isolation and check types, bundling, SSR and hydration |
 | Layout and interaction | `bun run test:browser` | Exercise pages in Chromium, Firefox and WebKit |
+| Theme presets | `bun run test:matrix` | Check each example in all 16 presets, both color modes and two viewport widths |
 | Accessibility | `bun run test:a11y` | Scan examples with axe in Chromium |
 | Visual changes | `bun run test:visual` | Compare screenshots in a pinned Linux Chromium environment using Docker |
 
