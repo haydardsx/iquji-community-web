@@ -84,7 +84,10 @@ test("版本指南固定已发布快照并保留当前版本的双语入口", ()
       for (const pkg of COMMUNITY_PACKAGES)
         snapshot(`${pkg}/README${suffix}.md`, `# ${pkg}\n\nLanguage\n\nUsage`);
     }
-    writeFileSync(join(repo, "docs/consumer.md"), "# Edited\n\nRevised");
+    writeFileSync(
+      join(repo, "UI.md"),
+      "# Edited\n\nRevised\n<!-- zh-CN -->\n# 新版\n\n新版规范",
+    );
     writeFileSync(
       join(repo, "package.json"),
       JSON.stringify({ version: "1.1.0" }),

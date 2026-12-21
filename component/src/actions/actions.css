@@ -2,7 +2,7 @@
 .iquji-button-link {
   align-items: center;
   border: var(--iquji-border-width) var(--iquji-border-style) transparent;
-  border-radius: var(--iquji-radius-control);
+  border-radius: var(--iquji-control-outline-radius);
   box-sizing: border-box;
   display: inline-flex;
   font-family: inherit;
@@ -161,7 +161,7 @@
   align-items: center;
   background: transparent;
   border: var(--iquji-border-width) var(--iquji-border-style) transparent;
-  border-radius: var(--iquji-radius-control);
+  border-radius: var(--iquji-control-outline-radius);
   color: var(--iquji-color-muted);
   cursor: pointer;
   display: inline-flex;
@@ -298,4 +298,12 @@
   .iquji-button--danger, .iquji-button-link--danger, .iquji-icon-button--danger
 ):not(:disabled, [aria-disabled="true"]) {
   border-color: var(--iquji-control-edge);
+}
+
+:is(
+  .iquji-button--primary, .iquji-button-link--primary, .iquji-icon-button--primary,
+  .iquji-button--secondary, .iquji-button-link--secondary, .iquji-icon-button--secondary,
+  .iquji-button--danger, .iquji-button-link--danger, .iquji-icon-button--danger
+):not(:disabled, [aria-disabled="true"]):active {
+  box-shadow: var(--iquji-control-pressed-shadow);
 }

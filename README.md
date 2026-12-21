@@ -27,7 +27,7 @@ export function SaveAction({ onSave }: { onSave: () => void }) {
 }
 ```
 
-For the full component stylesheet, replace `core.css` with `styles.css`. Start with the [consumer guidelines](docs/consumer.md) for the default `#8c1c21` brand, theme overrides and accessible states. See [page patterns](docs/patterns.md) or the [workbench guide](docs/workbench.md) when choosing a layout. Each package exposes `./design.json` with its version, public exports and paths to the bundled guides.
+For the full component stylesheet, replace `core.css` with `styles.css`. Start with the [consumer guidelines](UI.md) for the default `#8c1c21` brand, theme overrides and accessible states. See [page patterns](docs/patterns.md) or the [workbench guide](docs/workbench.md) when choosing a layout. Each package exposes `./design.json` with its version, public exports and paths to the bundled guides.
 
 ## Packages
 

@@ -6374,11 +6374,28 @@
     "targetSource": "terminal/src/surface.ts"
   },
   {
+    "currentName": "IQUJI_THEME_PRESETS",
+    "sourcePath": "theme/src/preset-ids.ts",
+    "package": "@iquji-community/web-theme",
+    "responsibility": "Resolve and scope color mode, density and first paint",
+    "dependencies": [],
+    "publicApi": "@iquji-community/web-theme#IQUJI_THEME_PRESETS",
+    "currentCategory": "theme",
+    "problems": null,
+    "targetCategory": "theme",
+    "targetName": "IQUJI_THEME_PRESETS",
+    "targetApi": "@iquji-community/web-theme#IQUJI_THEME_PRESETS",
+    "action": "Add",
+    "reason": "New public API in 1.0.0",
+    "targetSource": "theme/src/preset-ids.ts"
+  },
+  {
     "currentName": "IqujiAppearance",
     "sourcePath": "theme/src/index.tsx",
     "package": "@iquji-community/web-theme",
     "responsibility": "Resolve and scope color mode, density and first paint",
     "dependencies": [
+      "./preset-ids.js",
       "react"
     ],
     "publicApi": "@iquji-community/web-theme#IqujiAppearance",
@@ -6392,11 +6409,28 @@
     "targetSource": "theme/src/index.tsx"
   },
   {
+    "currentName": "IqujiThemePreset",
+    "sourcePath": "theme/src/preset-ids.ts",
+    "package": "@iquji-community/web-theme",
+    "responsibility": "Resolve and scope color mode, density and first paint",
+    "dependencies": [],
+    "publicApi": "@iquji-community/web-theme#IqujiThemePreset",
+    "currentCategory": "theme",
+    "problems": null,
+    "targetCategory": "theme",
+    "targetName": "IqujiThemePreset",
+    "targetApi": "@iquji-community/web-theme#IqujiThemePreset",
+    "action": "Add",
+    "reason": "New public API in 1.0.0",
+    "targetSource": "theme/src/preset-ids.ts"
+  },
+  {
     "currentName": "IqujiThemeScope",
     "sourcePath": "theme/src/index.tsx",
     "package": "@iquji-community/web-theme",
     "responsibility": "Resolve and scope color mode, density and first paint",
     "dependencies": [
+      "./preset-ids.js",
       "react"
     ],
     "publicApi": "@iquji-community/web-theme#IqujiThemeScope",
@@ -6415,6 +6449,7 @@
     "package": "@iquji-community/web-theme",
     "responsibility": "Resolve and scope color mode, density and first paint",
     "dependencies": [
+      "./preset-ids.js",
       "react"
     ],
     "publicApi": "@iquji-community/web-theme#IqujiThemeScopeProps",
@@ -6428,11 +6463,29 @@
     "targetSource": "theme/src/index.tsx"
   },
   {
+    "currentName": "parseIqujiThemePreset",
+    "sourcePath": "theme/src/preset-ids.ts",
+    "package": "@iquji-community/web-theme",
+    "responsibility": "Resolve and scope color mode, density and first paint",
+    "dependencies": [],
+    "publicApi": "@iquji-community/web-theme#parseIqujiThemePreset",
+    "currentCategory": "theme",
+    "problems": null,
+    "targetCategory": "theme",
+    "targetName": "parseIqujiThemePreset",
+    "targetApi": "@iquji-community/web-theme#parseIqujiThemePreset",
+    "action": "Add",
+    "reason": "New public API in 1.0.0",
+    "targetSource": "theme/src/preset-ids.ts"
+  },
+  {
     "currentName": "IQUJI_TOKENS",
     "sourcePath": "theme/src/tokens.ts",
     "package": "@iquji-community/web-theme",
     "responsibility": "Resolve and scope color mode, density and first paint",
-    "dependencies": [],
+    "dependencies": [
+      "./presets.js"
+    ],
     "publicApi": "@iquji-community/web-theme/tokens#IQUJI_TOKENS",
     "currentCategory": "tokens",
     "problems": null,
@@ -6448,7 +6501,9 @@
     "sourcePath": "theme/src/tokens.ts",
     "package": "@iquji-community/web-theme",
     "responsibility": "Resolve and scope color mode, density and first paint",
-    "dependencies": [],
+    "dependencies": [
+      "./presets.js"
+    ],
     "publicApi": "@iquji-community/web-theme/tokens#IqujiTokenName",
     "currentCategory": "tokens",
     "problems": null,

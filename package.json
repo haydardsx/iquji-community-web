@@ -15,9 +15,10 @@
     "check:privacy": "python3 -B .github/scripts/community_guard.py --worktree",
     "test:consumer": "node scripts/consumer.mjs",
     "test:browser": "playwright test --grep @browser",
+    "test:matrix": "playwright test --project chromium --grep @matrix",
     "test:a11y": "playwright test --project chromium --grep @a11y",
     "test:visual": "node qa/visual.mjs",
-    "check:release": "bun run check && bun run test:browser && bun run test:a11y && bun run test:visual"
+    "check:release": "bun run check && bun run test:browser && bun run test:matrix && bun run test:a11y && bun run test:visual"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

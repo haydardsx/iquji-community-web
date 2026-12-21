@@ -1,6 +1,7 @@
 /* Generated from theme/src/tokens.ts by bun run generate. */
 :root[data-appearance="frosted"],
 [data-iquji-theme-scope][data-appearance="frosted"] {
+  --iquji-control-outline-radius: var(--iquji-radius-control);
   --iquji-radius-xs: 6px;
   --iquji-radius-sm: 8px;
   --iquji-radius-md: 12px;

@@ -25,10 +25,9 @@ beforeEach(() => {
   originalScheme = device.prefersColorScheme;
   device.prefersColorScheme = "light";
   originalStorage = Object.getOwnPropertyDescriptor(window, "localStorage");
-  attributes = ["data-theme", "data-density", "style"].map((name) => [
-    name,
-    document.documentElement.getAttribute(name),
-  ]);
+  attributes = ["data-theme", "data-density", "data-preset", "style"].map(
+    (name) => [name, document.documentElement.getAttribute(name)],
+  );
   for (const [name] of attributes)
     document.documentElement.removeAttribute(name);
 });
@@ -345,4 +344,51 @@ test("系统深色和本地偏好只在水合后应用，首帧结构与服务�
   expect(
     Array.from(element.querySelectorAll("output"), (node) => node.textContent),
   ).toEqual(["dark/dark/standard", "system/dark/standard"]);
+});
+
+test("全局风格切换同步继承的局部作用域并保留独立覆盖", async () => {
+  const element = document.createElement("div");
+  document.body.append(element);
+  const root = createRoot(element);
+  roots.push(root);
+  const saved = new Map([["consumer.preset", "linear"]]);
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => saved.get(key),
+      setItem: (key: string, value: string) => saved.set(key, value),
+    },
+  });
+  function Select() {
+    const { preset, setPreset } = useIqujiTheme();
+    return (
+      <button type="button" onClick={() => setPreset("aurora")}>
+        {preset}
+      </button>
+    );
+  }
+  await act(async () => {
+    root.render(
+      <IqujiThemeProvider presetStorageKey="consumer.preset">
+        <Select />
+        <IqujiThemeScope>
+          <Select />
+        </IqujiThemeScope>
+        <IqujiThemeScope preset="swiss">
+          <Select />
+        </IqujiThemeScope>
+      </IqujiThemeProvider>,
+    );
+  });
+  const styles = () =>
+    Array.from(element.querySelectorAll("button"), (it) => it.textContent);
+  expect(styles()).toEqual(["linear", "linear", "swiss"]);
+  await choose(element, 0);
+  expect(document.documentElement.dataset.preset).toBe("aurora");
+  expect(saved.get("consumer.preset")).toBe("aurora");
+  expect(styles()).toEqual(["aurora", "aurora", "swiss"]);
+  await choose(element, 2);
+  expect(styles()).toEqual(["aurora", "aurora", "aurora"]);
+  await unmount();
+  expect(document.documentElement.dataset.preset).toBeUndefined();
 });

@@ -8,7 +8,7 @@ import {
 import { resolve } from "node:path";
 import { COMMUNITY_PACKAGES } from "./catalog";
 import { getExampleSources } from "./example-source";
-import { guides } from "./guides";
+import { consumerGuide, guides } from "./guides";
 import { previewTexts } from "./i18n/catalog-text";
 import { componentPreviews, previewModules } from "./previews";
 import { writeVersionedGuides } from "./versioned-guides";
@@ -192,10 +192,13 @@ for (const language of ["en", "zh"] as const) {
     );
   }
   for (const [id, en, cn] of guides) {
-    const markdown = readFileSync(
-      resolve(root, "docs", id + (zh ? ".zh-CN.md" : ".md")),
-      "utf8",
-    ).trim();
+    const markdown =
+      id === "consumer"
+        ? consumerGuide(readFileSync(resolve(root, "UI.md"), "utf8"), zh)
+        : readFileSync(
+            resolve(root, "docs", id + (zh ? ".zh-CN.md" : ".md")),
+            "utf8",
+          ).trim();
     const body = markdown.replace(/^# .+\n/, "");
     const heading = zh ? cn : en;
     if (id === "patterns") {
@@ -263,7 +266,7 @@ for (const language of ["en", "zh"] as const) {
     start: ["install", "first-page", "packages", "components", "patterns"],
     install: ["first-page", "packages"],
     "first-page": ["example-button", "pattern-edit"],
-    ai: ["consumer", "tools", "quality"],
+    ai: ["consumer", "quality"],
     density: ["example-theme-preferences", "example-theme-appearance"],
     color: ["brand", "tokens"],
     brand: ["example-theme-preferences", "tokens"],

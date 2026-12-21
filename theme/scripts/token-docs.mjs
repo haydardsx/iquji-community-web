@@ -86,7 +86,20 @@ export function tokenDocs(tokens, chinese = false) {
       ? "下面只列出各模式重新声明的变量。明暗、密度与外观可以独立组合。在 `IqujiThemeScope` 容器上设置覆盖，别名会在该容器内重新计算。平面和磨砂预设需要导入对应的可选外观样式。"
       : "Each table lists only the declarations changed by that setting. Combine color mode, density and appearance independently. Set overrides on an `IqujiThemeScope` host to resolve aliases within that scope. The flat and frosted presets require the corresponding optional appearance stylesheets.",
   );
+  pages.push(
+    chinese ? "### 风格预设" : "### Style presets",
+    chinese
+      ? "在 `IqujiThemeProvider` 或 `IqujiThemeScope` 上设置 `preset`。未指定时根主题使用 `iquji`。每种风格的明暗覆盖分别见 `IQUJI_TOKENS.presets[id].light` 和 `.dark`。"
+      : "Set `preset` on `IqujiThemeProvider` or `IqujiThemeScope`. The root defaults to `iquji`. Inspect the light and dark overrides at `IQUJI_TOKENS.presets[id].light` and `.dark`.",
+    [
+      chinese ? "| 风格 | 标识 | 主操作色 |" : "| Style | ID | Primary action |",
+      "| --- | --- | --- |",
+      ...Object.entries(tokens.presets).map(([id, entry]) =>
+        "| " + entry[chinese ? "zh" : "en"] + " | `" + id + "` | `" + entry.color + "` |"),
+    ].join("\n"),
+  );
   for (const [key, values] of Object.entries(tokens)) {
+    if (key === "presets") continue;
     if (key === "light") continue;
     pages.push(
       "### " + overrides[key][lang] + " (`" + key + "`)",

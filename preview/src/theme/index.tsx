@@ -20,6 +20,7 @@ import type { Section } from "../navigation";
 import { AppearancePanel, StyleSheet } from "./appearance-panel";
 
 export * from "@rspress/core/theme-original";
+export { useThemeState } from "./color-mode";
 
 function useRoute() {
   const zh = useLang() === "zh";
