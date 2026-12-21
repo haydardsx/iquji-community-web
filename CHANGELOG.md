@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0
+
+- Choose from 16 presets in `@iquji-community/web-theme`. Import `tokens.css`, set `preset` on `IqujiThemeProvider` or `IqujiThemeScope`, and switch with `useIqujiTheme().setPreset`. Existing themes default to `iquji`.
+- Keep the selected style across reloads by giving the provider and prepaint script the same `presetStorageKey`. Light or dark mode, density and surface appearance stay independent.
+- Try each preset in the bilingual examples. Adjust the primary color, corner radius, density and shadows in the Appearance panel and copy CSS overrides.
+- Upgrade all ten packages together. The bundled `design.json` links to the matching component guidelines. For TypeScript fixtures that construct `IqujiThemeContextValue`, add `preset` and `setPreset`.
+
+### 简体中文
+
+- `@iquji-community/web-theme` 内置 16 种风格。加载 `tokens.css` 后，在 `IqujiThemeProvider` 或 `IqujiThemeScope` 设置 `preset`，运行时用 `useIqujiTheme().setPreset` 切换。默认风格为 `iquji`。
+- 为 Provider 和首帧脚本设置相同的 `presetStorageKey`，刷新后恢复所选风格。明暗模式、密度和表面样式分别控制。
+- 在双语示例的外观面板预览风格，调整主色、圆角、密度和投影，复制自定义 CSS。
+- 十个包统一升级。可从安装包的 `design.json` 读取同版本组件规范。手动构造 `IqujiThemeContextValue` 的测试数据须补充 `preset` 和 `setPreset`。
+
 ## 1.0.0
 
 Community Web V2 upgrades all ten packages together. Read the [migration guide](https://github.com/haydardsx/iquji-community-web/blob/v1.0.0/docs/migration.md) or [中文迁移指南](https://github.com/haydardsx/iquji-community-web/blob/v1.0.0/docs/migration.zh-CN.md) before upgrading from 0.4.2.

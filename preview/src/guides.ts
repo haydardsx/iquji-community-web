@@ -5,7 +5,7 @@ export const guides = [
   ["workbench", "Workbench and windows", "工作台与窗口"],
   ["architecture", "Project structure", "项目结构"],
   ["quality", "Testing and contributing", "测试与贡献"],
-  ["migration", "Upgrade to 1.0.0", "升级到 1.0.0"],
+  ["migration", "Upgrade to 1.1.0", "升级到 1.1.0"],
 ] as const;
 
 export function consumerGuide(source: string, zh: boolean) {
