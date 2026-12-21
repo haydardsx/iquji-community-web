@@ -1,15 +1,15 @@
 # Iquji Community Web
 
-[English](README.md) · [中文文档与交互示例](https://community-web.iquji.com/zh/) · [从 0.4.2 迁移](docs/migration.zh-CN.md)
+[English](README.md) · [中文文档与交互示例](https://community-web.iquji.com/zh/) · [升级指南](docs/migration.zh-CN.md)
 
 Community Web 是面向 Web 与桌面界面的开源 React 和 TypeScript 组件库。可以从表单或列表开始，组合页面模式，也可以搭建能调整分栏宽度的文档工作台。桌面宿主可以接入自己的窗口控件。
 
 ## 快速开始
 
-所有 Community Web 包使用相同版本。1.0.0 示例采用 React 和 React DOM 19.2.4，构建环境需支持 ESM 和 CSS 导入。
+所有 Community Web 包使用相同版本。1.1.0 示例采用 React 和 React DOM 19.2.4，构建环境需支持 ESM 和 CSS 导入。
 
 ```sh
-npm install @iquji-community/web-component@1.0.0 @iquji-community/web-theme@1.0.0
+npm install @iquji-community/web-component@1.1.0 @iquji-community/web-theme@1.1.0
 ```
 
 ```tsx
@@ -20,7 +20,7 @@ import { IqujiThemeScope } from "@iquji-community/web-theme";
 
 export function SaveAction({ onSave }: { onSave: () => void }) {
   return (
-    <IqujiThemeScope defaultMode="system" density="standard">
+    <IqujiThemeScope preset="iquji" defaultMode="system" density="standard">
       <IqujiButton onClick={onSave}>保存草稿</IqujiButton>
     </IqujiThemeScope>
   );
