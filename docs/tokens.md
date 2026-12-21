@@ -98,6 +98,7 @@ The defaults use light mode, standard density and the base appearance. Values pr
 | CSS variable | Declared value |
 | --- | --- |
 | `--iquji-font-sans` | `Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif` |
+| `--iquji-font-heading` | `var(--iquji-font-sans)` |
 | `--iquji-font-mono` | `"SFMono-Regular", Consolas, "Liberation Mono", monospace` |
 | `--iquji-line-height-tight` | `1.4` |
 | `--iquji-line-height-normal` | `1.6` |
@@ -212,7 +213,9 @@ The defaults use light mode, standard density and the base appearance. Values pr
 | `--iquji-surface-backdrop-filter` | `none` |
 | `--iquji-border-style` | `solid` |
 | `--iquji-border-width` | `1px` |
-| `--iquji-control-shadow` | `none` |
+| `--iquji-control-shadow` | `0 1px 2px rgb(27 17 19 / 12%), inset 0 1px 0 rgb(255 255 255 / 12%)` |
+| `--iquji-control-outline-radius` | `var(--iquji-radius-control)` |
+| `--iquji-control-pressed-shadow` | `inset 0 1px 3px rgb(0 0 0 / 15%)` |
 | `--iquji-field-shadow` | `none` |
 | `--iquji-control-sheen` | `none` |
 | `--iquji-control-edge` | `transparent` |
@@ -239,8 +242,8 @@ The defaults use light mode, standard density and the base appearance. Values pr
 | `--iquji-shadow-edge-start` | `2px 0 6px rgb(0 0 0 / 5%)` |
 | `--iquji-shadow-edge-end` | `-2px 0 6px rgb(0 0 0 / 5%)` |
 | `--iquji-shadow-raised` | `0 4px 16px rgb(0 0 0 / 3%)` |
-| `--iquji-shadow-overlay` | `0 10px 32px rgb(0 0 0 / 7%)` |
-| `--iquji-shadow-modal` | `0 16px 48px rgb(0 0 0 / 10%)` |
+| `--iquji-shadow-overlay` | `0 2px 5px rgb(24 21 26 / 5%), 0 12px 32px rgb(24 21 26 / 9%)` |
+| `--iquji-shadow-modal` | `0 3px 8px rgb(24 21 26 / 7%), 0 20px 56px rgb(24 21 26 / 12%)` |
 
 ## Motion
 
@@ -283,6 +286,29 @@ The defaults use light mode, standard density and the base appearance. Values pr
 ## Mode and preference overrides
 
 Each table lists only the declarations changed by that setting. Combine color mode, density and appearance independently. Set overrides on an `IqujiThemeScope` host to resolve aliases within that scope. The flat and frosted presets require the corresponding optional appearance stylesheets.
+
+### Style presets
+
+Set `preset` on `IqujiThemeProvider` or `IqujiThemeScope`. The root defaults to `iquji`. Inspect the light and dark overrides at `IQUJI_TOKENS.presets[id].light` and `.dark`.
+
+| Style | ID | Primary action |
+| --- | --- | --- |
+| iquji | `iquji` | `#8c1c21` |
+| Linear | `linear` | `#5155bb` |
+| Glassmorphism | `glassmorphism` | `#8a5022` |
+| Liquid glass | `liquid-glass` | `#095b94` |
+| Aurora | `aurora` | `#076559` |
+| Claymorphism | `claymorphism` | `#a13269` |
+| Neumorphism | `neumorphism` | `#35578a` |
+| Cyberpunk | `cyberpunk` | `#96306b` |
+| Pixel | `pixel` | `#7443b4` |
+| Y2K | `y2k` | `#852379` |
+| Hand-drawn | `hand-drawn` | `#754421` |
+| Dark luxury | `dark-luxury` | `#785423` |
+| Bento | `bento` | `#365b20` |
+| Neo-brutalism | `neo-brutalism` | `#124abb` |
+| Swiss | `swiss` | `#bb251a` |
+| Editorial | `editorial` | `#97391d` |
 
 ### Dark mode (`dark`)
 
@@ -386,6 +412,12 @@ Each table lists only the declarations changed by that setting. Combine color mo
 
 | CSS variable | Declared value |
 | --- | --- |
+| `--iquji-control-outline-radius` | `var(--iquji-radius-control)` |
+| `--iquji-control-shadow` | `none` |
+| `--iquji-control-pressed-shadow` | `none` |
+| `--iquji-field-shadow` | `none` |
+| `--iquji-control-sheen` | `none` |
+| `--iquji-surface-sheen` | `none` |
 | `--iquji-radius-xs` | `0px` |
 | `--iquji-radius-sm` | `0px` |
 | `--iquji-radius-md` | `0px` |
@@ -419,6 +451,7 @@ Each table lists only the declarations changed by that setting. Combine color mo
 
 | CSS variable | Declared value |
 | --- | --- |
+| `--iquji-control-outline-radius` | `var(--iquji-radius-control)` |
 | `--iquji-radius-xs` | `6px` |
 | `--iquji-radius-sm` | `8px` |
 | `--iquji-radius-md` | `12px` |

@@ -107,7 +107,10 @@ export function assets(old, api) {
         responsibility, dependencies:item.dependencies, publicApi:label(id,item),
         currentCategory:item.category, problems:null, targetCategory,
         targetName:item.name, targetApi:label(id,item), action:"Add",
-        reason:"New public API in 1.0.0", targetSource:item.sourcePath,
+        reason: item.sourcePath === "theme/src/preset-ids.ts"
+          ? "New public API in 1.1.1"
+          : "New public API in 1.0.0",
+        targetSource:item.sourcePath,
       };
     })
   );

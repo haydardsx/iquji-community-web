@@ -22,6 +22,7 @@
 
 .iquji-page-header h1 {
   color: var(--iquji-color-text);
+  font-family: var(--iquji-font-heading);
   font-size: var(--iquji-font-size-title-lg);
   font-weight: var(--iquji-font-weight-semibold);
   line-height: var(--iquji-line-height-title-lg);

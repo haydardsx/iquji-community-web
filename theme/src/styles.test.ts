@@ -308,3 +308,61 @@ test.each([
     else expect(Number.parseFloat(duration)).toBeGreaterThan(0.01);
   }
 });
+
+test("16 种风格的明暗色阶、边界和终端背景达到对比度要求", () => {
+  const profiles = Object.entries(IQUJI_TOKENS.presets);
+  expect(profiles).toHaveLength(16);
+  for (const mode of ["light", "dark"] as const) {
+    const combinations = new Set<string>();
+    for (const [id, profile] of profiles) {
+      const values: Record<string, string> = {
+        ...IQUJI_TOKENS.light,
+        ...IQUJI_TOKENS[mode],
+        ...profile[mode],
+      };
+      const color = (key: string) => values[`--iquji-color-${key}`] ?? "";
+      const check = (front: string, back: string, minimum = 4.5) => {
+        expect(
+          contrast(color(front), color(back)),
+          `${id}/${mode} ${front} on ${back}`,
+        ).toBeGreaterThanOrEqual(minimum);
+      };
+      combinations.add(JSON.stringify(values));
+      expect(color("action-primary")).toBe(profile.color);
+      for (const bg of [
+        "canvas",
+        "surface",
+        "surface-muted",
+        "surface-raised",
+        "surface-hover",
+      ]) {
+        for (const key of [
+          "text",
+          "muted",
+          "subtle",
+          "accent",
+          "accent-strong",
+        ])
+          check(key, bg);
+        for (const key of [
+          "focus",
+          "control-border",
+          "control-focus-border",
+          "control-hover-border",
+        ])
+          check(key, bg, 3);
+      }
+      for (const action of [
+        "primary",
+        "primary-hover",
+        "danger",
+        "danger-hover",
+      ])
+        check("action-contrast", "action-" + action);
+      check("accent-contrast", "accent");
+      check("accent-strong", "accent-soft");
+      check("terminal-text", "terminal-bg");
+    }
+    expect(combinations.size).toBe(profiles.length);
+  }
+});

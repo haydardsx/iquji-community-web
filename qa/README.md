@@ -38,7 +38,11 @@ Each reference was compared with the rendered example and its difference image b
 | embedded | The example column grew from 458 to 694px, making room for the tree and reading pane together. | The toolbar and status stay visible at 360px height. The interaction tests also cover narrower embedded panes. |
 | brand | The tree uses the strong accent for the selected label. The example now overrides that token alongside the selection background and primary action. | The selected file and Edit button both use the local blue palette. |
 
-## First documentation references
+## Preset coverage
+
+Run `bun run test:matrix` after building the site. Each example switches through all presets and both color modes at 1440px and 390px. Check the token values, visible controls, overflow and page errors.
+
+## Documentation references
 
 These eleven scenes cover the new navigation, bilingual component guides, page examples and appearance controls. Each Chromium capture was inspected individually before its first comparison. All eleven matched on the next run.
 
@@ -54,7 +58,7 @@ These eleven scenes cover the new navigation, bilingual component guides, page e
 | docs-list | 1024×768 | The long English title leaves room for its status. The filter controls, three rows and pagination fit together. |
 | docs-table | 1440×900 | Both data rows align with their headers. The empty-state toggle and selection feedback stay separate from the source controls. |
 | docs-settings | 1280×720 | At compact density, the two dark-mode groups fit below the search field. The switches align and show different on and off states. |
-| docs-appearance | 1440×900 | All six presets and the reset and copy controls fit in the open panel. The checked liquid glass preset matches the blue selection and rounded buttons in the example. |
+| docs-appearance | 1440×900 | All 16 presets and the reset and copy controls fit in the open panel. The checked liquid glass preset matches the blue selection and rounded buttons in the example. |
 
 ## Appearance and overlay review
 

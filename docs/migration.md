@@ -1,4 +1,12 @@
-# Migrating from 0.4.2 to 1.0.0
+# Upgrading to 1.1.1
+
+## From 1.0.0
+
+Upgrade all Community Web packages together. Existing imports remain valid. The 16 presets ship in `@iquji-community/web-theme`. Keep importing `tokens.css` and use `preset="linear"` on `IqujiThemeProvider` or `IqujiThemeScope` to change the default `iquji` style. Read `IQUJI_THEME_PRESETS` for the IDs and validate saved values with `parseIqujiThemePreset`. Use the same `presetStorageKey` on the provider and prepaint script.
+
+If a test fixture creates an `IqujiThemeContextValue` object, supply `preset` and `setPreset`. Callers of `useIqujiTheme()` receive both fields automatically.
+
+## From 0.4.2 to 1.0.0
 
 Upgrade all Community Web packages together. Import theme tokens once before styles. Keep the component styles.css for the whole library or start with core.css and add patterns.css, layouts.css, workbench.css, window.css, data-table.css and log-viewer.css as needed. Install @tanstack/react-table 8.21.3 when using DataTable. Theme appearance uses the web-theme-appearance package.
 

@@ -16,11 +16,13 @@ MAX_FILE = 16 * 1024 * 1024
 MAX_ARCHIVE = 128 * 1024 * 1024
 DOC_NAMES = {"README.md", "README.zh-CN.md", "SECURITY.md", "LICENSE.md",
              "NOTICE.md", "THIRD_PARTY_NOTICES.md", "THIRD-PARTY-NOTICES.md"}
-SOURCE_DOCS = {"AGENTS.md", "CONTRIBUTING.md", "CHANGELOG.md"} | {
+SOURCE_DOCS = {"UI.md", "AGENTS.md", "CONTRIBUTING.md", "CHANGELOG.md"} | {
     f"docs/{name}{suffix}.md" for suffix in ("", ".zh-CN")
-    for name in ("architecture", "consumer", "patterns", "workbench", "migration",
-                 "quality", "tools", "history", "tokens", "visual-review")
+    for name in ("architecture", "patterns", "workbench", "migration",
+                 "quality", "history", "tokens", "visual-review")
 }
+# 仅对历史 Git 树识别已退役的指南路径，仍然检查所有正文。
+ARCHIVED_GUIDES = {f"docs/{name}{suffix}.md" for suffix in ("", ".zh-CN") for name in ("consumer", "tools")}
 PACKAGE_DOCS = {f"dist/design/{name}.md" for name in ("consumer", "patterns", "workbench", "migration", "package")}
 IGNORED_DIRS = {".cache", ".git", "node_modules", "coverage", "__pycache__", ".idea",
                 ".vscode", ".terraform", ".ssh", ".aws", ".gnupg", "target", ".next"}
@@ -96,7 +98,7 @@ class Scan:
         ref = name if self.locations and component_path(name) and not any(t in name.casefold() for t in self.terms) else hashlib.sha256(name.encode()).hexdigest()[:12]
         self.findings.add((rule, ref, line))
 
-    def path(self, name, artifact=False, package=False):
+    def path(self, name, artifact=False, package=False, archived=False):
         if any(term in name.casefold() for term in self.terms):
             self.fail("supplemental-path", name)
         path = PurePosixPath(name)
@@ -107,7 +109,7 @@ class Scan:
                 (basename.startswith(".env") and basename != ".env.example") or
                 (not artifact and "dist" in path.parts)):
             self.fail("restricted-file", name)
-        declared = (package and name in PACKAGE_DOCS) or (not artifact and name in SOURCE_DOCS)
+        declared = (package and name in PACKAGE_DOCS) or (not artifact and (name in SOURCE_DOCS or (archived and name in ARCHIVED_GUIDES)))
         if path.suffix.lower() in {".md", ".mdx", ".rst", ".adoc"} and path.name not in DOC_NAMES and not declared:
             self.fail("documentation-policy", name)
 
@@ -233,6 +235,7 @@ class Scan:
             return
         self.trees.add(tree)
         entries = git(repo, "ls-tree", "-rz", tree).split(b"\0")
+        archived = not any(item.endswith(b"\tUI.md") for item in entries)
         names = set()
         with subprocess.Popen(["git", "-C", repo, "cat-file", "--batch"], stdin=subprocess.PIPE,
                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
@@ -241,7 +244,7 @@ class Scan:
                     meta, path = entry.split(b"\t", 1)
                     mode, kind, oid = meta.split()
                     name = path.decode("utf-8")
-                    self.path(name)
+                    self.path(name, archived=archived)
                     names.add(name)
                     if mode == b"160000" and kind == b"commit":
                         self.fail("external-source", name)

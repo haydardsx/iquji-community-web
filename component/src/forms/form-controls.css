@@ -52,7 +52,7 @@
   background-image: var(--iquji-control-sheen);
   box-shadow: var(--iquji-field-shadow);
   border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-color-control-border);
-  border-radius: var(--iquji-radius-control);
+  border-radius: var(--iquji-control-outline-radius);
   box-sizing: border-box;
   color: var(--iquji-color-text);
   font: inherit;
