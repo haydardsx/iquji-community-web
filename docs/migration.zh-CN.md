@@ -1,4 +1,12 @@
-# 从 0.4.2 升级到 1.0.0
+# 升级到 1.1.1
+
+## 从 1.0.0 升级
+
+所有 Community Web 包统一升级，已有导入方式保持有效。16 种风格随 `@iquji-community/web-theme` 提供。继续加载 `tokens.css`，在 `IqujiThemeProvider` 或 `IqujiThemeScope` 设置 `preset="linear"` 即可从默认的 `iquji` 切换为线性风格。用 `IQUJI_THEME_PRESETS` 枚举风格，用 `parseIqujiThemePreset` 校验已保存的值。Provider 和首帧脚本的 `presetStorageKey` 须一致。
+
+手动构造 `IqujiThemeContextValue` 的测试数据须补充 `preset` 和 `setPreset`。调用 `useIqujiTheme()` 时自动获得这两个字段。
+
+## 从 0.4.2 升级到 1.0.0
 
 统一升级所有包。先引入主题的 tokens.css，再引入组件的 styles.css，或使用 core.css 配合领域样式。使用数据表格时安装 @tanstack/react-table 8.21.3。下方表格省略包名前缀 @iquji-community/web-，井号后是导出名称。
 

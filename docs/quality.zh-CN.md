@@ -25,6 +25,7 @@ bun run check
 | 源码和示例 | `bun run check:privacy` | 当前工作树中是否含私有信息 |
 | 软件包构建 | `bun run test:consumer` | 在独立目录安装十个包，验证类型、打包、服务端渲染和客户端水合 |
 | 交互和布局 | `bun run test:browser` | 在 Chromium、Firefox 和 WebKit 中操作页面 |
+| 主题风格 | `bun run test:matrix` | 逐个检查每个组件示例的 16 种风格、明暗模式和两种视口宽度 |
 | 无障碍 | `bun run test:a11y` | 在 Chromium 中用 axe 扫描示例 |
 | 视觉变化 | `bun run test:visual` | 用 Docker 中固定版本的 Linux Chromium 对比截图 |
 

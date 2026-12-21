@@ -96,7 +96,7 @@ function watchTerminalTheme(
   ) {
     mutations.observe(ancestor, {
       attributeFilter: [
-        "data-theme",
+        "data-theme", "data-preset",
         "data-density",
         "data-appearance",
         "data-brand",

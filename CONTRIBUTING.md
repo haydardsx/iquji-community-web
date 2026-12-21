@@ -17,7 +17,7 @@ The full check installs dependencies for the individual packages. For a focused 
 
 ## Design and API changes
 
-- Review [architecture](docs/architecture.md) and the [consumer guidelines](docs/consumer.md). Keep implementation imports acyclic and use public exports across packages. Choose a narrow entry for specialized features.
+- Review [architecture](docs/architecture.md) and the [consumer guidelines](UI.md). Keep implementation imports acyclic and use public exports across packages. Choose a narrow entry for specialized features.
 - Prefix public components and types with `Iquji`, hooks with `useIquji` and constants with `IQUJI_`. Use semantic CSS variables, keyboard-accessible controls and localized labels. Preserve controlled, uncontrolled, disabled, focus and form behavior.
 - Include a failing case for the previous behavior and a regression test for the fix. Add matching Chinese and English examples. Update the API snapshot and [migration guide](docs/migration.md) for public changes. Explain any breaking change, its replacement and the impact on consumers.
 - Use dependencies with compatible licenses and preserve required notices. By contributing, you agree to license your work under the repository's [MIT license](LICENSE).

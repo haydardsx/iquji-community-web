@@ -1,15 +1,15 @@
 # Iquji Community Web
 
-[简体中文](README.zh-CN.md) · [Documentation and live examples](https://community-web.iquji.com/) · [Migration from 0.4.2](docs/migration.md)
+[简体中文](README.zh-CN.md) · [Documentation and live examples](https://community-web.iquji.com/) · [Upgrade guide](docs/migration.md)
 
 Community Web is an open-source React and TypeScript toolkit for web and desktop interfaces. Start with a form or a list, combine page patterns, or build a resizable document workbench. A desktop host can supply its own window controls.
 
 ## Quick start
 
-Use the same version across Community Web packages. The 1.0.0 examples target React and React DOM 19.2.4 with an ESM build that supports CSS imports.
+Use the same version across Community Web packages. The 1.1.1 examples target React and React DOM 19.2.4 with an ESM build that supports CSS imports.
 
 ```sh
-npm install @iquji-community/web-component@1.0.0 @iquji-community/web-theme@1.0.0
+npm install @iquji-community/web-component@1.1.1 @iquji-community/web-theme@1.1.1
 ```
 
 ```tsx
@@ -20,14 +20,14 @@ import { IqujiThemeScope } from "@iquji-community/web-theme";
 
 export function SaveAction({ onSave }: { onSave: () => void }) {
   return (
-    <IqujiThemeScope defaultMode="system" density="standard">
+    <IqujiThemeScope preset="iquji" defaultMode="system" density="standard">
       <IqujiButton onClick={onSave}>Save draft</IqujiButton>
     </IqujiThemeScope>
   );
 }
 ```
 
-For the full component stylesheet, replace `core.css` with `styles.css`. Start with the [consumer guidelines](docs/consumer.md) for the default `#8c1c21` brand, theme overrides and accessible states. See [page patterns](docs/patterns.md) or the [workbench guide](docs/workbench.md) when choosing a layout. Each package exposes `./design.json` with its version, public exports and paths to the bundled guides.
+For the full component stylesheet, replace `core.css` with `styles.css`. Start with the [consumer guidelines](UI.md) for the default `#8c1c21` brand, theme overrides and accessible states. See [page patterns](docs/patterns.md) or the [workbench guide](docs/workbench.md) when choosing a layout. Each package exposes `./design.json` with its version, public exports and paths to the bundled guides.
 
 ## Packages
 

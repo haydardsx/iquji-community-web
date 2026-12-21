@@ -1,15 +1,15 @@
 # Iquji Community Web
 
-[English](README.md) · [中文文档与交互示例](https://community-web.iquji.com/zh/) · [从 0.4.2 迁移](docs/migration.zh-CN.md)
+[English](README.md) · [中文文档与交互示例](https://community-web.iquji.com/zh/) · [升级指南](docs/migration.zh-CN.md)
 
 Community Web 是面向 Web 与桌面界面的开源 React 和 TypeScript 组件库。可以从表单或列表开始，组合页面模式，也可以搭建能调整分栏宽度的文档工作台。桌面宿主可以接入自己的窗口控件。
 
 ## 快速开始
 
-所有 Community Web 包使用相同版本。1.0.0 示例采用 React 和 React DOM 19.2.4，构建环境需支持 ESM 和 CSS 导入。
+所有 Community Web 包使用相同版本。1.1.1 示例采用 React 和 React DOM 19.2.4，构建环境需支持 ESM 和 CSS 导入。
 
 ```sh
-npm install @iquji-community/web-component@1.0.0 @iquji-community/web-theme@1.0.0
+npm install @iquji-community/web-component@1.1.1 @iquji-community/web-theme@1.1.1
 ```
 
 ```tsx
@@ -20,14 +20,14 @@ import { IqujiThemeScope } from "@iquji-community/web-theme";
 
 export function SaveAction({ onSave }: { onSave: () => void }) {
   return (
-    <IqujiThemeScope defaultMode="system" density="standard">
+    <IqujiThemeScope preset="iquji" defaultMode="system" density="standard">
       <IqujiButton onClick={onSave}>保存草稿</IqujiButton>
     </IqujiThemeScope>
   );
 }
 ```
 
-需要完整组件样式时，将 `core.css` 替换为 `styles.css`。[使用指南](docs/consumer.zh-CN.md)介绍了默认品牌色 `#8c1c21`、主题定制和无障碍状态。选择布局时可参考[页面模式](docs/patterns.zh-CN.md)和[工作台指南](docs/workbench.zh-CN.md)。每个包都提供 `./design.json`，可在本地读取已安装版本、公开接口和随包分发的指南路径。
+需要完整组件样式时，将 `core.css` 替换为 `styles.css`。[使用指南](UI.md#组件使用规范)介绍了默认品牌色 `#8c1c21`、主题定制和无障碍状态。选择布局时可参考[页面模式](docs/patterns.zh-CN.md)和[工作台指南](docs/workbench.zh-CN.md)。每个包都提供 `./design.json`，可在本地读取已安装版本、公开接口和随包分发的指南路径。
 
 ## 包与用途
 

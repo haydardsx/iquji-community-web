@@ -159,7 +159,7 @@
 .community-home__intro h1 {
   font-size: clamp(3rem, 6.2vw, 5.5rem);
   font-weight: var(--iquji-font-weight-bold);
-  letter-spacing: -0.08em;
+  letter-spacing: var(--iquji-tracking-title);
   line-height: 0.98;
   margin: 0;
   text-wrap: balance;
@@ -417,4 +417,40 @@
   min-width: 0;
   color: var(--iquji-color-text);
   background: var(--iquji-appearance-surface);
+}
+
+.community-home :is(h1, h2, h3),
+.web-main .rp-doc > :is(h1, h2, h3),
+.pattern-body > strong {
+  font-family: var(--iquji-font-heading);
+  letter-spacing: var(--iquji-tracking-title);
+}
+.community-home__button,
+.home-workbench {
+  background-image: var(--iquji-surface-sheen);
+  backdrop-filter: var(--iquji-surface-backdrop-filter);
+}
+.community-home__button {
+  box-shadow: var(--iquji-control-shadow);
+  background-image: var(--iquji-control-sheen);
+}
+.web-main .guide-example .catalog-preview,
+.review-example {
+  background-image: var(--iquji-canvas-image);
+  font-family: var(--iquji-font-sans);
+}
+:root[data-preset="bento"] .community-home__packages > a:nth-child(5n + 1) {
+  background-color: var(--iquji-color-accent-soft);
+}
+:root[data-preset="bento"] .community-home__packages > a:nth-child(5n + 2) {
+  background-color: var(--iquji-color-info-fill);
+}
+@media (min-width: 1001px) {
+  :root[data-preset="bento"] .community-home__packages > a:nth-child(5n + 1) {
+    grid-column: span 2;
+  }
+  :root[data-preset="editorial"] .community-home__hero {
+    grid-template-columns: 1.15fr 1fr;
+    border-block: 2px solid var(--web-ink);
+  }
 }

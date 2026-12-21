@@ -1,18 +1,20 @@
 import { IqujiIcon } from "@iquji-community/web-icons";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { IQUJI_THEME_PRESETS } from "@iquji-community/web-theme";
+import { useDark } from "@rspress/core/runtime";
+import { useLayoutEffect, useState, useSyncExternalStore } from "react";
 import {
   createSkin,
   exportedSkin,
-  type Preset,
+  skinKey as key,
   parseSkin,
   presets,
   type Skin,
   skinCss,
 } from "../skins";
+import { setColorMode, useColorMode } from "./color-mode";
 
-const key = "community-web:style";
 const eventName = "web-style-change";
-const initial = createSkin("standard");
+const initial = createSkin("iquji");
 let skin: Skin | undefined;
 function current() {
   if (!skin) {
@@ -49,15 +51,18 @@ function apply(next: Skin) {
 }
 export function StyleSheet() {
   const value = useSkin();
-  useEffect(() => {
+  useLayoutEffect(() => {
+    document.documentElement.dataset.preset = value.preset;
     document.documentElement.dataset.density = value.density;
-  }, [value.density]);
+  }, [value.density, value.preset]);
   return <style id="web-style">{skinCss(value)}</style>;
 }
 export function AppearancePanel({ zh }: { zh: boolean }) {
   const value = useSkin();
   const [message, setMessage] = useState("");
 
+  const dark = useDark();
+  const mode = useColorMode();
   const title = zh ? "外观" : "Appearance";
   const density = zh
     ? ["紧凑", "标准", "宽松"]
@@ -100,22 +105,48 @@ export function AppearancePanel({ zh }: { zh: boolean }) {
             <IqujiIcon decorative name="close" size={18} />
           </button>
         </div>
+        <div className="style-row">
+          <span>{zh ? "明暗模式" : "Color mode"}</span>
+          <div className="style-choices">
+            {(["system", "light", "dark"] as const).map((item, i) => (
+              <button
+                key={item}
+                type="button"
+                data-mode={item}
+                aria-pressed={mode === item}
+                onClick={() => setColorMode(item)}
+              >
+                {
+                  (zh
+                    ? ["跟随系统", "浅色", "深色"]
+                    : ["System", "Light", "Dark"])[i]
+                }
+              </button>
+            ))}
+          </div>
+        </div>
         <div className="style-samples">
-          {(Object.keys(presets) as Preset[]).map((name) => (
+          {IQUJI_THEME_PRESETS.map((name) => (
             <button
               type="button"
               key={name}
+              data-preset-id={name}
               aria-pressed={value.preset === name}
               onClick={() => apply(createSkin(name, value.density))}
             >
               <span
                 className="style-chip"
-                data-sample={name}
+                data-iquji-theme-scope=""
+                data-preset={name}
+                data-theme={dark ? "dark" : "light"}
                 aria-hidden="true"
               >
-                <span />
+                <span className="style-mini">
+                  <span className="style-mini-title">Aa</span>
+                  <span className="style-mini-action" />
+                </span>
               </span>
-              <span>{presets[name][zh ? 0 : 1]}</span>
+              <span>{presets[name][zh ? "zh" : "en"]}</span>
               {name === value.preset && (
                 <IqujiIcon decorative name="check" size={15} />
               )}
@@ -168,7 +199,13 @@ export function AppearancePanel({ zh }: { zh: boolean }) {
           </label>
         ))}
         <div className="style-footer">
-          <button type="button" onClick={() => apply(initial)}>
+          <button
+            type="button"
+            onClick={() => {
+              apply(initial);
+              setColorMode("system");
+            }}
+          >
             {zh ? "恢复默认" : "Reset"}
           </button>
           <button type="button" onClick={copy}>

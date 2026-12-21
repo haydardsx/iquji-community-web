@@ -1,6 +1,12 @@
 /* Generated from theme/src/tokens.ts by bun run generate. */
 :root[data-appearance="flat"],
 [data-iquji-theme-scope][data-appearance="flat"] {
+  --iquji-control-outline-radius: var(--iquji-radius-control);
+  --iquji-control-shadow: none;
+  --iquji-control-pressed-shadow: none;
+  --iquji-field-shadow: none;
+  --iquji-control-sheen: none;
+  --iquji-surface-sheen: none;
   --iquji-radius-xs: 0px;
   --iquji-radius-sm: 0px;
   --iquji-radius-md: 0px;

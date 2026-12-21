@@ -9,8 +9,8 @@ const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8"));
 const out = join(dir, "dist");
 const design = join(out, "design");
 mkdirSync(design, { recursive: true });
+copyFileSync(join(root, "UI.md"), join(design, "consumer.md"));
 for (const guide of [
-  "consumer",
   "migration",
   ...(id === "component" ? ["patterns", "workbench"] : []),
 ]) {
