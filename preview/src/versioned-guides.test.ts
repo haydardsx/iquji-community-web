@@ -84,18 +84,21 @@ test("版本指南固定已发布快照并保留当前版本的双语入口", ()
       for (const pkg of COMMUNITY_PACKAGES)
         snapshot(`${pkg}/README${suffix}.md`, `# ${pkg}\n\nLanguage\n\nUsage`);
     }
-    writeFileSync(join(repo, "docs/consumer.md"), "# Edited\n\nRevised");
+    writeFileSync(
+      join(repo, "UI.md"),
+      "# Edited\n\nRevised\n<!-- zh-CN -->\n# 新版\n\n新版规范",
+    );
     writeFileSync(
       join(repo, "package.json"),
-      JSON.stringify({ version: "1.1.0" }),
+      JSON.stringify({ version: "1.1.1" }),
     );
     writeVersionedGuides(repo, out);
     expect(load("v1.0.0/index.html")).not.toContain("Revised");
     expect(load("v1.0.0/index.html")).toContain("Array&lt;string&gt;");
-    expect(load("v1.1.0/index.html")).toContain("Revised");
-    expect(load("v1.1.0/zh.html")).toContain("../v1.0.0/zh.html");
+    expect(load("v1.1.1/index.html")).toContain("Revised");
+    expect(load("v1.1.1/zh.html")).toContain("../v1.0.0/zh.html");
     expect(load("v1.0.0/zh.html")).toContain("consumer.zh-CN");
-    for (const version of ["v1.1.0", "v1.0.0"]) {
+    for (const version of ["v1.1.1", "v1.0.0"]) {
       for (const filename of ["index.html", "zh.html"]) {
         const html = load(`${version}/${filename}`);
         expect(html).toContain(
@@ -116,7 +119,7 @@ test("版本指南固定已发布快照并保留当前版本的双语入口", ()
       "guide.css",
       "tokens.css",
       "v1.0.0",
-      "v1.1.0",
+      "v1.1.1",
     ]);
   } finally {
     git.mockRestore();

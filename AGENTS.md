@@ -5,9 +5,9 @@ This is an independent public React and TypeScript library for web and desktop i
 ## Start with the task
 
 - For package or API changes, read [architecture](docs/architecture.md), inspect [the public snapshot](docs/api.json) and check [migration](docs/migration.md). Keep internal imports acyclic. Use Iquji for components and types, useIquji for hooks and iquji- for CSS.
-- For UI work, read [consumer guidance](docs/consumer.md), choose a [page pattern](docs/patterns.md) and check the relevant example in preview/src/previews. See [workbench](docs/workbench.md) for pane sizing, focus and host controls.
+- For UI work, read [consumer guidance](UI.md), choose a [page pattern](docs/patterns.md) and check the relevant example in preview/src/previews. See [workbench](docs/workbench.md) for pane sizing, focus and host controls.
 - For branding, use semantic variables and a local theme scope. Edit theme/src/tokens.ts for framework defaults. Keep the default brand #8c1c21.
-- For an application using installed packages, resolve the package's design.json and read the referenced guides next to it. Follow the application's explicit requirements. [External design tools](docs/tools.md) are optional.
+- For an application using installed packages, resolve the package's design.json and read the referenced guides next to it. Follow the application's explicit requirements.
 
 ## Verify the change
 

@@ -41,6 +41,7 @@
 
 .iquji-empty-state h2 {
   color: var(--iquji-color-text);
+  font-family: var(--iquji-font-heading);
   font-size: var(--iquji-font-size-title-sm);
   font-weight: var(--iquji-font-weight-semibold);
   line-height: var(--iquji-line-height-title-sm);

@@ -1,18 +1,16 @@
-import type { IqujiDensity } from "@iquji-community/web-theme";
+import {
+  type IqujiDensity,
+  type IqujiThemePreset,
+  parseIqujiDensity,
+  parseIqujiThemePreset,
+} from "@iquji-community/web-theme";
 import {
   IQUJI_TOKENS,
   type IqujiTokenName,
 } from "@iquji-community/web-theme/tokens";
 
-export const presets = {
-  standard: ["默认", "Default", "#8c1c21", 8, 0],
-  flat: ["平面", "Flat", "#8c1c21", 0, 0],
-  cartoon: ["卡通", "Cartoon", "#6740c9", 14, 4],
-  frosted: ["扁平磨砂", "Frosted", "#155bba", 11, 2],
-  soft: ["新拟态", "Neumorphic", "#425b99", 15, 6],
-  glass: ["液态玻璃", "Liquid glass", "#0d6990", 22, 5],
-} as const;
-export type Preset = keyof typeof presets;
+export const presets = IQUJI_TOKENS.presets;
+export type Preset = IqujiThemePreset;
 export type Skin = {
   preset: Preset;
   color: string;
@@ -20,40 +18,40 @@ export type Skin = {
   shadow: number;
   density: IqujiDensity;
 };
+export const skinKey = "community-web:style";
+export const legacyPresets = new Map<string, Preset>([
+  ["standard", "iquji"],
+  ["flat", "swiss"],
+  ["cartoon", "neo-brutalism"],
+  ["frosted", "glassmorphism"],
+  ["soft", "neumorphism"],
+  ["glass", "liquid-glass"],
+]);
+
 export function createSkin(
   preset: Preset,
   density: IqujiDensity = "standard",
 ): Skin {
-  const [, , color, radius, shadow] = presets[preset];
+  const { color, radius, shadow } = presets[preset];
   return { preset, color, radius, shadow, density };
 }
+
 export function parseSkin(text: string | null): Skin {
   try {
     const s = JSON.parse(text ?? "null");
-    if (
-      s &&
-      typeof s.preset === "string" &&
-      Object.hasOwn(presets, s.preset) &&
-      typeof s.color === "string" &&
-      /^#[a-f0-9]{6}$/i.test(s.color) &&
-      Number.isInteger(s.radius) &&
-      s.radius >= 0 &&
-      s.radius <= 24 &&
-      Number.isInteger(s.shadow) &&
-      s.shadow >= 0 &&
-      s.shadow <= 10 &&
-      ["standard", "compact", "spacious"].includes(s.density)
-    ) {
-      return {
-        preset: s.preset,
-        color: s.color,
-        radius: s.radius,
-        shadow: s.shadow,
-        density: s.density,
-      };
+    const id = parseIqujiThemePreset(s?.preset) ?? legacyPresets.get(s?.preset);
+    if (id) {
+      const next = createSkin(id, parseIqujiDensity(s.density));
+      if (typeof s.color === "string" && /^#[a-f0-9]{6}$/i.test(s.color))
+        next.color = s.color;
+      if (Number.isInteger(s.radius) && s.radius >= 0 && s.radius <= 24)
+        next.radius = s.radius;
+      if (Number.isInteger(s.shadow) && s.shadow >= 0 && s.shadow <= 10)
+        next.shadow = s.shadow;
+      return next;
     }
   } catch {}
-  return createSkin("standard");
+  return createSkin("iquji");
 }
 
 type Values = Partial<Record<IqujiTokenName, string>>;
@@ -68,7 +66,7 @@ function shade(hex: string, light: boolean) {
           ([0.2126, 0.7152, 0.0722][i] ?? 0)
       );
     }, 0);
-  // White button labels and text links on both light and dark surfaces.
+  // 保持主操作白字与明暗背景下链接的可读性。
   while (light ? luminance() < 0.54 : luminance() > 0.132) {
     rgb.forEach((c, i) => {
       rgb[i] = light ? Math.min(255, c + 5) : Math.max(0, c - 5);
@@ -79,12 +77,9 @@ function shade(hex: string, light: boolean) {
 
 function values(s: Skin, dark: boolean): Values {
   const { preset: p, color, radius: r, shadow: n } = s;
-  const soft = p === "soft",
-    ink = p === "cartoon",
-    glass = p === "glass";
-  const clear = glass || p === "frosted";
-  const v: Values = p === "flat" ? { ...IQUJI_TOKENS.flat } : {};
-  if (color !== "#8c1c21") {
+  const profile = presets[p];
+  const v: Values = { ...(dark ? profile.dark : profile.light) };
+  if (color !== profile.color) {
     const action = shade(color, false);
     const accent = dark ? shade(color, true) : action;
     Object.assign(v, {
@@ -98,7 +93,7 @@ function values(s: Skin, dark: boolean): Values {
       "--iquji-color-selection": `color-mix(in srgb, ${accent} 22%, transparent)`,
     } satisfies Values);
   }
-  if (r !== 8 || p !== "standard") {
+  if (r !== profile.radius) {
     for (const [index, size] of (
       ["xs", "sm", "md", "lg", "xl", "2xl"] as const
     ).entries()) {
@@ -106,93 +101,34 @@ function values(s: Skin, dark: boolean): Values {
         `${Math.round(r * ([0.5, 0.75, 1, 1.3, 1.55, 1.85][index] ?? 1))}px`;
     }
     v["--iquji-radius-control"] = "var(--iquji-radius-md)";
+    v["--iquji-control-outline-radius"] = "var(--iquji-radius-control)";
     v["--iquji-radius-panel"] = "var(--iquji-radius-lg)";
     v["--iquji-radius-overlay"] = "var(--iquji-radius-xl)";
   }
-  const edge = dark ? "#b5adcf" : "#302348";
-  if (ink)
-    Object.assign(v, {
-      "--iquji-color-canvas": dark ? "#211b30" : "#fff7da",
-      "--iquji-color-surface": dark ? "#2b2439" : "#fffdf6",
-      "--iquji-color-surface-muted": dark ? "#423559" : "#ffefbf",
-      "--iquji-color-text": dark ? "#f6eeff" : edge,
-      "--iquji-color-border": edge,
-      "--iquji-color-border-strong": edge,
-      "--iquji-color-control-border": edge,
-      "--iquji-control-edge": edge,
-      "--iquji-border-width": "2px",
-      "--iquji-font-weight-medium": "650",
-      "--iquji-font-sans":
-        'ui-rounded,"Arial Rounded MT Bold","PingFang SC",system-ui,sans-serif',
-    } satisfies Values);
-  if (soft) {
-    const base = dark ? "#252c39" : "#e7ecf4";
-    Object.assign(v, {
-      "--iquji-color-canvas": base,
-      "--iquji-color-surface": base,
-      "--iquji-color-surface-raised": base,
-      "--iquji-color-surface-muted": dark ? "#202632" : "#e0e6ef",
-      "--iquji-color-surface-hover": dark ? "#303948" : "#dbe2ec",
-      "--iquji-color-border": dark ? "#ffffff0f" : "#2435500a",
-      "--iquji-color-border-strong": dark ? "#ffffff30" : "#2435501a",
-      "--iquji-color-control-border": dark ? "#929dac" : "#737e91",
-      "--iquji-color-muted": dark ? "#c5cddc" : "#485669",
-    } satisfies Values);
-  }
-  if (clear) {
-    const tint = glass
-      ? dark
-        ? "#142337"
-        : "#daeaf9"
-      : dark
-        ? "#141a25"
-        : "#edf2fa";
-    Object.assign(v, {
-      "--iquji-color-canvas": tint,
-      "--iquji-color-surface": dark ? "#192333" : "#f7fbff",
-      "--iquji-color-surface-muted": dark ? "#253344" : "#e7eef7",
-      "--iquji-color-surface-hover": dark ? "#364356" : "#d9e9fa",
-      "--iquji-appearance-surface": `color-mix(in srgb, var(--iquji-color-surface) ${glass ? 62 : 82}%, transparent)`,
-      "--iquji-appearance-surface-raised":
-        "color-mix(in srgb, var(--iquji-color-surface-raised) 91%, transparent)",
-      "--iquji-color-border": dark ? "#dbedff38" : "#41649026",
-      "--iquji-color-border-strong": dark ? "#e9f5ff47" : "#45699942",
-      "--iquji-surface-backdrop-filter": glass
-        ? "blur(22px) saturate(1.55)"
-        : "blur(16px) saturate(1.18)",
-      "--iquji-canvas-image": glass
-        ? `radial-gradient(ellipse at 5% 6%, ${dark ? "#004364" : "#b9e6fb"},transparent 53%),radial-gradient(ellipse at 97% 22%,${dark ? "#48305b" : "#ded5fa"},transparent 60%)`
-        : "linear-gradient(130deg,#89b7fb1a,#b2aaff18)",
-    } satisfies Values);
-    if (glass) {
-      v["--iquji-control-sheen"] =
-        "linear-gradient(170deg,#ffffff35 0%,#ffffff00 48%,#0066940c 64%,#ffffff29)";
-      v["--iquji-surface-sheen"] =
-        "linear-gradient(145deg,#ffffff20 0%,transparent 42%,#aeccff18)";
-    }
-  }
-  if (n > 0 || p !== "standard") {
-    const light = dark ? "#ffffff16" : "#ffffffef";
+  if (n !== profile.shadow) {
+    const edge = dark ? "#ffffff14" : "#ffffffd9";
     const shade = dark ? "#060814b3" : "#7384a354";
-    const pair = `${n}px ${n}px ${n * 2}px ${shade}, -${n}px -${n}px ${n * 2}px ${light}`;
+    const pair = `${n}px ${n}px ${n * 2}px ${shade}, -${n}px -${n}px ${n * 2}px ${edge}`;
     const shadow =
       n === 0
         ? "none"
-        : ink
-          ? `${n}px ${n}px 0 ${edge}`
-          : soft
+        : ["pixel", "neo-brutalism", "hand-drawn", "cyberpunk"].includes(p)
+          ? `${n}px ${n}px 0 var(--iquji-color-text)`
+          : p === "neumorphism"
             ? pair
-            : `${glass ? `inset 0 1px 1px ${light}, inset 0 -1px 1px #6f92bb50, ` : ""}0 ${n}px ${n * 4}px rgb(17 44 85 / ${dark ? 35 : 15}%)`;
+            : `0 ${n}px ${n * 4}px rgb(17 44 85 / ${dark ? 35 : 15}%)`;
     v["--iquji-control-shadow"] = shadow;
     v["--iquji-shadow-control"] = shadow;
     v["--iquji-field-shadow"] =
-      soft && n ? `inset ${pair.replace(", -", ", inset -")}` : shadow;
+      p === "neumorphism" && n
+        ? `inset ${pair.replace(", -", ", inset -")}`
+        : shadow;
     v["--iquji-shadow-surface"] = shadow;
     v["--iquji-shadow-raised"] = shadow;
-    if (n) {
-      v["--iquji-shadow-overlay"] = `${shadow}, 0 12px 40px #0a1a3021`;
-      v["--iquji-shadow-modal"] = `${shadow}, 0 16px 64px #0a1a3033`;
-    }
+    v["--iquji-shadow-overlay"] = n
+      ? `${shadow}, 0 12px 40px #0a1a3021`
+      : "none";
+    v["--iquji-shadow-modal"] = n ? `${shadow}, 0 16px 64px #0a1a3033` : "none";
   }
   return v;
 }
@@ -203,12 +139,15 @@ function block(selector: string, tokens: Values) {
     .map(([name, value]) => `  ${name}: ${value};`)
     .join("\n")}\n}\n`;
 }
-const scope = ":is(:root, [data-iquji-theme-scope])";
+// 只影响根、未指定风格的区域及同风格示例。保留其他显式局部主题。
+const selector = (s: Skin) =>
+  `:is(:root,[data-iquji-theme-scope]:where(:not([data-preset]),[data-preset="${s.preset}"]))`;
 export function skinCss(s: Skin) {
+  const scope = selector(s);
   const lightValues = values(s, false);
   const darkValues = values(s, true);
   for (const key of Object.keys(darkValues) as IqujiTokenName[]) {
-    // Values that the theme itself redefines in dark mode need equal specificity.
+    // 深色模式重新赋值的变量必须保留同等优先级。
     if (
       darkValues[key] === lightValues[key] &&
       !Object.hasOwn(IQUJI_TOKENS.dark, key)
@@ -221,12 +160,20 @@ export function skinCss(s: Skin) {
   if (Object.keys(darkValues).length) {
     css += `@media (prefers-color-scheme: dark) {\n${block(`${scope}:not([data-theme])`, darkValues)}}\n`;
   }
-  if (s.preset === "glass" || s.preset === "frosted") {
+  if (s.preset === "liquid-glass" || s.preset === "glassmorphism") {
+    css += `@supports not (backdrop-filter: blur(1px)) {\n${block(scope, IQUJI_TOKENS.reducedTransparency)}}\n`;
     css += `@media (prefers-reduced-transparency: reduce) {\n${block(scope, IQUJI_TOKENS.reducedTransparency)}}\n`;
+  }
+  if (
+    lightValues["--iquji-motion-control"] ||
+    lightValues["--iquji-motion-overlay"]
+  ) {
+    css += `@media (prefers-reduced-motion: reduce) {\n${block(scope, IQUJI_TOKENS.reducedMotion)}}\n`;
   }
   return css;
 }
 export function exportedSkin(s: Skin) {
+  const scope = selector(s);
   const density = s.density === "standard" ? {} : IQUJI_TOKENS[s.density];
   return (
     skinCss(s) + block(scope, density) ||

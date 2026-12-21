@@ -35,7 +35,7 @@ function useHighlightPalette(editor: Editor | null) {
     const observer = new MutationObserver(sync);
     for (let node: HTMLElement | null = host; node; node = node.parentElement) {
       observer.observe(node, {
-        attributeFilter: ["data-theme", "data-brand", "style", "class"],
+        attributeFilter: ["data-theme", "data-preset", "data-brand", "style", "class"],
       });
     }
     const media = window.matchMedia?.("(prefers-color-scheme: dark)");

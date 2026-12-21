@@ -1,9 +1,12 @@
+import { createPresets } from "./presets.js";
+
 // Canonical CSS values. Run "bun run generate" in theme after editing.
 const light = {
   "--iquji-workbench-toolbar-height": "var(--iquji-density-control-height)",
   "--iquji-workbench-divider-size": "10px",
   "--iquji-font-sans":
     'Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif',
+  "--iquji-font-heading": "var(--iquji-font-sans)",
   "--iquji-font-mono":
     '"SFMono-Regular", Consolas, "Liberation Mono", monospace',
   "--iquji-color-canvas": "#f8f9f7",
@@ -73,7 +76,10 @@ const light = {
   "--iquji-surface-backdrop-filter": "none",
   "--iquji-border-style": "solid",
   "--iquji-border-width": "1px",
-  "--iquji-control-shadow": "none",
+  "--iquji-control-shadow":
+    "0 1px 2px rgb(27 17 19 / 12%), inset 0 1px 0 rgb(255 255 255 / 12%)",
+  "--iquji-control-outline-radius": "var(--iquji-radius-control)",
+  "--iquji-control-pressed-shadow": "inset 0 1px 3px rgb(0 0 0 / 15%)",
   "--iquji-field-shadow": "none",
   "--iquji-control-sheen": "none",
   "--iquji-control-edge": "transparent",
@@ -209,8 +215,10 @@ const light = {
   "--iquji-shadow-edge-start": "2px 0 6px rgb(0 0 0 / 5%)",
   "--iquji-shadow-edge-end": "-2px 0 6px rgb(0 0 0 / 5%)",
   "--iquji-shadow-raised": "0 4px 16px rgb(0 0 0 / 3%)",
-  "--iquji-shadow-overlay": "0 10px 32px rgb(0 0 0 / 7%)",
-  "--iquji-shadow-modal": "0 16px 48px rgb(0 0 0 / 10%)",
+  "--iquji-shadow-overlay":
+    "0 2px 5px rgb(24 21 26 / 5%), 0 12px 32px rgb(24 21 26 / 9%)",
+  "--iquji-shadow-modal":
+    "0 3px 8px rgb(24 21 26 / 7%), 0 20px 56px rgb(24 21 26 / 12%)",
   "--iquji-motion-control": "140ms",
   "--iquji-motion-overlay": "190ms",
   "--iquji-motion-route": "240ms",
@@ -235,6 +243,7 @@ type Overrides = Partial<Record<IqujiTokenName, string>>;
 
 export const IQUJI_TOKENS = {
   light,
+  presets: createPresets<IqujiTokenName>(),
   dark: {
     "--iquji-color-canvas": "#111216",
     "--iquji-color-surface": "#191b20",
@@ -322,6 +331,12 @@ export const IQUJI_TOKENS = {
     "--iquji-motion-pulse": "0.01ms",
   } satisfies Overrides,
   flat: {
+    "--iquji-control-outline-radius": "var(--iquji-radius-control)",
+    "--iquji-control-shadow": "none",
+    "--iquji-control-pressed-shadow": "none",
+    "--iquji-field-shadow": "none",
+    "--iquji-control-sheen": "none",
+    "--iquji-surface-sheen": "none",
     "--iquji-radius-xs": "0px",
     "--iquji-radius-sm": "0px",
     "--iquji-radius-md": "0px",
@@ -352,6 +367,7 @@ export const IQUJI_TOKENS = {
     "--iquji-surface-backdrop-filter": "none",
   } satisfies Overrides,
   frosted: {
+    "--iquji-control-outline-radius": "var(--iquji-radius-control)",
     "--iquji-radius-xs": "6px",
     "--iquji-radius-sm": "8px",
     "--iquji-radius-md": "12px",

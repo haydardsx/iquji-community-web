@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-提供 CSS 主题变量和 React 主题上下文，支持浅色、深色和跟随系统。
+提供设计令牌和 React 主题上下文。16 种风格可分别搭配浅色、深色或跟随系统。
 
 ```sh
 npm install react@19.2.4 react-dom@19.2.4 @iquji-community/web-theme
@@ -14,13 +14,17 @@ import { IqujiThemeProvider } from "@iquji-community/web-theme";
 import type { ReactNode } from "react";
 
 export function Theme({ children }: { children: ReactNode }) {
-  return <IqujiThemeProvider defaultMode="system">{children}</IqujiThemeProvider>;
+  return (
+    <IqujiThemeProvider defaultMode="system" preset="iquji" presetStorageKey="ui.preset">
+      {children}
+    </IqujiThemeProvider>
+  );
 }
 ```
 
 ## 令牌
 
-样式表、JSON、动效和终端默认值均从 `theme/src/tokens.ts` 生成。维护者修改该文件后，在主题包目录运行 `bun run generate`。应用在其他样式表前引入 `@iquji-community/web-theme/tokens.css`，需要读取令牌值的工具可使用 `@iquji-community/web-theme/tokens.json`。TypeScript 项目可从 `@iquji-community/web-theme/tokens` 导入 `IQUJI_TOKENS` 和类型 `IqujiTokenName`。
+样式表、JSON、动效和终端默认值均从 `theme/src/tokens.ts` 和 `theme/src/presets.ts` 生成。维护者修改后，在主题包目录运行 `bun run generate`。应用在其他样式表前引入 `@iquji-community/web-theme/tokens.css`，需要读取令牌值的工具可使用 `@iquji-community/web-theme/tokens.json`。TypeScript 项目可从 `@iquji-community/web-theme/tokens` 导入 `IQUJI_TOKENS` 和类型 `IqujiTokenName`。
 
 | 分组 | 代表令牌 |
 | --- | --- |
@@ -29,31 +33,31 @@ export function Theme({ children }: { children: ReactNode }) {
 | 强调与操作 | `--iquji-color-accent`、`--iquji-color-accent-strong`、`--iquji-color-accent-contrast`、`--iquji-color-accent-soft`、`--iquji-color-action-primary`、`--iquji-color-action-primary-hover`、`--iquji-color-action-danger`、`--iquji-color-action-danger-hover`、`--iquji-color-action-contrast` |
 | 状态与禁用 | `--iquji-color-neutral-{fill,text}`、`--iquji-color-{info,positive,warning,critical}-{fill,text,border}`、`--iquji-color-disabled-{fill,text}` |
 | 选区、高亮与终端 | `--iquji-color-selection`、`--iquji-color-highlight-{yellow,green,blue,purple,pink}`、`--iquji-color-terminal-{bg,text,border,cursor,selection}` |
-| 字体排印 | `--iquji-font-sans`、`--iquji-font-mono`、`--iquji-font-size-{micro,caption,body-sm,body-md,body-lg,title-sm,title-md,title-lg,display-sm..display-2xl}`、`--iquji-line-height-*`、`--iquji-font-weight-{regular,medium,semibold,bold}` |
+| 字体排印 | `--iquji-font-sans`、`--iquji-font-heading`、`--iquji-font-mono`、`--iquji-font-size-{micro,caption,body-sm,body-md,body-lg,title-sm,title-md,title-lg,display-sm..display-2xl}`、`--iquji-line-height-*`、`--iquji-font-weight-{regular,medium,semibold,bold}` |
 | 间距与控件高度 | `--iquji-space-0-5` … `--iquji-space-16`（4px 基准，含 2px 半档）、`--iquji-density-space-*`、`--iquji-density-control-height*`、控件内边距、分组和区块间距、表格行高与导航行高 |
 | 圆角 | `--iquji-radius-{xs,sm,md,lg,xl,2xl,pill,circle}`，以及角色别名 `--iquji-radius-control`（8px）、`--iquji-radius-panel`（12px）、`--iquji-radius-overlay`（16px） |
 | 海拔与层级 | `--iquji-shadow-{surface,control,raised,overlay,modal,edge-start,edge-end}`、`--iquji-z-{content,sticky,shell,chrome,skip-link,window,popover,toast}`、`--iquji-blur-{sm,md,lg,xl}` |
 | 动效与焦点 | `--iquji-motion-{control,overlay,route}`、`--iquji-ease-{standard,enter,exit}`、`--iquji-focus-ring` |
 
-浅色值定义在 `:root` 上。深色覆盖定义在 `:root[data-theme="dark"]`，以及 `@media (prefers-color-scheme: dark)` 下的 `:root:not([data-theme])`；两个深色块定义相同的令牌名。操作色和终端色在浅色与深色模式下保持同一组值；禁用控件在两种模式下都保留浅灰底色，禁用文字会针对深色模式略微调整。在 `prefers-reduced-motion: reduce` 下，动效时长会收缩为 `0.01ms`。
+## 风格与明暗
 
-基础主题只提供语义令牌与中性默认外观。平面和磨砂是独立的可选 CSS 扩展，按需安装和导入。若应用不需要预设，可只安装本包并覆盖语义令牌。
+`IQUJI_THEME_PRESETS` 列出全部风格标识，类型为 `IqujiThemePreset`。`parseIqujiThemePreset(value)` 校验外部输入，遇到未知标识返回 `undefined`。`IQUJI_TOKENS.presets[id]` 提供 `zh`、`en` 显示名与 `light`、`dark` 差异令牌。
 
-本包测试会校验公开令牌组是否存在、正文、状态、强调与操作配色在两种主题下是否保持至少 4.5:1 对比度，以及显式深色块与系统深色块是否提供同一组令牌。
+| 选项 | 默认值 | 运行时切换 | 存储键 | 根元素属性 |
+| --- | --- | --- | --- | --- |
+| `preset` | `iquji` | `setPreset("linear")` | `presetStorageKey` | `data-preset` |
+| `defaultMode` | `system` | `setMode("dark")` | `storageKey` | `data-theme` |
+| `density` | `standard` | `setDensity("compact")` | `densityStorageKey` | `data-density` |
 
-## 主题模式
+`useIqujiTheme()` 返回 `preset`、`mode`、`resolvedTheme`、`density`、`appearance` 及相应设置函数。`system` 监听系统偏好，`resolvedTheme` 和 `data-theme` 取值为 `light` 或 `dark`。存储键可选，分别命名后独立持久化。
 
-- `light`（默认）：`:root` 提供浅色值并设置 `color-scheme: light`。
-- `dark`：在 `<html>` 上设置 `data-theme="dark"`；主题上下文在解析结果为深色时会自动写入该属性。
-- `system`：`IqujiThemeProvider` 解析 `prefers-color-scheme: dark`，并在挂载期间跟随系统变化。未使用主题上下文时，如果 `<html>` 上没有 `data-theme`，`tokens.css` 也会通过 `@media (prefers-color-scheme: dark)` 应用深色值。
+纯 CSS 页面可直接在 `<html>` 设置这些属性。省略 `data-theme` 时按系统偏好切换明暗。减少动效时长为 `0.01ms`，玻璃风格支持减少透明度。
 
-`IqujiThemeProvider` 接受 `defaultMode`（`"light"`、`"dark"` 或 `"system"`，默认 `"system"`）、`density`（`"compact"`、`"standard"` 或 `"spacious"`，默认 `"standard"`）、可选的 `storageKey` 和可选的 `densityStorageKey`。两个存储键由应用自行命名并分别持久化主题模式和密度。它会把解析后的主题写入 `data-theme`、把密度写入 `data-density`，并设置 `<html>` 的 `colorScheme`。`useIqujiTheme()` 返回 `{ mode, resolvedTheme, density, appearance, setMode, setDensity, setAppearance }`。
-
-为避免服务端渲染或代码分割应用在首帧闪烁，请在文档 `head` 中、样式表和应用脚本之前渲染 `IqujiThemePrepaintScript`（或使用 `createIqujiThemePrepaintScript`），并传入与主题上下文相同的 `defaultMode`、`density`、`storageKey` 和 `densityStorageKey`。如果内容安全策略要求，请传入 `nonce`。
+服务端渲染时，在 `head` 的样式表和应用脚本之前插入 `IqujiThemePrepaintScript`，或使用 `createIqujiThemePrepaintScript`。传入与主题上下文一致的初始选项和存储键，避免首帧切换。内容安全策略要求时传入 `nonce`。
 
 ## 局部主题
 
-`IqujiThemeScope` 在局部容器上独立设置明暗模式、密度和外观。它不会读写本地存储或修改文档根元素。每个容器都会重新计算令牌别名。使用跨容器弹层时，将容器的 React ref 传给 `@iquji-community/web-component` 的 `IqujiOverlayScopeProvider` 的 `container` 属性，让弹层继承同一组变量。
+`IqujiThemeScope` 在局部容器设置风格、明暗模式、密度和外观。未指定 `preset` 时继承父级上下文的风格。它不会读写本地存储或修改文档根元素。每个容器都会重新计算令牌别名。使用跨容器弹层时，将容器的 React ref 传给 `@iquji-community/web-component` 的 `IqujiOverlayScopeProvider` 的 `container` 属性，让弹层继承同一组变量。
 
 ```tsx
 import { IqujiThemeScope } from "@iquji-community/web-theme";
@@ -61,7 +65,7 @@ import type { ReactNode } from "react";
 
 export function Panel({ children }: { children: ReactNode }) {
   return (
-    <IqujiThemeScope defaultMode="dark" density="compact" className="brand-scope">
+    <IqujiThemeScope preset="linear" defaultMode="dark" density="compact" className="brand-scope">
       {children}
     </IqujiThemeScope>
   );
@@ -70,9 +74,11 @@ export function Panel({ children }: { children: ReactNode }) {
 
 ## 密度
 
-在 `IqujiThemeProvider` 上设置 `density="compact"`、`"standard"` 或 `"spacious"`，或在 `<html>` 上设置相应的 `data-density`，会一次性切换空间刻度、控件内边距、控件高度、表格行高和导航行高。标准模式使用 44px 控件与 44px 表格和导航行高；紧凑模式使用 36px，宽松模式使用 52px。`setDensity()` 可在运行时切换，并可通过 `densityStorageKey` 记住选择。消费密度令牌的组件会同步更新；桌面工作台可针对内部区域继续覆盖个别尺寸。
+在 `IqujiThemeProvider` 上设置 `density="compact"`、`"standard"` 或 `"spacious"`，或在 `<html>` 上设置相应的 `data-density`，会一次性切换空间刻度、控件内边距、控件高度、表格行高和导航行高。标准模式使用 44px 控件与 44px 表格和导航行高。紧凑模式使用 36px，宽松模式使用 52px。`setDensity()` 可在运行时切换，并可通过 `densityStorageKey` 记住选择。消费密度令牌的组件会同步更新。桌面工作台可针对内部区域继续覆盖个别尺寸。
 
-如需可选外观扩展，可安装 `@iquji-community/web-theme-appearance`，并在应用样式入口中组合导入。基础主题仍可单独使用。
+## 可选外观扩展
+
+16 种风格均随基础包提供。需要独立的平面或磨砂扩展时，安装 `@iquji-community/web-theme-appearance`，并在应用样式入口中组合导入。基础主题仍可单独使用。
 
 ```sh
 npm install @iquji-community/web-theme @iquji-community/web-theme-appearance

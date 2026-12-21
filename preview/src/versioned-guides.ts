@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { COMMUNITY_PACKAGES } from "./catalog";
-import { guides } from "./guides";
+import { consumerGuide, guides } from "./guides";
 
 type Reader = (file: string) => string;
 type Entry = { entry: string; name: string; signature: string };
@@ -16,13 +16,18 @@ function render(
   zh: boolean,
   versions: string[],
   legacyLinks: string,
+  archived: boolean,
 ) {
   const api: Record<string, Entry[]> = JSON.parse(read("docs/api.json"));
   const suffix = zh ? ".zh-CN" : "";
   const filename = zh ? "zh.html" : "index.html";
   const sections = [
     ...guides.map(([id]) => {
-      const source = read(`docs/${id}${suffix}.md`);
+      // 已发布的旧版本仍从标签读取当时的使用指南。
+      const source =
+        id === "consumer" && !(archived && version === "v1.0.0")
+          ? consumerGuide(read("UI.md"), zh)
+          : read(`docs/${id}${suffix}.md`);
       const title = source.match(/^# (.+)$/m)?.[1];
       if (!title) throw new Error(`Missing heading in ${id}`);
       return { id, title, source: source.replace(/^# .+$/m, ""), entries: [] };
@@ -124,7 +129,7 @@ export function writeVersionedGuides(root: string, out: string) {
     for (const zh of [false, true]) {
       writeFileSync(
         join(target, zh ? "zh.html" : "index.html"),
-        render(tag, get, zh, versions, legacyLinks),
+        render(tag, get, zh, versions, legacyLinks, releases.includes(tag)),
       );
     }
   }

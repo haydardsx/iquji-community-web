@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "@rspress/core";
+import { legacyPresets, presets, skinKey } from "./src/skins";
 
 const origin = "https://community-web.iquji.com";
 const require = createRequire(import.meta.url);
@@ -25,7 +26,12 @@ export default defineConfig({
           tag: "script",
           append: false,
           head: true,
-          children: `(()=>{const root=document.documentElement;const apply=()=>{const theme=root.classList.contains("rp-dark")?"dark":"light";if(root.dataset.theme!==theme)root.dataset.theme=theme;root.style.colorScheme=theme;};apply();new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:["class"]});})();`,
+          children: `(()=>{const root=document.documentElement;try{
+            const skin=JSON.parse(localStorage.getItem(${JSON.stringify(skinKey)})||"null");
+            const id=skin?.preset,ids=${JSON.stringify(Object.keys(presets))},legacy=${JSON.stringify(Object.fromEntries(legacyPresets))};
+            root.dataset.preset=ids.includes(id)?id:Object.hasOwn(legacy,id)?legacy[id]:"iquji";
+            if(["compact","standard","spacious"].includes(skin?.density))root.dataset.density=skin.density;
+          }catch{}const apply=()=>{const theme=root.classList.contains("rp-dark")?"dark":"light";if(root.dataset.theme!==theme)root.dataset.theme=theme;root.style.colorScheme=theme;};apply();new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:["class"]});})();`,
         },
       ],
     },

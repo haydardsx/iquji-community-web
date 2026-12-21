@@ -265,7 +265,6 @@ export function directory(
         group("开发与维护", "Development", [
           "architecture",
           "ai",
-          "tools",
           "quality",
           "migration",
         ]),

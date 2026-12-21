@@ -20,22 +20,29 @@ function verifyAliases(values) {
   for (const name of Object.keys(values)) visit(name, []);
 }
 
-for (const mode of [{}, tokens.dark])
-  for (const density of [{}, tokens.compact, tokens.spacious])
-    for (const appearance of [
-      {},
-      tokens.flat,
-      tokens.frosted,
-      { ...tokens.frosted, ...tokens.reducedTransparency },
-    ])
-      for (const motion of [{}, tokens.reducedMotion])
-        verifyAliases({
-          ...tokens.light,
-          ...mode,
-          ...density,
-          ...appearance,
-          ...motion,
-        });
+for (const [id, preset] of Object.entries(tokens.presets)) {
+  for (const key of Object.keys({ ...preset.light, ...preset.dark })) {
+    if (!Object.hasOwn(tokens.light, key))
+      throw new Error(`风格 ${id} 使用了未声明的令牌 ${key}`);
+  }
+  for (const mode of [preset.light, { ...tokens.dark, ...preset.dark }])
+    for (const density of [{}, tokens.compact, tokens.spacious])
+      for (const appearance of [
+        {},
+        tokens.flat,
+        tokens.frosted,
+        tokens.reducedTransparency,
+        { ...tokens.frosted, ...tokens.reducedTransparency },
+      ])
+        for (const motion of [{}, tokens.reducedMotion])
+          verifyAliases({
+            ...tokens.light,
+            ...mode,
+            ...density,
+            ...appearance,
+            ...motion,
+          });
+}
 
 const header = "Generated from theme/src/tokens.ts by bun run generate.";
 const scope = "[data-iquji-theme-scope]";
@@ -47,22 +54,35 @@ const block = (selector, values) => {
   return [`${selector} {`, ...entries, "}"].join("\n");
 };
 const media = (condition, body) =>
-  `@media (${condition}) {\n${body.replace(/^/gm, "  ")}\n}`;
+  `@media (${condition}) {\n${body.replace(/^(?=.)/gm, "  ")}\n}`;
 const css = (...rules) => `/* ${header} */\n${rules.join("\n\n")}\n`;
 const dark = { "color-scheme": "dark", ...tokens.dark };
+// 预设只声明差异。保持和基础选择器相同的优先级，允许可选外观与局部样式覆盖。
+const presets = Object.entries(tokens.presets)
+  .filter(([, preset]) => Object.keys(preset.light).length)
+  .map(([id, { light, dark }]) => ({
+    filter: `:where([data-preset="${id}"])`,
+    light,
+    dark: Object.fromEntries(Object.entries(dark).filter(
+      ([key, value]) => light[key] !== value || Object.hasOwn(tokens.dark, key),
+    )),
+  }));
+const darkRules = (condition) => [
+  block(selectors(condition), dark),
+  ...presets.map(({ filter, dark }) => block(selectors(filter + condition), dark)),
+].join("\n\n");
 const theme = css(
   block(selectors(), { "color-scheme": "light", ...tokens.light }),
-  block(selectors('[data-theme="dark"]'), dark),
+  ...presets.map(({ filter, light }) => block(selectors(filter), light)),
+  darkRules('[data-theme="dark"]'),
   block(selectors('[data-density="compact"]'), tokens.compact),
   block(selectors('[data-density="spacious"]'), tokens.spacious),
-  media(
-    "prefers-color-scheme: dark",
-    block(selectors(":not([data-theme])"), dark),
-  ),
-  media(
-    "prefers-reduced-motion: reduce",
-    block(selectors(), tokens.reducedMotion),
-  ),
+  media("prefers-color-scheme: dark", darkRules(":not([data-theme])")),
+  media("prefers-reduced-motion: reduce", block(selectors(), tokens.reducedMotion)),
+  media("prefers-reduced-transparency: reduce",
+    block(selectors(':is([data-preset="glassmorphism"],[data-preset="liquid-glass"])'), tokens.reducedTransparency)),
+  "@supports not (backdrop-filter: blur(1px)) {\n" +
+    block(selectors(':is([data-preset="glassmorphism"],[data-preset="liquid-glass"])'), tokens.reducedTransparency) + "\n}",
 );
 const flat = css(block(selectors('[data-appearance="flat"]'), tokens.flat));
 const frostedSelector = selectors('[data-appearance="frosted"]');
