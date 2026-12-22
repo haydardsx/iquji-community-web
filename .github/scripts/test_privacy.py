@@ -26,6 +26,17 @@ class PrivacyTests(unittest.TestCase):
             denied.path(path, artifact=artifact, package=artifact)
             self.assertTrue(denied.findings, path)
 
+    def test_resources_belong_to_their_module(self):
+        names = {"README.md", "README.zh-CN.md", "component/src/resources/icon.svg", "resources.ts"}
+        allowed = policy.Scan()
+        allowed.source_layout(names)
+        allowed.source_layout(names | {"resources/legacy.json"}, historical=True)
+        self.assertFalse(allowed.findings)
+        for path in ("resources/fixture.json", "Resources/nested/example.ts"):
+            denied = policy.Scan(locations=True)
+            denied.source_layout(names | {path})
+            self.assertEqual(denied.findings, {("root-resources", path, 0)})
+
     def test_supplemental_rules_are_external_and_redacted(self):
         with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, {"GITHUB_EVENT_NAME": "push"}):
             root = Path(directory) / "project"

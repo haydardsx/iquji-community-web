@@ -14,6 +14,10 @@ bun run check
 
 `bun run check` installs dependencies from each lockfile, tests the tooling, runs type checks and unit tests, and builds packages and bilingual docs. It checks dependencies, public APIs and privacy in the source tree and built site. Finally, it verifies the packages in an independent application. This step needs Chromium.
 
+## Where files belong
+
+Keep assets and test fixtures with the module that reads them. Put guides in `docs/`, live examples in `preview/src/previews/`, browser tests and screenshot baselines in `qa/`, and build tools in `scripts/`. Both `bun run preflight` and CI reject files under a repository-level `resources/` directory.
+
 ## Choose checks for your change
 
 | Change | Run at the repository root | What to check |
