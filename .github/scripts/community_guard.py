@@ -205,6 +205,15 @@ class Scan:
                 if str(path.with_name(pair)) not in names:
                     self.fail("missing-readme-language", name)
 
+    def source_layout(self, names, *, historical=False):
+        self.pairs(names)
+        if "README.md" not in names:
+            self.fail("missing-root-readme", "README.md")
+        if not historical:
+            for name in names:
+                if name.casefold().startswith("resources/"):
+                    self.fail("root-resources", name)
+
     def worktree(self, repo):
         root = Path(repo).resolve()
         files = git(repo, "ls-files", "--cached", "--others", "--exclude-standard", "-z")
@@ -225,15 +234,13 @@ class Scan:
                 self.fail("oversize-file", name)
             else:
                 self.blob(name, path.read_bytes())
-        self.pairs(names)
-        if "README.md" not in names:
-            self.fail("missing-root-readme", "README.md")
+        self.source_layout(names)
 
-    def tree(self, repo, revision):
+    def tree(self, repo, revision, *, historical=False):
         tree = git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{tree}").decode().strip()
-        if tree in self.trees:
+        if (tree, historical) in self.trees:
             return
-        self.trees.add(tree)
+        self.trees.add((tree, historical))
         entries = git(repo, "ls-tree", "-rz", tree).split(b"\0")
         archived = not any(item.endswith(b"\tUI.md") for item in entries)
         names = set()
@@ -266,9 +273,7 @@ class Scan:
             finally:
                 proc.stdin.close()
                 proc.terminate()
-        self.pairs(names)
-        if "README.md" not in names:
-            self.fail("missing-root-readme", "README.md")
+        self.source_layout(names, historical=historical)
 
     def history(self, repo, revision, since=None):
         head = git(repo, "rev-parse", "--verify", "--end-of-options", revision + "^{commit}").decode().strip()
@@ -281,7 +286,8 @@ class Scan:
             if not all(public_identity(addr) for addr in (author, committer)):
                 self.fail("commit-identity", sha)
             self.text(sha, body)
-            self.tree(repo, sha)
+            # 全量追溯保留历史目录结构，增量检查对每个新增提交执行现行规则。
+            self.tree(repo, sha, historical=since is None)
 
     def site(self, directory):
         base = Path(directory)
