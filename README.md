@@ -60,6 +60,8 @@ The full release check also requires Firefox, WebKit and Docker. See [browser an
 
 ## Releases
 
+PRs and merge queue entries run `bun run check:quick` on the affected packages and their local dependencies. Source checks include the dependency architecture. The API snapshot requires every public package and runs once they are all available. Documentation and workflow changes run the policy tests. Every protected `main` push runs `bun run check:release`. Pages and npm verify the exact commit, run attempt and artifact digest before reusing those outputs. For expired artifacts, manually run Pages on `main` or the npm workflow on the original tag with `rebuild` selected. Both require a successful main check for that commit and repeat all release checks before publishing.
+
 Maintainers prepare `release/X.Y.Z`, update the [changelog](CHANGELOG.md) and run `bun run check:release` with all test browsers installed. After the release PR merges into protected `main` and CI succeeds, the owner uses the [release tag workflow](.github/workflows/tag-main.yml) with `vX.Y.Z` and the full merge SHA to verify the version, create or verify the tag and dispatch npm publication. The preview site deploys separately.
 
 Released under the [MIT License](LICENSE).

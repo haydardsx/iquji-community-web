@@ -48,3 +48,9 @@ Open a pull request from your fork to `main`. Include reproduction steps, the ch
 ## Prepare a release
 
 With all three browsers and Docker available, run `bun run check:release`. It validates the release without publishing. Review the changelog, migration guide, licenses, dependency changes and package contents. Maintainers verify the protected branch and version tag, publish through npm OIDC and check artifact integrity in the registry.
+
+## Source organization
+
+Keep each file focused on a coherent responsibility within its domain. There is no line limit. For a changed source file over 600 lines, agents should assess responsibilities, internal structure and maintainability. Over 800 lines, look closely for mixed concerns, excessive coupling and unclear organization. Over 1000 lines, review the structure before merging. A cohesive file with clear responsibilities may stay intact.
+
+Split files only when the result clarifies responsibilities, improves maintenance or enables reuse. Avoid mechanical splits, names based only on sequence or size such as `part2` and `part3`, unnecessary abstractions, indirection and fragmentation. File counts, average lengths and maximum lengths are never quality metrics. CI review reminders never block a build on length alone.

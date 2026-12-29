@@ -12,3 +12,9 @@ This is an independent public React and TypeScript library for web and desktop i
 ## Verify the change
 
 Run relevant tests in the affected package. Use `bun run check:architecture`, `bun run check:api`, `bun run check:tokens` and `bun run check:privacy` for focused checks. Review intentional API changes before regenerating with `bun run update:api`. Run `bun run check` for the integrated build and isolated consumer. Render UI changes and check keyboard access, narrow layouts and both color modes using [the quality guide](docs/quality.md). See [contributing](CONTRIBUTING.md) for public pull requests and maintainer release responsibilities.
+
+## Source organization
+
+Keep each file focused on a coherent responsibility within its domain. There is no line limit. For a changed source file over 600 lines, agents should assess responsibilities, internal structure and maintainability. Over 800 lines, look closely for mixed concerns, excessive coupling and unclear organization. Over 1000 lines, review the structure before merging. A cohesive file with clear responsibilities may stay intact.
+
+Split files only when the result clarifies responsibilities, improves maintenance or enables reuse. Avoid mechanical splits, names based only on sequence or size such as `part2` and `part3`, unnecessary abstractions, indirection and fragmentation. File counts, average lengths and maximum lengths are never quality metrics. CI review reminders never block a build on length alone.
