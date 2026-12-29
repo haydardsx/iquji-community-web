@@ -1,38 +1,59 @@
 name: Community Web Pages
 
 on:
-  push:
+  workflow_run:
+    workflows: [Community Web CI]
     branches: [main]
+    types: [completed]
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: Repeat complete checks for expired outputs
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-
-concurrency:
-  group: pages
-  cancel-in-progress: true
+  actions: read
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' && github.ref_protected && github.event.repository.private == false
+    if: >-
+      github.ref == 'refs/heads/main' && github.ref_protected && github.event.repository.private == false &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_sha == github.sha &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.3.14
+      - name: Verify the exact main push and retrieve its checked site
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REBUILD: ${{ inputs.rebuild }}
+        run: |
+          if [[ "$REBUILD" == 'true' ]]; then
+            python3 -B .github/scripts/main_build.py site --verify-only
+          else
+            python3 -B .github/scripts/main_build.py site
+          fi
       - uses: actions/setup-node@v4
+        if: inputs.rebuild
         with:
           node-version: 24
-      - uses: actions/configure-pages@v5
-        id: pages
-      - name: Verify packages, preview, isolated consumer, browsers, accessibility and screenshots
+      - uses: oven-sh/setup-bun@v2
+        if: inputs.rebuild
+        with:
+          bun-version: 1.3.14
+      - name: Rebuild and recheck expired outputs
+        if: inputs.rebuild
         env:
           IQUJI_PLAYWRIGHT_INSTALL: all
         run: bun run check:release
+      - uses: actions/configure-pages@v5
       - name: 检查预览站的发布文件
         run: python3 .github/scripts/community_guard.py --repo . --tree HEAD --site preview/doc_build
       - uses: actions/upload-pages-artifact@v3
@@ -40,8 +61,12 @@ jobs:
           path: preview/doc_build
   deploy:
     needs: build
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:

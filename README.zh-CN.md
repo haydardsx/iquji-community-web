@@ -60,6 +60,8 @@ bun run check
 
 ## 发布
 
+PR 与合并队列通过 `bun run check:quick` 检查受影响的包及其本地依赖。源码检查保留依赖架构验证，所有公开包均已构建时再核对完整 API 快照。纯文档和工作流改动运行策略测试。受保护的 `main` 每次推送均执行 `bun run check:release`，Pages 与 npm 核对精确提交、运行次数和制品摘要后复用构建结果。制品过期时，可在 `main` 手动运行 Pages，或在原标签手动运行 npm 工作流，选中 `rebuild`。两者都要求该提交已有成功的主线验收记录，重新完成全套检查后才能发布。
+
 维护者准备 `release/X.Y.Z` 分支，更新[变更记录](CHANGELOG.md)，安装全部测试浏览器后运行 `bun run check:release`。版本 PR 合入受保护的 `main` 且 CI 通过后，仓库所有者使用 `vX.Y.Z` 和完整合并提交号启动[建标工作流](.github/workflows/tag-main.yml)。工作流核对版本，创建或验证标签并调度 npm 发布。预览站单独部署。
 
 本项目采用 [MIT 许可证](LICENSE)。

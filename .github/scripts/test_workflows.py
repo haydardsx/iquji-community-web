@@ -38,14 +38,60 @@ class WorkflowTests(unittest.TestCase):
                 self.assertEqual(steps[index]["env"]["IQUJI_PLAYWRIGHT_INSTALL"], "all")
                 self.assertNotIn("bun install --frozen-lockfile", commands)
                 self.assertFalse(any("unittest discover" in (cmd or "") for cmd in commands))
-                self.assertNotIn("if", steps[index])
                 self.assertNotIn("continue-on-error", steps[index])
                 self.assertNotIn("continue-on-error", gate)
+                if name == "ci":
+                    quick = commands.index("bun run check:quick")
+                    self.assertEqual(steps[quick]["if"],
+                                     "github.event_name == 'pull_request' || github.event_name == 'merge_group'")
+                    self.assertEqual(steps[index]["if"],
+                                     "github.event_name != 'pull_request' && github.event_name != 'merge_group'")
+                    uploads = [step for step in steps[index+1:] if step.get("uses", "").startswith("actions/upload-")]
+                    self.assertEqual(len(uploads), 2)
+                    for step in uploads:
+                        self.assertIn("github.ref_protected", step["if"])
+                        self.assertIn("github.sha", step["with"]["name"])
+                        self.assertIn("github.run_attempt", step["with"]["name"])
                 if publish:
+                    self.assertEqual(steps[index]["if"], "inputs.rebuild")
+                    restore = next(step for step in steps[:index] if "main_build.py" in step.get("run", ""))
+                    self.assertNotIn("if", restore)
+                    self.assertNotIn("continue-on-error", restore)
+                    self.assertIn("--verify-only", restore["run"])
+                    self.assertIn("site" if name == "pages" else "packages", restore["run"])
                     self.assertEqual(jobs[publish]["needs"], check)
                     self.assertEqual(jobs[publish]["permissions"]["id-token"], "write")
                     uploads = [i for i, step in enumerate(steps) if step.get("uses", "").startswith("actions/upload-")]
                     self.assertTrue(uploads and min(uploads) > index)
+
+    def test_pages_only_accepts_the_current_main_push(self):
+        pages = workflow("pages")
+        self.assertEqual(pages["on"]["workflow_run"]["workflows"], ["Community Web CI"])
+        self.assertEqual(pages["on"]["workflow_run"]["branches"], ["main"])
+        self.assertNotIn("concurrency", pages)
+        self.assertFalse(pages["jobs"]["deploy"]["concurrency"]["cancel-in-progress"])
+        self.assertIn("git/ref/heads/main", pages["jobs"]["deploy"]["steps"][0]["run"])
+        self.assertEqual(pages["jobs"]["deploy"]["permissions"]["contents"], "read")
+        for step in pages["jobs"]["build"]["steps"]:
+            if "setup-" in step.get("uses", ""):
+                self.assertEqual(step["if"], "inputs.rebuild")
+        condition = pages["jobs"]["build"]["if"]
+        for fact in ("workflow_run.event == 'push'", "workflow_run.conclusion == 'success'",
+                     "workflow_run.head_sha == github.sha", "head_repository.full_name == github.repository"):
+            self.assertIn(fact, condition)
+        self.assertIn("main_build.py packages --verify-only",
+                      workflow("tag-main")["jobs"]["preflight"]["steps"][-1]["run"])
+
+    def test_source_pr_keeps_architecture_checks_without_browsers(self):
+        source = (ROOT / "scripts/check.mjs").read_text()
+        self.assertIn("if (!quick && install)", source)
+        architecture = source.index('run("bun", "run", "check:architecture")')
+        all_packages = source.index("packages.every((name) => directories.includes(name))")
+        stop = source.index("if (quick) {")
+        self.assertLess(architecture, all_packages)
+        self.assertLess(all_packages, source.index('run("bun", "run", "check:api")'))
+        self.assertLess(source.index('run("bun", "run", "check:api")'), stop)
+        self.assertLess(stop, source.index('run("bun", "run", "test:consumer")'))
 
     def test_check_owns_the_root_install_and_browser_setup(self):
         source = (ROOT / "scripts/check.mjs").read_text()
