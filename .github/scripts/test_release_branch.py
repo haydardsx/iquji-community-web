@@ -73,6 +73,40 @@ class ReleasePolicyTests(unittest.TestCase):
         with patch.object(policy, "api", return_value=[merged]), self.assertRaises(ValueError):
             policy.validate_pull(integration, REPO)
 
+    def test_recover_only_failed_untagged_exact_release(self):
+        fix = pull("fix/preview", "release/1.2.3")
+        previous = dict(pull("release/1.2.3", "main"), merged_at="2026-01-01", merge_commit_sha="c" * 40)
+        previous["head"]["sha"] = BASE
+        failed = {"id": 1, "event": "push", "path": ".github/workflows/ci.yml", "head_branch": "main",
+                  "head_sha": previous["merge_commit_sha"], "status": "completed", "conclusion": "failure",
+                  "head_repository": {"full_name": REPO}, "repository": {"full_name": REPO}}
+
+        def validate(request=fix, pulls=(previous,), tags=(), releases=(), runs=(failed,)):
+            with patch.object(policy, "api", side_effect=[pulls, tags, releases, {"workflow_runs": runs}]):
+                policy.validate_pull(request, REPO)
+
+        with patch.object(policy.subprocess, "run") as ancestry, patch.object(policy, "verify_package_changes") as packages, \
+                patch.object(policy, "check_version") as version:
+            validate(tags=[{"ref": "refs/tags/v1.2.30"}])
+            packages.assert_called_once_with(BASE, HEAD)
+            version.assert_called_once_with("1.2.3")
+            ancestry.assert_any_call(["git", "merge-base", "--is-ancestor", BASE, HEAD], check=True)
+            ancestry.assert_any_call(["git", "merge-base", "--is-ancestor", "c" * 40, "origin/main"], check=True)
+            newer = dict(pull("release/1.2.3", "main"), merged_at="2026-01-02", merge_commit_sha=HEAD)
+            for case in ({"request": pull("feat/preview", "release/1.2.3")}, {"pulls": [newer, previous]},
+                         {"tags": [{"ref": "refs/tags/v1.2.3"}]}, {"releases": [{"tag_name": "v1.2.3"}]},
+                         {"runs": []}, {"runs": [failed, dict(failed, id=2, conclusion="success")]}):
+                with self.subTest(case=case), self.assertRaises(ValueError):
+                    validate(**case)
+            for change in ({"event": "pull_request"}, {"head_branch": "other"}, {"head_sha": HEAD},
+                           {"path": ".github/workflows/pages.yml"}, {"head_repository": {"full_name": "fork/web"}},
+                           {"status": "in_progress"}, {"conclusion": "cancelled"}, {"conclusion": "success"}):
+                with self.subTest(change=change), self.assertRaises(ValueError):
+                    validate(runs=[{**failed, **change}])
+            ancestry.side_effect = policy.subprocess.CalledProcessError(1, "git")
+            with self.assertRaises(policy.subprocess.CalledProcessError):
+                validate()
+
     def test_tag_requires_actual_merge_and_original_branch_tip(self):
         merged = dict(pull("release/1.2.3", "main"), merged_at="date", merge_commit_sha=BASE)
         tip = {"object": {"type": "commit", "sha": HEAD}}
