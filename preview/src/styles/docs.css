@@ -492,6 +492,16 @@ body:has(dialog[open], .guide-example[data-expanded="true"]) {
 .web-main .guide-example[data-example="button"] .catalog-preview-stack {
   max-width: fit-content;
 }
+/* 初始提示按实际字体和可用宽度换行，较短的反馈不会挪动上方按钮。 */
+.button-example-feedback {
+  display: grid;
+}
+.button-example-feedback > * {
+  grid-area: 1 / 1;
+}
+.button-example-feedback > [aria-hidden] {
+  visibility: hidden;
+}
 .example-actions {
   grid-area: 2 / 2;
   align-self: start;

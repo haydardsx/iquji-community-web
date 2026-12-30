@@ -62,9 +62,11 @@ function DataTablePreview() {
   );
 }
 
+type ButtonStatus = "draft" | "saving" | "saved";
+
 function ButtonExample() {
   const text = usePreviewText();
-  const [status, setStatus] = useState<"draft" | "saving" | "saved">("draft");
+  const [status, setStatus] = useState<ButtonStatus>("draft");
   const saving = status === "saving";
   const edit = useRef<HTMLButtonElement>(null);
   const keyboardSave = useRef(false);
@@ -104,6 +106,25 @@ function ButtonExample() {
           {text("重新编辑", "Edit again")}
         </IqujiButton>
       </div>
+      <div className="button-example-feedback">
+        <ButtonFeedback status="draft" hidden />
+        <ButtonFeedback status={status} />
+      </div>
+    </div>
+  );
+}
+
+function ButtonFeedback({
+  status,
+  hidden,
+}: {
+  status: ButtonStatus;
+  hidden?: boolean;
+}) {
+  const text = usePreviewText();
+  const saving = status === "saving";
+  return (
+    <div aria-hidden={hidden}>
       <p className="catalog-preview-copy" role="status">
         {saving
           ? text("正在保存", "Saving")
