@@ -64,6 +64,10 @@ function DataTablePreview() {
 
 function ButtonExample() {
   const text = usePreviewText();
+  const hint = text(
+    "点击保存，查看等待和完成时的按钮变化。",
+    "Save to see the loading and completed states.",
+  );
   const [status, setStatus] = useState<"draft" | "saving" | "saved">("draft");
   const saving = status === "saving";
   const edit = useRef<HTMLButtonElement>(null);
@@ -104,18 +108,20 @@ function ButtonExample() {
           {text("重新编辑", "Edit again")}
         </IqujiButton>
       </div>
-      <p className="catalog-preview-copy" role="status">
-        {saving
-          ? text("正在保存", "Saving")
-          : status === "saved"
-            ? text(
-                "已保存，点击重新编辑可再次尝试。",
-                "Saved. Choose Edit again to retry.",
-              )
-            : text(
-                "点击保存，查看等待和完成时的按钮变化。",
-                "Save to see the loading and completed states.",
-              )}
+      <p
+        className="catalog-preview-copy button-example-feedback"
+        data-hint={hint}
+      >
+        <span role="status">
+          {saving
+            ? text("正在保存", "Saving")
+            : status === "saved"
+              ? text(
+                  "已保存，点击重新编辑可再次尝试。",
+                  "Saved. Choose Edit again to retry.",
+                )
+              : hint}
+        </span>
       </p>
     </div>
   );

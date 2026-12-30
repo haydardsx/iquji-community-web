@@ -24,16 +24,17 @@ test("@browser 按钮等待时保留布局和名称，完成后提供恢复操�
   await expect(save).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const size = await save.boundingBox();
+  expect(size).not.toBeNull();
   await save.click();
   await expect(save).toHaveAttribute("aria-busy", "true");
   await expect(save).toBeDisabled();
   await expect(example.getByRole("status")).toHaveText("Saving");
-  const busy = await save.boundingBox();
-  expect(busy?.width).toBe(size?.width);
-  expect(busy?.height).toBe(size?.height);
+  expect(await save.boundingBox()).toEqual(size);
   await expect(example.getByRole("status")).toContainText("Saved.");
+  expect(await save.boundingBox()).toEqual(size);
   await edit.click();
   await expect(save).toBeEnabled();
+  expect(await save.boundingBox()).toEqual(size);
 });
 
 test("@browser 混排文字和计数在等待时只显示加载环，按钮与链接保留名称", async ({

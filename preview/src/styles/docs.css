@@ -492,6 +492,18 @@ body:has(dialog[open], .guide-example[data-expanded="true"]) {
 .web-main .guide-example[data-example="button"] .catalog-preview-stack {
   max-width: fit-content;
 }
+/* 用初始提示的实际换行预留空间，切换为较短的反馈时保持操作位置。 */
+.button-example-feedback {
+  display: grid;
+}
+.button-example-feedback::before,
+.button-example-feedback > span {
+  grid-area: 1 / 1;
+}
+.button-example-feedback::before {
+  content: attr(data-hint);
+  visibility: hidden;
+}
 .example-actions {
   grid-area: 2 / 2;
   align-self: start;
