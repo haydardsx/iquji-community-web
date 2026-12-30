@@ -4,12 +4,11 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import tempfile
 import zipfile
 
-from release_branch import PACKAGES
+from release_branch import PACKAGES, latest_main_run
 
 
 def api(path):
@@ -17,15 +16,7 @@ def api(path):
 
 
 def successful_run(repository, revision, runs):
-    if not re.fullmatch(r"[0-9a-f]{40}", revision):
-        raise ValueError("Expected the exact main commit")
-    matches = [run for run in runs if (
-        run.get("head_sha") == revision and run.get("head_branch") == "main" and
-        run.get("event") == "push" and run.get("path") == ".github/workflows/ci.yml" and
-        (run.get("repository") or {}).get("full_name") == repository and
-        (run.get("head_repository") or {}).get("full_name") == repository
-    )]
-    latest = max(matches, key=lambda run: run["id"], default={})
+    latest = latest_main_run(repository, revision, runs)
     if latest.get("status") != "completed" or latest.get("conclusion") != "success":
         raise ValueError("The exact main push has no successful full check")
     return latest

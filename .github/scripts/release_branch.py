@@ -63,6 +63,45 @@ def merged_release(revision, version):
     return len(matches) == 1 and tip["type"] == "commit" and tip["sha"] == matches[0]["head"]["sha"]
 
 
+def latest_main_run(repository, revision, runs):
+    """发布与恢复都只认同仓、同一主线提交的完整检查。"""
+    if not re.fullmatch(r"[0-9a-f]{40}", revision):
+        raise ValueError("Expected the exact main commit")
+    matches = [run for run in runs if (
+        run.get("head_sha") == revision and run.get("head_branch") == "main" and
+        run.get("event") == "push" and run.get("path") == ".github/workflows/ci.yml" and
+        (run.get("repository") or {}).get("full_name") == repository and
+        (run.get("head_repository") or {}).get("full_name") == repository
+    )]
+    return max(matches, key=lambda run: run["id"], default={})
+
+
+def verify_recovery(repository, base, head, merged):
+    """每次失败仅允许从未变动的版本分支发起一次修复。"""
+    previous = max(merged, key=lambda pr: (pr["merged_at"], pr.get("number", 0)))
+    revision = previous.get("merge_commit_sha", "")
+    if (not head["ref"].startswith("fix/") or previous["head"]["sha"] != base["sha"]
+            or previous["base"]["ref"] != "main" or previous["base"]["repo"]["full_name"] != repository
+            or not re.fullmatch("[a-f0-9]{40}", revision)):
+        raise ValueError("The release branch is already merged.")
+    tag = "v" + release_version(base["ref"])
+    if any(ref["ref"] == "refs/tags/" + tag for ref in api("git/matching-refs/tags/" + tag)):
+        raise ValueError("Tagged releases cannot be reopened.")
+    if any(item["tag_name"] == tag for item in api("releases?per_page=100", pages=True)):
+        raise ValueError("A release record already exists.")
+    runs = api(f"actions/workflows/ci.yml/runs?branch=main&event=push&head_sha={revision}&per_page=100")
+    latest = latest_main_run(repository, revision, runs["workflow_runs"])
+    if latest.get("status") != "completed" or latest.get("conclusion") != "failure":
+        raise ValueError("Recovery requires a failed full check on the exact main merge.")
+    # 拒绝脱离原版本的修复以及主线上已有其他产品改动的旧版本。
+    subprocess.run(["git", "merge-base", "--is-ancestor", base["sha"], head["sha"]], check=True)
+    subprocess.run(["git", "merge-base", "--is-ancestor", revision, "origin/main"], check=True)
+    subprocess.run(["git", "diff", "--quiet", revision, "origin/main", "--", ".",
+                    ":(exclude).github", ":(exclude)CONTRIBUTING.md"], check=True)
+    verify_package_changes(base["sha"], head["sha"])
+    check_version(tag[1:])
+
+
 def validate_pull(pull, repository):
     head, base = pull["head"], pull["base"]
     source = (head.get("repo") or {}).get("full_name")
@@ -80,12 +119,13 @@ def validate_pull(pull, repository):
     if not development(head["ref"]):
         raise ValueError("Use a development branch or a versioned release branch.")
     if release_version(base["ref"]):
-        # 已合入主线的版本分支只用于追溯。
         owner = repository.split("/")[0]
         pulls = api("pulls?state=closed&base=main&head=" + owner + ":" + base["ref"] + "&per_page=100", pages=True)
-        if any(pr.get("merged_at") and (pr["head"].get("repo") or {}).get("full_name") == repository
-               and pr["head"]["ref"] == base["ref"] for pr in pulls):
-            raise ValueError("The release branch is already merged.")
+        merged = [pr for pr in pulls if pr.get("merged_at")
+                  and (pr["head"].get("repo") or {}).get("full_name") == repository
+                  and pr["head"]["ref"] == base["ref"]]
+        if merged:
+            verify_recovery(repository, base, head, merged)
         return
     if base["ref"] != "main":
         raise ValueError("Contributions must target main.")
