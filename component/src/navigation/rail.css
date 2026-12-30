@@ -63,7 +63,15 @@
 
 .iquji-navigation-rail__item[data-active="true"] {
   background: var(--iquji-color-accent-soft);
-  color: var(--iquji-color-accent);
+  color: var(--iquji-color-accent-strong);
+}
+
+.iquji-navigation-rail__item[data-active="true"]::before {
+  border-inline-start: var(--iquji-space-0-5) solid currentcolor;
+  content: "";
+  height: 50%;
+  inset-inline-start: 0;
+  position: absolute;
 }
 
 .iquji-navigation-rail__item:focus-visible {
@@ -85,8 +93,8 @@
 }
 
 .iquji-navigation-rail__icon > svg {
-  height: 18px;
-  width: 18px;
+  height: var(--iquji-icon-md);
+  width: var(--iquji-icon-md);
 }
 
 .iquji-navigation-rail__badge {

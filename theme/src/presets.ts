@@ -269,20 +269,22 @@ function surfaceTreatment(
     case "glassmorphism":
     case "liquid-glass": {
       const liquid = id === "liquid-glass";
+      // 深色玻璃的高光会叠在透出的亮底上，边界需要额外的对比度余量。
+      const opacity = (liquid ? 91 : 93) + (dark ? 3 : 0);
       const light = liquid ? "#98dbfe66" : "#f5c8764f";
       const tint = liquid ? "#bb94ff42" : "#e08c5033";
       return {
         "--iquji-canvas-image": `radial-gradient(ellipse at 8% 0%,${light},transparent 55%),radial-gradient(ellipse at 90% 20%,${tint},transparent 55%)`,
-        "--iquji-appearance-surface": `color-mix(in srgb,var(--iquji-color-surface) ${liquid ? 76 : 85}%,transparent)`,
+        "--iquji-appearance-surface": `color-mix(in srgb,var(--iquji-color-surface) ${opacity}%,transparent)`,
         "--iquji-appearance-surface-raised":
-          "color-mix(in srgb,var(--iquji-color-surface-raised) 94%,transparent)",
+          `color-mix(in srgb,var(--iquji-color-surface-raised) ${dark ? 97 : 94}%,transparent)`,
         "--iquji-surface-backdrop-filter": liquid
           ? "blur(22px) saturate(1.5)"
           : "blur(16px) saturate(1.15)",
-        "--iquji-surface-sheen": `linear-gradient(135deg,${rim}, transparent 42%, ${tint})`,
+        "--iquji-surface-sheen": `linear-gradient(135deg,${dark ? "#ffffff08" : rim}, transparent 42%, ${liquid ? "#bb94ff12" : "#e08c500d"})`,
         "--iquji-control-sheen": liquid
-          ? "linear-gradient(168deg,#ffffff29,transparent 42%,#17418618 64%,#ffffff21)"
-          : "linear-gradient(150deg,#ffffff16,transparent 60%)",
+          ? `linear-gradient(168deg,${dark ? "#ffffff0b" : "#ffffff29"},transparent 42%,#17418618 64%,${dark ? "#ffffff08" : "#ffffff21"})`
+          : `linear-gradient(150deg,${dark ? "#ffffff0a" : "#ffffff16"},transparent 60%)`,
         "--iquji-control-shadow": liquid
           ? `inset 0 1px 1px ${rim},inset 0 -2px 3px #446aab52,0 5px 16px ${shade}`
           : `inset 0 1px 1px ${rim},0 2px 9px ${shade}`,

@@ -3,7 +3,7 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IqujiTree, IqujiTreeList, type IqujiTreeProps } from "./index.js";
-import { IqujiTreeTable } from "./data-table.js";
+import { IqujiDataTable, IqujiTreeTable } from "./data-table.js";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 type Item = { name: string; children?: Item[]; disabled?: boolean };
@@ -51,6 +51,68 @@ const press = (key: string) =>
     );
   });
 const click = (selector: string) => act(async () => get(selector).click());
+
+test.each([
+  "table",
+  "treegrid",
+] as const)("%s 不拦截行内编辑、嵌套控件、组合输入和宿主快捷键", async (kind) => {
+  const actions: string[] = [];
+  const activate = (item: Item) => actions.push(item.name);
+  const columns = [
+    { accessorKey: "name", header: "名称" },
+    {
+      id: "edit",
+      cell: () => (
+        <>
+          <div contentEditable suppressContentEditableWarning>
+            草稿
+          </div>
+          <span role="switch" aria-checked="false" tabIndex={0}>
+            提醒
+          </span>
+          <label>
+            <input type="checkbox" />
+            置顶
+          </label>
+        </>
+      ),
+    },
+  ];
+  await render(
+    kind === "table" ? (
+      <IqujiDataTable
+        label="文档"
+        columns={columns}
+        data={[...props.items]}
+        onRowClick={activate}
+      />
+    ) : (
+      <IqujiTreeTable {...props} columns={columns} onActivate={activate} />
+    ),
+  );
+  for (const selector of ["[contenteditable]", "[role=switch]", "label"]) {
+    await click(selector);
+    await act(async () => get(selector).focus());
+    await press(" ");
+  }
+  const row = get("tbody tr");
+  await act(async () => {
+    row.focus();
+    for (const options of [{ isComposing: true }, { ctrlKey: true }]) {
+      row.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key: "Enter",
+          bubbles: true,
+          ...options,
+        }),
+      );
+    }
+  });
+  expect(actions).toEqual([]);
+  await press("Enter");
+  await click("tbody td");
+  expect(actions).toEqual(["Books", "Books"]);
+});
 
 test("Tree keyboard skips disabled rows, expands and selects separately", async () => {
   await render(<IqujiTree {...props} />);

@@ -6590,6 +6590,7 @@
     "responsibility": "Browse, select and search hierarchical data",
     "dependencies": [
       "../feedback/feedback.js",
+      "../internal/selection/row.js",
       "react"
     ],
     "publicApi": "@iquji-community/web-component#IqujiTreeProps",
@@ -6688,6 +6689,7 @@
       "./feedback/feedback.js",
       "./feedback/states.js",
       "./feedback/states.js",
+      "./internal/selection/row.js",
       "./navigation/tree-model.js",
       "./navigation/tree.js",
       "./utils.js",
@@ -6715,6 +6717,7 @@
       "./feedback/feedback.js",
       "./feedback/states.js",
       "./feedback/states.js",
+      "./internal/selection/row.js",
       "./navigation/tree-model.js",
       "./navigation/tree.js",
       "./utils.js",

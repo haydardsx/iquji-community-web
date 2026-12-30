@@ -28,6 +28,66 @@ function mount() {
   return { host, root, parent };
 }
 
+test("操作等待时保留名称和两侧图标的原有布局", async () => {
+  const { host, root } = mount();
+  const draw = (loading: boolean) =>
+    act(async () => {
+      const props = {
+        loading,
+        iconStart: <span>甲</span>,
+        iconEnd: <span>乙</span>,
+      };
+      root.render(
+        <>
+          <IqujiButton {...props}>保存</IqujiButton>
+          <IqujiButtonLink {...props} href="#next">
+            继续
+          </IqujiButtonLink>
+        </>,
+      );
+    });
+  await draw(false);
+  const layout = [
+    ...host.querySelectorAll(".iquji-button__icon, .iquji-button__label"),
+  ];
+  await draw(true);
+  expect(host.querySelectorAll('[aria-busy="true"]')).toHaveLength(2);
+  expect(layout.every((node) => node.isConnected)).toBe(true);
+  expect(
+    host.querySelectorAll('.iquji-button__spinner[aria-hidden="true"]'),
+  ).toHaveLength(2);
+});
+
+test("aria-disabled 保留焦点，阻止按钮执行和点击冒泡", async () => {
+  const { host, root, parent } = mount();
+  let activations = 0;
+  const onClick = () => {
+    activations++;
+  };
+  parent.addEventListener("click", onClick);
+  await act(async () => {
+    root.render(
+      <>
+        <IqujiButton aria-disabled onClick={onClick}>
+          保存
+        </IqujiButton>
+        <IqujiIconButton
+          aria-disabled="true"
+          icon={<span />}
+          label="刷新"
+          onClick={onClick}
+        />
+      </>,
+    );
+  });
+  for (const button of host.querySelectorAll("button")) {
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    button.click();
+  }
+  expect(activations).toBe(0);
+});
+
 async function applyStyles(specifier: string) {
   const result = await Bun.build({
     entrypoints: [fileURLToPath(import.meta.resolve(specifier))],

@@ -4,6 +4,7 @@
 .iquji-settings-section__rows {
   background: var(--iquji-appearance-surface);
   background-image: var(--iquji-surface-sheen);
+  backdrop-filter: var(--iquji-surface-backdrop-filter);
   border: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border);
   border-radius: var(--iquji-radius-panel);
   box-shadow: var(--iquji-shadow-surface);
@@ -16,7 +17,7 @@
   font-weight: var(--iquji-font-weight-semibold);
   border-bottom: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border);
   display: flex;
-  gap: var(--iquji-density-space-3);
+  gap: var(--iquji-density-space-inline);
   justify-content: space-between;
   min-height: calc(var(--iquji-density-control-height) + var(--iquji-density-space-inline));
   padding: var(--iquji-density-space-2) var(--iquji-density-space-4-5);
@@ -79,8 +80,8 @@
   border: 2px solid var(--iquji-color-neutral-fill);
   border-radius: var(--iquji-radius-circle);
   border-top-color: var(--iquji-color-accent);
-  height: 18px;
-  width: 18px;
+  height: var(--iquji-icon-md);
+  width: var(--iquji-icon-md);
 }
 
 @keyframes iquji-loading-spin {

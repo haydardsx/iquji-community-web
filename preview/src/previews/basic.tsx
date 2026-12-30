@@ -9,7 +9,7 @@ import {
 import { IqujiDataTable } from "@iquji-community/web-component/data-table";
 import { IqujiAppShell } from "@iquji-community/web-component/layouts";
 import { IqujiIcon } from "@iquji-community/web-icons";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ComponentPreview } from "../catalog";
 import { usePreviewText } from "../i18n/use-preview-text";
 
@@ -66,24 +66,37 @@ function ButtonExample() {
   const text = usePreviewText();
   const [status, setStatus] = useState<"draft" | "saving" | "saved">("draft");
   const saving = status === "saving";
+  const edit = useRef<HTMLButtonElement>(null);
+  const keyboardSave = useRef(false);
+  useEffect(() => {
+    if (saving) {
+      const timer = window.setTimeout(() => setStatus("saved"), 900);
+      return () => window.clearTimeout(timer);
+    }
+    // 禁用保存按钮会使键盘焦点退回页面，用户已转到别处时保留其选择。
+    if (
+      status === "saved" &&
+      keyboardSave.current &&
+      document.activeElement === document.body
+    ) {
+      edit.current?.focus();
+    }
+  }, [saving, status]);
   return (
     <div className="catalog-preview-stack">
       <div className="catalog-preview-grid">
         <IqujiButton
           loading={saving}
           disabled={status === "saved"}
-          onClick={() => {
+          onClick={(event) => {
+            keyboardSave.current = event.detail === 0;
             setStatus("saving");
-            setTimeout(() => setStatus("saved"), 900);
           }}
         >
-          {saving
-            ? text("正在保存", "Saving")
-            : status === "saved"
-              ? text("已保存", "Saved")
-              : text("保存更改", "Save changes")}
+          {text("保存更改", "Save changes")}
         </IqujiButton>
         <IqujiButton
+          ref={edit}
           variant="secondary"
           disabled={saving}
           onClick={() => setStatus("draft")}
@@ -92,15 +105,17 @@ function ButtonExample() {
         </IqujiButton>
       </div>
       <p className="catalog-preview-copy" role="status">
-        {status === "saved"
-          ? text(
-              "已保存，点击重新编辑可再次尝试。",
-              "Saved. Choose Edit again to retry.",
-            )
-          : text(
-              "点击保存，查看等待和完成时的按钮变化。",
-              "Save to see the loading and completed states.",
-            )}
+        {saving
+          ? text("正在保存", "Saving")
+          : status === "saved"
+            ? text(
+                "已保存，点击重新编辑可再次尝试。",
+                "Saved. Choose Edit again to retry.",
+              )
+            : text(
+                "点击保存，查看等待和完成时的按钮变化。",
+                "Save to see the loading and completed states.",
+              )}
       </p>
     </div>
   );

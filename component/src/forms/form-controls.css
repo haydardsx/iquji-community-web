@@ -69,6 +69,7 @@
 .iquji-select,
 .iquji-date-picker {
   height: var(--iquji-density-control-height);
+  min-height: calc(1em * var(--iquji-line-height-body-md) + 2 * var(--iquji-border-width));
   padding: 0 var(--iquji-density-space-control-inline);
 }
 
@@ -140,8 +141,8 @@
 .iquji-select__start-icon,
 .iquji-select__indicator,
 .iquji-select__item-indicator {
-  height: 16px;
-  width: 16px;
+  height: var(--iquji-icon-sm);
+  width: var(--iquji-icon-sm);
 }
 
 .iquji-select__value {
@@ -287,7 +288,7 @@
   display: grid;
   font-size: var(--iquji-font-size-body-md);
   gap: var(--iquji-density-space-3);
-  grid-template-columns: minmax(0, 1fr) 16px;
+  grid-template-columns: minmax(0, 1fr) var(--iquji-icon-sm);
   line-height: var(--iquji-line-height-body-md);
   min-height: var(--iquji-density-control-height-compact);
   outline: 0;
@@ -297,6 +298,12 @@
 
 .iquji-select__item[data-highlighted]:not([data-disabled]) {
   background: var(--iquji-appearance-surface-hover);
+}
+
+/* Base UI 允许键盘逐项了解禁用选项，焦点仍须可见。 */
+.iquji-select__item[data-highlighted] {
+  outline: var(--iquji-focus-ring);
+  outline-offset: calc(-1 * var(--iquji-focus-offset));
 }
 
 .iquji-select__item[data-selected] {
@@ -352,6 +359,17 @@
   opacity: 0;
   position: absolute;
   width: 1px;
+}
+
+@media (pointer: coarse) {
+  .iquji-choice,
+  .iquji-select__item {
+    min-height: var(--iquji-space-10);
+  }
+
+  .iquji-choice:not(:has(.iquji-choice__description)) {
+    align-items: center;
+  }
 }
 
 .iquji-choice__control {
@@ -460,26 +478,28 @@
   transform: translateX(-16px);
 }
 
-.iquji-choice:hover input:enabled:not(:checked) + .iquji-choice__control {
-  border-color: var(--iquji-color-control-hover-border);
-}
+@media not (forced-colors: active) {
+  .iquji-choice:hover input:enabled:not(:checked) + .iquji-choice__control {
+    border-color: var(--iquji-color-control-hover-border);
+  }
 
-.iquji-switch:hover input:enabled:not(:checked) + .iquji-choice__control {
-  background: var(--iquji-color-control-hover-border);
-}
+  .iquji-switch:hover input:enabled:not(:checked) + .iquji-choice__control {
+    background: var(--iquji-color-control-hover-border);
+  }
 
-.iquji-choice:hover input:enabled:checked + .iquji-choice__control {
-  background: var(--iquji-color-accent-strong);
-  border-color: var(--iquji-color-accent-strong);
-}
+  .iquji-choice:hover input:enabled:checked + .iquji-choice__control {
+    background: var(--iquji-color-accent-strong);
+    border-color: var(--iquji-color-accent-strong);
+  }
 
-.iquji-choice input:disabled + .iquji-choice__control {
-  background: var(--iquji-color-disabled-fill);
-  border-color: var(--iquji-appearance-border-strong);
-}
+  .iquji-choice input:disabled + .iquji-choice__control {
+    background: var(--iquji-color-disabled-fill);
+    border-color: var(--iquji-appearance-border-strong);
+  }
 
-.iquji-choice input:checked:disabled + .iquji-choice__control {
-  background: var(--iquji-color-disabled-text);
+  .iquji-choice input:checked:disabled + .iquji-choice__control {
+    background: var(--iquji-color-disabled-text);
+  }
 }
 
 .iquji-choice input:focus-visible + .iquji-choice__control {
@@ -488,28 +508,36 @@
 }
 
 @media (forced-colors: active) {
-  .iquji-choice__control {
+  .iquji-choice input + .iquji-choice__control {
     forced-color-adjust: none;
     background: Canvas;
     border-color: ButtonText;
+    color: ButtonText;
   }
 
   .iquji-switch .iquji-choice__control::after {
-    background: ButtonText;
+    background: currentColor;
   }
 
   .iquji-choice input:checked + .iquji-choice__control {
     background: Highlight;
     border-color: Highlight;
+    color: HighlightText;
+  }
+
+  .iquji-choice input:disabled + .iquji-choice__control {
+    background: Canvas;
+    border-color: GrayText;
+    color: GrayText;
   }
 
   .iquji-choice input:checked + .iquji-choice__control::after {
-    border-color: HighlightText;
+    border-color: currentColor;
   }
 
   .iquji-choice input[type="radio"]:checked + .iquji-choice__control::after,
   .iquji-switch input:checked + .iquji-choice__control::after {
-    background: HighlightText;
+    background: currentColor;
   }
 
   .iquji-choice input:focus-visible + .iquji-choice__control {
@@ -520,7 +548,6 @@
 @media (prefers-reduced-motion: reduce) {
   .iquji-select__indicator,
   .iquji-select__popup {
-  box-sizing: border-box;
     transition: none;
   }
 

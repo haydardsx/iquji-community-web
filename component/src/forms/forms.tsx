@@ -317,6 +317,7 @@ type ChoiceProps = Omit<
 
 function IqujiChoice({
   "aria-describedby": ariaDescribedBy,
+  "aria-labelledby": ariaLabelledBy,
   className,
   description,
   label,
@@ -324,6 +325,10 @@ function IqujiChoice({
   ...inputProps
 }: ChoiceProps & { type: "checkbox" | "radio" }) {
   const descriptionId = useId();
+  const labelId =
+    description && !inputProps["aria-label"] && !ariaLabelledBy
+      ? `${descriptionId}-label`
+      : undefined;
   const describedBy = [ariaDescribedBy, description ? descriptionId : undefined]
     .filter(Boolean)
     .join(" ");
@@ -331,12 +336,15 @@ function IqujiChoice({
     <label className={classNames("iquji-choice", className)}>
       <input
         aria-describedby={describedBy || undefined}
+        aria-labelledby={ariaLabelledBy || labelId}
         type={type}
         {...inputProps}
       />
       <span className="iquji-choice__control" aria-hidden="true" />
       <span className="iquji-choice__content">
-        <span className="iquji-choice__label">{label}</span>
+        <span className="iquji-choice__label" id={labelId}>
+          {label}
+        </span>
         {description ? (
           <span className="iquji-choice__description" id={descriptionId}>
             {description}

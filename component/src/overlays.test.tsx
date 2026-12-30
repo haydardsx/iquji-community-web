@@ -585,7 +585,9 @@ test("父子容器同时初始打开时，子层仍是实际顶层", async () =>
     );
   }
   await render(<InitialNested />);
-  button("子关闭").focus();
+  const childClose = button("子关闭");
+  await act(async () => childClose.focus());
+  expect(document.activeElement === childClose).toBe(true);
   await pressEscape();
   expect(document.querySelectorAll('[role="dialog"][data-open]')).toHaveLength(
     1,

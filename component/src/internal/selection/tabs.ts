@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from "react";
 
-/** Move only within enabled tabs. Composition and modified keystrokes belong to the host. */
+/** 只在可用页签之间移动，组合输入和修饰键留给宿主。 */
 export function nextTab<T extends string>(
   event: KeyboardEvent<HTMLButtonElement>,
   current: T,
@@ -8,6 +8,7 @@ export function nextTab<T extends string>(
 ): T | undefined {
   if (
     !enabled.length ||
+    event.defaultPrevented ||
     event.nativeEvent.isComposing ||
     event.keyCode === 229 ||
     event.altKey ||
@@ -20,9 +21,11 @@ export function nextTab<T extends string>(
   if (index < 0) return;
   switch (event.key) {
     case "ArrowRight":
-      return enabled[(index + 1) % enabled.length];
-    case "ArrowLeft":
-      return enabled[(index + enabled.length - 1) % enabled.length];
+    case "ArrowLeft": {
+      const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+      const step = (event.key === "ArrowRight") !== rtl ? 1 : -1;
+      return enabled[(index + enabled.length + step) % enabled.length];
+    }
     case "Home":
       return enabled[0];
     case "End":

@@ -104,6 +104,7 @@ describe("桌面壳正式行为", () => {
                 icon: <IqujiIcon decorative name="home" />,
                 id: "home",
                 label: "Home",
+                tooltip: "Go to workspace home",
               },
               {
                 disabled: true,
@@ -160,6 +161,9 @@ describe("桌面壳正式行为", () => {
     expect(markup).toContain('aria-label="Workspace"');
     expect(markup).toContain('aria-current="page"');
     expect(markup).toContain('role="tooltip"');
+    expect(markup).toContain("Go to workspace home");
+    expect(markup.match(/aria-describedby=/g)).toHaveLength(1);
+    expect(markup).toContain('aria-label="More"');
     expect(markup).toContain("Workspace content");
   });
 

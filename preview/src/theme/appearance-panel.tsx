@@ -1,15 +1,23 @@
 import { IqujiIcon } from "@iquji-community/web-icons";
 import { IQUJI_THEME_PRESETS } from "@iquji-community/web-theme";
 import { useDark } from "@rspress/core/runtime";
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import {
   createSkin,
   exportedSkin,
   skinKey as key,
+  materials,
   parseSkin,
   presets,
   type Skin,
   skinCss,
+  switchPreset,
 } from "../skins";
 import { setColorMode, useColorMode } from "./color-mode";
 
@@ -54,35 +62,114 @@ export function StyleSheet() {
   useLayoutEffect(() => {
     document.documentElement.dataset.preset = value.preset;
     document.documentElement.dataset.density = value.density;
-  }, [value.density, value.preset]);
+    document.documentElement.dataset.material = value.material;
+  }, [value.density, value.material, value.preset]);
   return <style id="web-style">{skinCss(value)}</style>;
 }
-export function AppearancePanel({ zh }: { zh: boolean }) {
-  const value = useSkin();
-  const [message, setMessage] = useState("");
-
+function ColorMode({ zh }: { zh: boolean }) {
   const dark = useDark();
   const mode = useColorMode();
+  const toggle = dark
+    ? zh
+      ? "浅色主题"
+      : "Light theme"
+    : zh
+      ? "深色主题"
+      : "Dark theme";
+  const options = zh ? "明暗模式" : "Color mode";
+  return (
+    <fieldset className="web-mode-tools" aria-label={options}>
+      <button
+        type="button"
+        className="mode-toggle"
+        aria-label={toggle}
+        title={toggle}
+        onClick={() => setColorMode(dark ? "light" : "dark")}
+      >
+        <IqujiIcon name={dark ? "sun" : "moon"} decorative size={18} />
+      </button>
+      <button
+        type="button"
+        className="mode-options"
+        popoverTarget="web-modes"
+        title={options}
+        aria-label={options}
+      >
+        <IqujiIcon name="chevron-down" size={14} decorative />
+      </button>
+      <div id="web-modes" popover="auto">
+        {(["system", "light", "dark"] as const).map((item, i) => (
+          <button
+            type="button"
+            key={item}
+            data-mode={item}
+            aria-pressed={mode === item}
+            popoverTarget="web-modes"
+            popoverTargetAction="hide"
+            onClick={() => setColorMode(item)}
+          >
+            {
+              (zh ? ["跟随系统", "浅色", "深色"] : ["System", "Light", "Dark"])[
+                i
+              ]
+            }
+            {mode === item && <IqujiIcon name="check" size={14} decorative />}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+export function AppearancePanel({ zh }: { zh: boolean }) {
+  const value = useSkin();
+  const [copyStatus, setCopyStatus] = useState<"idle" | "done" | "manual">(
+    "idle",
+  );
+  const trigger = useRef<HTMLButtonElement>(null);
+  const dark = useDark();
   const title = zh ? "外观" : "Appearance";
-  const density = zh
-    ? ["紧凑", "标准", "宽松"]
-    : ["Compact", "Standard", "Spacious"];
+  const auto = zh ? "随风格" : "Auto";
+  const defaults = presets[value.preset];
+  const [copiedSkin, setCopiedSkin] = useState<Skin>();
+  useEffect(() => {
+    if (copyStatus !== "done") return;
+    const timer = setTimeout(() => setCopyStatus("idle"), 2000);
+    return () => clearTimeout(timer);
+  }, [copyStatus]);
   async function copy() {
+    setCopiedSkin(value);
     try {
       await navigator.clipboard.writeText(exportedSkin(value));
-      setMessage(zh ? "已复制" : "Copied");
+      setCopyStatus("done");
     } catch {
-      setMessage(zh ? "复制失败" : "Copy failed");
+      setCopyStatus("manual");
     }
-    setTimeout(() => setMessage(""), 1600);
   }
+
+  const resetOption = (prop: "radius" | "shadow" | "color", label: string) => (
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={
+        String(value[prop]).toLowerCase() ===
+        String(defaults[prop]).toLowerCase()
+      }
+      onClick={() => apply({ ...value, [prop]: defaults[prop] })}
+    >
+      {auto}
+    </button>
+  );
+
   return (
     <>
+      <ColorMode zh={zh} />
       <button
         type="button"
         aria-label={title}
         title={title}
         popoverTarget="web-appearance"
+        ref={trigger}
         className="web-style-button"
       >
         <IqujiIcon decorative name="sliders-horizontal" size={18} />
@@ -92,10 +179,21 @@ export function AppearancePanel({ zh }: { zh: boolean }) {
         className="web-appearance"
         id="web-appearance"
         popover="auto"
+        onToggle={(event) => {
+          // WebKit 指针点击按钮时可能不聚焦。保留点击外部时用户新选的焦点。
+          if (
+            event.newState === "closed" &&
+            document.activeElement === document.body
+          )
+            trigger.current?.focus({ preventScroll: true });
+        }}
         aria-label={title}
       >
         <div className="style-heading">
-          <strong>{zh ? "全站外观" : "Site appearance"}</strong>
+          <strong>{title}</strong>
+          <button type="button" onClick={() => apply(initial)}>
+            {zh ? "恢复默认" : "Reset"}
+          </button>
           <button
             type="button"
             popoverTarget="web-appearance"
@@ -105,34 +203,147 @@ export function AppearancePanel({ zh }: { zh: boolean }) {
             <IqujiIcon decorative name="close" size={18} />
           </button>
         </div>
-        <div className="style-row">
-          <span>{zh ? "明暗模式" : "Color mode"}</span>
-          <div className="style-choices">
-            {(["system", "light", "dark"] as const).map((item, i) => (
-              <button
-                key={item}
-                type="button"
-                data-mode={item}
-                aria-pressed={mode === item}
-                onClick={() => setColorMode(item)}
-              >
-                {
-                  (zh
-                    ? ["跟随系统", "浅色", "深色"]
-                    : ["System", "Light", "Dark"])[i]
-                }
-              </button>
-            ))}
+        <div className="style-adjust">
+          <div className="style-row">
+            <span id="material-label">{zh ? "材质" : "Material"}</span>
+            <fieldset
+              className="style-choices"
+              aria-labelledby="material-label"
+            >
+              {materials.map((material, i) => (
+                <button
+                  type="button"
+                  key={material}
+                  data-material={material}
+                  aria-pressed={value.material === material}
+                  onClick={() => apply({ ...value, material })}
+                >
+                  {
+                    (zh
+                      ? [auto, "实色", "磨砂", "玻璃"]
+                      : [auto, "Solid", "Frosted", "Glass"])[i]
+                  }
+                </button>
+              ))}
+            </fieldset>
           </div>
+          <div className="style-row">
+            <span id="density-label">{zh ? "密度" : "Density"}</span>
+            <fieldset className="style-choices" aria-labelledby="density-label">
+              {(["compact", "standard", "spacious"] as const).map(
+                (density, i) => (
+                  <button
+                    type="button"
+                    key={density}
+                    data-density={density}
+                    aria-pressed={value.density === density}
+                    onClick={() => apply({ ...value, density })}
+                  >
+                    {
+                      (zh
+                        ? ["紧凑", "标准", "宽松"]
+                        : ["Compact", "Standard", "Spacious"])[i]
+                    }
+                  </button>
+                ),
+              )}
+            </fieldset>
+          </div>
+          {(["radius", "shadow"] as const).map((prop) => {
+            const radius = prop === "radius";
+            const reading = radius
+              ? `${value.radius} px`
+              : value.shadow
+                ? `${value.shadow}/10`
+                : zh
+                  ? "关闭"
+                  : "Off";
+            return (
+              <div key={prop} className="style-row">
+                <label htmlFor={`web-${prop}`}>
+                  {radius ? (zh ? "圆角" : "Radius") : zh ? "阴影" : "Shadow"}
+                </label>
+                <div className="style-value">
+                  <input
+                    id={`web-${prop}`}
+                    type="range"
+                    min={0}
+                    max={radius ? 24 : 10}
+                    value={value[prop]}
+                    aria-valuetext={reading}
+                    onChange={(e) =>
+                      apply({ ...value, [prop]: e.currentTarget.valueAsNumber })
+                    }
+                  />
+                  <output htmlFor={`web-${prop}`}>{reading}</output>
+                  {resetOption(
+                    prop,
+                    radius
+                      ? zh
+                        ? "圆角随风格"
+                        : "Use preset radius"
+                      : zh
+                        ? "阴影随风格"
+                        : "Use preset shadow",
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          <div className="style-row">
+            <label htmlFor="web-accent">{zh ? "主色" : "Accent"}</label>
+            <div className="style-value">
+              <label className="style-color">
+                <input
+                  id="web-accent"
+                  type="color"
+                  aria-label={zh ? "选择主色" : "Choose accent"}
+                  value={value.color}
+                  onChange={(e) =>
+                    apply({ ...value, color: e.currentTarget.value })
+                  }
+                />
+                {value.color.toUpperCase()}
+              </label>
+              {resetOption("color", zh ? "主色随风格" : "Use preset accent")}
+            </div>
+          </div>
+          <div className="style-footer">
+            <span>
+              {zh ? "适用于所有组件与页面示例" : "Applies to all previews"}
+            </span>
+            <button type="button" onClick={copy} aria-live="polite">
+              <IqujiIcon decorative name="copy" size={15} />
+              {value === copiedSkin && copyStatus === "done"
+                ? zh
+                  ? "已复制"
+                  : "Copied"
+                : zh
+                  ? "复制 CSS"
+                  : "Copy CSS"}
+            </button>
+          </div>
+          {value === copiedSkin && copyStatus === "manual" && (
+            <textarea
+              readOnly
+              aria-label="CSS"
+              rows={6}
+              value={exportedSkin(value)}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+          )}
         </div>
-        <div className="style-samples">
+        <fieldset
+          className="style-samples"
+          aria-label={zh ? "主题风格" : "Style"}
+        >
           {IQUJI_THEME_PRESETS.map((name) => (
             <button
               type="button"
               key={name}
               data-preset-id={name}
               aria-pressed={value.preset === name}
-              onClick={() => apply(createSkin(name, value.density))}
+              onClick={() => apply(switchPreset(value, name))}
             >
               <span
                 className="style-chip"
@@ -152,69 +363,7 @@ export function AppearancePanel({ zh }: { zh: boolean }) {
               )}
             </button>
           ))}
-        </div>
-        <div className="style-row">
-          <span>{zh ? "显示密度" : "Density"}</span>
-          <div className="style-choices">
-            {(["compact", "standard", "spacious"] as const).map((d, i) => (
-              <button
-                type="button"
-                key={d}
-                aria-pressed={value.density === d}
-                onClick={() => apply({ ...value, density: d })}
-              >
-                {density[i]}
-              </button>
-            ))}
-          </div>
-        </div>
-        <label className="style-row">
-          <span>{zh ? "品牌色" : "Brand"}</span>
-          <span className="style-color">
-            <input
-              type="color"
-              aria-label={zh ? "品牌色" : "Brand"}
-              value={value.color}
-              onChange={(e) => apply({ ...value, color: e.target.value })}
-            />
-            {value.color}
-          </span>
-        </label>
-        {(["radius", "shadow"] as const).map((prop, i) => (
-          <label key={prop} className="style-row">
-            <span>{(zh ? ["圆角", "阴影"] : ["Corners", "Shadow"])[i]}</span>
-            <input
-              type="range"
-              min={0}
-              max={i === 0 ? 24 : 10}
-              value={value[prop]}
-              onChange={(e) =>
-                apply({ ...value, [prop]: e.target.valueAsNumber })
-              }
-            />
-            <span aria-hidden="true">
-              {value[prop]}
-              {i === 0 ? "px" : ""}
-            </span>
-          </label>
-        ))}
-        <div className="style-footer">
-          <button
-            type="button"
-            onClick={() => {
-              apply(initial);
-              setColorMode("system");
-            }}
-          >
-            {zh ? "恢复默认" : "Reset"}
-          </button>
-          <button type="button" onClick={copy}>
-            <IqujiIcon decorative name="copy" size={15} />
-            <span aria-live="polite">
-              {message || (zh ? "复制 CSS" : "Copy CSS")}
-            </span>
-          </button>
-        </div>
+        </fieldset>
       </section>
     </>
   );

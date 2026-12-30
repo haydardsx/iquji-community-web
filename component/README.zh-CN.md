@@ -18,6 +18,14 @@ export function SaveButton() {
 }
 ```
 
+按钮进入 `loading` 状态时保留原有文案，通过附近的 `role="status"` 区域播报进度和结果。对话框和抽屉优先使用可见的 `title`。省略标题时，分别为面板和关闭操作命名。
+
+```tsx
+<IqujiDrawer open={open} onOpenChange={setOpen} aria-label="预览" closeLabel="关闭预览">
+  {content}
+</IqujiDrawer>
+```
+
 ## 按需选择入口
 
 根入口提供常用控件和 IqujiNavigationRail。页面标题 IqujiPageHeader、表单、设置和搜索组合从 `/patterns` 导入。应用框架 IqujiAppShell 和设置布局 IqujiSettingsLayout 位于 `/layouts`。工作台 IqujiWorkbench、分栏 IqujiSplitView 和页签 IqujiDocumentTabs 位于 `/workbench`。窗口装饰与日志分别使用 `/window` 和 `/log-viewer`。使用 `/data-table` 时安装 @tanstack/react-table 8.21.3。

@@ -71,6 +71,16 @@ const darkRules = (condition) => [
   block(selectors(condition), dark),
   ...presets.map(({ filter, dark }) => block(selectors(filter + condition), dark)),
 ].join("\n\n");
+const glassSelector = selectors(':is([data-preset="glassmorphism"],[data-preset="liquid-glass"])');
+function opaqueFallback(selector) {
+  const solid = block(selector, tokens.reducedTransparency);
+  return [
+    media("prefers-reduced-transparency: reduce", solid),
+    media("forced-colors: active", solid),
+    "@supports not (backdrop-filter: blur(1px)) {\n" + solid + "\n}",
+    "@supports not (color: color-mix(in srgb, black, white)) {\n" + solid + "\n}",
+  ];
+}
 const theme = css(
   block(selectors(), { "color-scheme": "light", ...tokens.light }),
   ...presets.map(({ filter, light }) => block(selectors(filter), light)),
@@ -79,19 +89,13 @@ const theme = css(
   block(selectors('[data-density="spacious"]'), tokens.spacious),
   media("prefers-color-scheme: dark", darkRules(":not([data-theme])")),
   media("prefers-reduced-motion: reduce", block(selectors(), tokens.reducedMotion)),
-  media("prefers-reduced-transparency: reduce",
-    block(selectors(':is([data-preset="glassmorphism"],[data-preset="liquid-glass"])'), tokens.reducedTransparency)),
-  "@supports not (backdrop-filter: blur(1px)) {\n" +
-    block(selectors(':is([data-preset="glassmorphism"],[data-preset="liquid-glass"])'), tokens.reducedTransparency) + "\n}",
+  ...opaqueFallback(glassSelector),
 );
 const flat = css(block(selectors('[data-appearance="flat"]'), tokens.flat));
 const frostedSelector = selectors('[data-appearance="frosted"]');
 const frosted = css(
   block(frostedSelector, tokens.frosted),
-  media(
-    "prefers-reduced-transparency: reduce",
-    block(frostedSelector, tokens.reducedTransparency),
-  ),
+  ...opaqueFallback(frostedSelector),
 );
 
 const defaults = tokens.light;

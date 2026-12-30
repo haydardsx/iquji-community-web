@@ -172,7 +172,7 @@ function DialogContent({
             >
               <FloatingScope container={container}>
                 <div className="iquji-dialog__surface">
-                  {(title || description || heading || headerActions) && (
+                  {(!mandatory || title || description || heading || headerActions) && (
                     <header className="iquji-dialog__header">
                       <div className="iquji-dialog__heading">
                         {heading}

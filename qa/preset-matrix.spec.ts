@@ -46,9 +46,15 @@ for (const [width, height] of [
               expected: Object.fromEntries(
                 [
                   "color-accent",
+                  "color-action-primary",
+                  "color-focus",
+                  "color-disabled-text",
+                  "color-critical-text",
                   "color-text",
                   "color-surface",
                   "radius-md",
+                  "icon-sm",
+                  "border-width",
                 ].map((token) => {
                   const name = `--iquji-${token}`;
                   return [name, theme[name]];
@@ -76,9 +82,7 @@ for (const [width, height] of [
         const issues = await host.evaluate(async (scope, cases) => {
           const root = document.documentElement;
           const button = (selector: string) => {
-            const control = document.querySelector<HTMLButtonElement>(
-              `#web-appearance button${selector}`,
-            );
+            const control = document.querySelector<HTMLButtonElement>(selector);
             if (!control || control.disabled)
               throw new Error(
                 `Missing or disabled appearance control ${selector}`,
@@ -123,10 +127,18 @@ for (const [width, height] of [
             const check = (ok: boolean, message: string) => {
               if (!ok) issues.push(`${mode} ${preset} ${message}`);
             };
-            const modeButton = button(`[data-mode="${mode}"]`);
-            const presetButton = button(`[data-preset-id="${preset}"]`);
-            if (modeButton.getAttribute("aria-pressed") !== "true")
+            const modeButton = button(`#web-modes button[data-mode="${mode}"]`);
+            if (modeButton.getAttribute("aria-pressed") !== "true") {
+              button(".mode-options").click();
+              check(visible(modeButton), "明暗模式菜单未展开");
               modeButton.click();
+              check(!visible(modeButton), "选择后明暗模式菜单未收起");
+              button(".web-style-button").click();
+            }
+            const presetButton = button(
+              `#web-appearance button[data-preset-id="${preset}"]`,
+            );
+            check(visible(presetButton), "风格面板未展开");
             presetButton.click();
 
             // 主题宿主可能晚于导航提交，以宿主和页面同时就绪为准。

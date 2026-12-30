@@ -43,8 +43,8 @@
   border-inline-start: var(--iquji-border-width) var(--iquji-border-style) var(--iquji-appearance-border-strong);
 }
 .iquji-editor-format-toolbar button svg {
-  width: 16px;
-  height: 16px;
+  width: var(--iquji-icon-sm);
+  height: var(--iquji-icon-sm);
   stroke-width: 1.8;
 }
 .iquji-editor-tool-group > span {
@@ -54,6 +54,7 @@
   button[aria-pressed="true"]:not(:disabled):not([aria-disabled="true"]) {
   background: var(--iquji-color-accent-soft);
   color: var(--iquji-color-accent-strong);
+  border-color: currentColor;
 }
 .iquji-editor-zoom {
   min-width: 5ch;
