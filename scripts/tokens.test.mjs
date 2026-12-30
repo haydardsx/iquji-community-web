@@ -132,3 +132,16 @@ test("基础令牌无需可选外观包，表格、导航和控件实际消费�
 test("generated token CSS, JS defaults and bilingual docs match the typed source", () => {
   execFileSync("bun", ["theme/scripts/generate.mjs", "--check"], { cwd: root });
 });
+
+test("组件与编辑器样式通过语义令牌取色", () => {
+  for (const dir of ["component/src", "editor/src"]) {
+    for (const file of filesUnder(dir, [".css"])) {
+      const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      assert.doesNotMatch(
+        css,
+        /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch)\(\s*[.\d]/i,
+        relative(root, file),
+      );
+    }
+  }
+});

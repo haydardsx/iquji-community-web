@@ -4,7 +4,7 @@
 }
 
 .iquji-data-table tbody tr[data-clickable="true"]:hover {
-  background: var(--iquji-appearance-surface-hover, #eff0ef);
+  background: var(--iquji-appearance-surface-hover);
 }
 
 .iquji-data-table tbody tr[data-clickable="true"]:focus-visible {
@@ -12,17 +12,17 @@
   outline-offset: calc(-1 * var(--iquji-focus-offset));
 }
 
-/* 固定首尾列样式 */
+/* 固定列覆盖滚动内容，使用实色以免相邻单元格透出。 */
 .iquji-data-table th.is-pinned-left,
 .iquji-data-table td.is-pinned-left {
-  background: var(--iquji-appearance-surface, #ffffff);
+  background: var(--iquji-color-surface);
   left: 0;
   position: sticky;
   z-index: var(--iquji-z-local, 2);
 }
 
 .iquji-data-table th.is-pinned-left {
-  background: var(--iquji-appearance-surface-muted, #f5f5f4);
+  background: var(--iquji-color-surface-muted);
   z-index: var(--iquji-z-local-raised, 3);
 }
 
@@ -41,14 +41,14 @@
 
 .iquji-data-table th.is-pinned-right,
 .iquji-data-table td.is-pinned-right {
-  background: var(--iquji-appearance-surface, #ffffff);
+  background: var(--iquji-color-surface);
   position: sticky;
   right: 0;
   z-index: var(--iquji-z-local, 2);
 }
 
 .iquji-data-table th.is-pinned-right {
-  background: var(--iquji-appearance-surface-muted, #f5f5f4);
+  background: var(--iquji-color-surface-muted);
   z-index: var(--iquji-z-local-raised, 3);
 }
 
@@ -69,7 +69,7 @@
 .iquji-data-table tbody tr[data-clickable="true"]:hover td.is-pinned-right,
 .iquji-data-table tbody tr:hover td.is-pinned-left,
 .iquji-data-table tbody tr:hover td.is-pinned-right {
-  background: var(--iquji-appearance-surface-hover, #eff0ef);
+  background: var(--iquji-color-surface-hover);
 }
 
 .iquji-tree-frame .iquji-table-frame__toolbar {

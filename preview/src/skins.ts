@@ -10,9 +10,11 @@ import {
 } from "@iquji-community/web-theme/tokens";
 
 export const presets = IQUJI_TOKENS.presets;
+export const materials = ["preset", "solid", "frosted", "glass"] as const;
 export type Preset = IqujiThemePreset;
 export type Skin = {
   preset: Preset;
+  material: (typeof materials)[number];
   color: string;
   radius: number;
   shadow: number;
@@ -31,9 +33,20 @@ export const legacyPresets = new Map<string, Preset>([
 export function createSkin(
   preset: Preset,
   density: IqujiDensity = "standard",
+  material: Skin["material"] = "preset",
 ): Skin {
   const { color, radius, shadow } = presets[preset];
-  return { preset, color, radius, shadow, density };
+  return { preset, material, color, radius, shadow, density };
+}
+
+export function switchPreset(s: Skin, preset: Preset): Skin {
+  const current = presets[s.preset];
+  const next = createSkin(preset, s.density, s.material);
+  if (s.color.toLowerCase() !== current.color.toLowerCase())
+    next.color = s.color;
+  if (s.radius !== current.radius) next.radius = s.radius;
+  if (s.shadow !== current.shadow) next.shadow = s.shadow;
+  return next;
 }
 
 export function parseSkin(text: string | null): Skin {
@@ -41,7 +54,11 @@ export function parseSkin(text: string | null): Skin {
     const s = JSON.parse(text ?? "null");
     const id = parseIqujiThemePreset(s?.preset) ?? legacyPresets.get(s?.preset);
     if (id) {
-      const next = createSkin(id, parseIqujiDensity(s.density));
+      const next = createSkin(
+        id,
+        parseIqujiDensity(s.density),
+        materials.find((material) => material === s.material),
+      );
       if (typeof s.color === "string" && /^#[a-f0-9]{6}$/i.test(s.color))
         next.color = s.color;
       if (Number.isInteger(s.radius) && s.radius >= 0 && s.radius <= 24)
@@ -67,7 +84,7 @@ function shade(hex: string, light: boolean) {
       );
     }, 0);
   // 保持主操作白字与明暗背景下链接的可读性。
-  while (light ? luminance() < 0.54 : luminance() > 0.132) {
+  while (light ? luminance() < 0.54 : luminance() > 0.105) {
     rgb.forEach((c, i) => {
       rgb[i] = light ? Math.min(255, c + 5) : Math.max(0, c - 5);
     });
@@ -75,11 +92,42 @@ function shade(hex: string, light: boolean) {
   return `#${rgb.map((n) => n.toString(16).padStart(2, "0")).join("")}`;
 }
 
+function surfaceValues(material: Skin["material"], dark: boolean): Values {
+  if (material === "preset") return {};
+  const { reducedTransparency: solid, frosted } = IQUJI_TOKENS;
+  if (material === "solid") return solid;
+  // 只取材质令牌，不带入磨砂样式的圆角、边框和阴影。
+  if (material === "frosted")
+    return {
+      ...solid,
+      "--iquji-appearance-surface": frosted["--iquji-appearance-surface"],
+      "--iquji-appearance-surface-raised":
+        frosted["--iquji-appearance-surface-raised"],
+      "--iquji-surface-backdrop-filter":
+        frosted["--iquji-surface-backdrop-filter"],
+    };
+  // 液态玻璃原有的彩色高光只适合自身配色。跨风格时用当前表面色，深色浮层再提高不透明度。
+  return {
+    ...solid,
+    "--iquji-appearance-surface":
+      "color-mix(in srgb, var(--iquji-color-surface) 94%, transparent)",
+    "--iquji-appearance-surface-raised": `color-mix(in srgb, var(--iquji-color-surface-raised) ${dark ? 95 : 94}%, transparent)`,
+    "--iquji-surface-backdrop-filter":
+      presets["liquid-glass"].light["--iquji-surface-backdrop-filter"] ??
+      frosted["--iquji-surface-backdrop-filter"],
+    "--iquji-surface-sheen":
+      "linear-gradient(135deg, var(--iquji-color-surface-raised), transparent 42%, var(--iquji-color-surface))",
+  };
+}
+
 function values(s: Skin, dark: boolean): Values {
   const { preset: p, color, radius: r, shadow: n } = s;
   const profile = presets[p];
-  const v: Values = { ...(dark ? profile.dark : profile.light) };
-  if (color !== profile.color) {
+  const v: Values = {
+    ...(dark ? profile.dark : profile.light),
+    ...surfaceValues(s.material, dark),
+  };
+  if (color.toLowerCase() !== profile.color.toLowerCase()) {
     const action = shade(color, false);
     const accent = dark ? shade(color, true) : action;
     Object.assign(v, {
@@ -141,16 +189,18 @@ function block(selector: string, tokens: Values) {
 }
 // 只影响根、未指定风格的区域及同风格示例。保留其他显式局部主题。
 const selector = (s: Skin) =>
-  `:is(:root,[data-iquji-theme-scope]:where(:not([data-preset]),[data-preset="${s.preset}"]))`;
+  `:is(:root,[data-iquji-theme-scope]:where(:not([data-appearance])):where(:not([data-preset]),[data-preset="${s.preset}"]))`;
 export function skinCss(s: Skin) {
   const scope = selector(s);
+  const profile = presets[s.preset];
   const lightValues = values(s, false);
   const darkValues = values(s, true);
   for (const key of Object.keys(darkValues) as IqujiTokenName[]) {
     // 深色模式重新赋值的变量必须保留同等优先级。
     if (
       darkValues[key] === lightValues[key] &&
-      !Object.hasOwn(IQUJI_TOKENS.dark, key)
+      !Object.hasOwn(IQUJI_TOKENS.dark, key) &&
+      profile.dark[key] === profile.light[key]
     )
       delete darkValues[key];
   }
@@ -160,15 +210,29 @@ export function skinCss(s: Skin) {
   if (Object.keys(darkValues).length) {
     css += `@media (prefers-color-scheme: dark) {\n${block(`${scope}:not([data-theme])`, darkValues)}}\n`;
   }
-  if (s.preset === "liquid-glass" || s.preset === "glassmorphism") {
-    css += `@supports not (backdrop-filter: blur(1px)) {\n${block(scope, IQUJI_TOKENS.reducedTransparency)}}\n`;
-    css += `@media (prefers-reduced-transparency: reduce) {\n${block(scope, IQUJI_TOKENS.reducedTransparency)}}\n`;
+  // 已选深色和跟随系统的选择器多一层属性，偏好降级必须覆盖这两种情况。
+  const preferenceScope = `${scope},\n${scope}[data-theme="dark"],\n${scope}:not([data-theme])`;
+  if (
+    [lightValues, darkValues].some(
+      (tokens) =>
+        tokens["--iquji-surface-backdrop-filter"] &&
+        tokens["--iquji-surface-backdrop-filter"] !== "none",
+    )
+  ) {
+    const opaque = block(preferenceScope, IQUJI_TOKENS.reducedTransparency);
+    for (const condition of [
+      "@supports not (backdrop-filter: blur(1px))",
+      "@supports not (color: color-mix(in srgb, black, white))",
+      "@media (prefers-reduced-transparency: reduce)",
+      "@media (forced-colors: active)",
+    ])
+      css += `${condition} {\n${opaque}}\n`;
   }
   if (
     lightValues["--iquji-motion-control"] ||
     lightValues["--iquji-motion-overlay"]
   ) {
-    css += `@media (prefers-reduced-motion: reduce) {\n${block(scope, IQUJI_TOKENS.reducedMotion)}}\n`;
+    css += `@media (prefers-reduced-motion: reduce) {\n${block(preferenceScope, IQUJI_TOKENS.reducedMotion)}}\n`;
   }
   return css;
 }

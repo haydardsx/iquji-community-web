@@ -362,7 +362,100 @@ test("16 种风格的明暗色阶、边界和终端背景达到对比度要求",
       check("accent-contrast", "accent");
       check("accent-strong", "accent-soft");
       check("terminal-text", "terminal-bg");
+      check("action-contrast", "sidebar");
+      for (const tone of [
+        "info",
+        "positive",
+        "warning",
+        "critical",
+        "neutral",
+        "disabled",
+      ]) {
+        check(tone + "-text", tone + "-fill");
+        check(tone + "-text", "surface");
+        check(tone + "-text", "surface-raised");
+      }
     }
     expect(combinations.size).toBe(profiles.length);
+  }
+});
+
+test("玻璃表面覆盖极端明暗底图后仍能分辨文字和控件边界", () => {
+  for (const mode of ["light", "dark"] as const) {
+    for (const [id, preset] of Object.entries(IQUJI_TOKENS.presets)) {
+      const tokens: Record<string, string> = {
+        ...IQUJI_TOKENS.light,
+        ...IQUJI_TOKENS[mode],
+        ...preset[mode],
+      };
+      for (const appearance of [preset[mode], IQUJI_TOKENS.frosted]) {
+        for (const [name, value] of Object.entries(appearance)) {
+          if (
+            !name.startsWith("--iquji-appearance-surface") ||
+            !value.includes("transparent")
+          )
+            continue;
+          const match = /var\((--iquji-color-surface[\w-]*)\)\s*(\d+)%/.exec(
+            value,
+          );
+          if (!match?.[1] || !match[2]) throw new Error(value);
+          const surface = tokens[match[1]]!;
+          const alpha = Number(match[2]) / 100;
+          // 浅色文字最怕白底透出，深色文字反之。
+          const backdrop = mode === "dark" ? 255 : 0;
+          const channels = surface
+            .slice(1)
+            .match(/../g)!
+            .map((hex) =>
+              Math.round(
+                Number.parseInt(hex, 16) * alpha + backdrop * (1 - alpha),
+              ),
+            );
+          // 除了平坦底色，逐个合成表面与控件渐变的高光色标。
+          const layers = [channels];
+          for (const key of [
+            "--iquji-control-sheen",
+            "--iquji-surface-sheen",
+          ] as const) {
+            for (const [color] of (appearance[key] ?? "").matchAll(
+              /#[a-f0-9]{8}/gi,
+            )) {
+              const opacity = Number.parseInt(color.slice(-2), 16) / 255;
+              layers.push(
+                channels.map((channel, i) =>
+                  Math.round(
+                    channel * (1 - opacity) +
+                      Number.parseInt(color.slice(i * 2 + 1, i * 2 + 3), 16) *
+                        opacity,
+                  ),
+                ),
+              );
+            }
+          }
+          for (const layer of layers) {
+            const rendered = `rgb(${layer.join(", ")})`;
+            for (const key of [
+              "text",
+              "muted",
+              "subtle",
+              "accent",
+              "critical-text",
+              "warning-text",
+              "info-text",
+              "positive-text",
+              "focus",
+              "control-border",
+            ]) {
+              const minimum =
+                key === "focus" || key === "control-border" ? 3 : 4.5;
+              expect(
+                contrast(tokens[`--iquji-color-${key}`]!, rendered),
+                `${id} ${mode} ${key} / ${name} ${rendered}`,
+              ).toBeGreaterThanOrEqual(minimum);
+            }
+          }
+        }
+      }
+    }
   }
 });

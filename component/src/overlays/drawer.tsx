@@ -36,6 +36,7 @@ export type IqujiDrawerProps = {
   onCloseComplete?: (() => void) | undefined;
   onEscape?: (() => boolean) | undefined;
   initialFocusRef?: RefObject<HTMLElement | null> | undefined;
+  "aria-label"?: string | undefined;
   title?: ReactNode;
   description?: ReactNode;
   closeLabel: string;
@@ -76,6 +77,7 @@ function DrawerContent({
   onCloseComplete,
   onEscape,
   initialFocusRef,
+  "aria-label": ariaLabel,
   title,
   description,
   closeLabel,
@@ -141,6 +143,7 @@ function DrawerContent({
             style={{ zIndex: layer.floating }}
           />
           <Drawer.Popup
+            aria-label={ariaLabel}
             onFocusCapture={focus.onFocusCapture}
             initialFocus={
               !open || layer.isTopLayer
@@ -157,7 +160,7 @@ function DrawerContent({
             style={{ width: widthOf(width ?? size), zIndex: layer.surface }}
           >
             <FloatingScope container={container}>
-              {(title || description || headerMeta) && (
+              {(title || description || headerMeta || closeLabel) && (
                 <header className="iquji-drawer__header">
                   <div className="iquji-drawer__heading">
                     {title && (

@@ -1,5 +1,21 @@
-import {type AnchorHTMLAttributes,type ButtonHTMLAttributes,type ReactNode,forwardRef} from "react";
+import {
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+  forwardRef,
+} from "react";
 import { ActionTooltip } from "../internal/action-tooltip.js";
+
+function blockActivation(event: MouseEvent<HTMLElement>) {
+  event.preventDefault();
+  event.stopPropagation();
+}
+
+function ariaDisabled(props: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return props["aria-disabled"] === true || props["aria-disabled"] === "true";
+}
+
 export type IqujiIconButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   "aria-label" | "children" | "title"
@@ -42,6 +58,9 @@ export const IqujiIconButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, Iqu
         aria-label={label}
         className={names}
         disabled={disabled || loading}
+        onClick={
+          ariaDisabled(buttonProps) ? blockActivation : buttonProps.onClick
+        }
         ref={ref}
         title={label}
         type={type}
@@ -81,6 +100,34 @@ export type IqujiButtonProps = Omit<
   allowLabelWrap?: boolean;
 };
 
+function ButtonContent({
+  children,
+  iconStart,
+  iconEnd,
+  loading,
+}: Pick<IqujiButtonProps, "children" | "iconStart" | "iconEnd" | "loading">) {
+  return (
+    <>
+      {iconStart ? (
+        <span className="iquji-button__icon" aria-hidden="true">
+          {iconStart}
+        </span>
+      ) : null}
+      {typeof children === "string" || typeof children === "number" ? (
+        <span className="iquji-button__label">{children}</span>
+      ) : (
+        children
+      )}
+      {iconEnd ? (
+        <span className="iquji-button__icon" aria-hidden="true">
+          {iconEnd}
+        </span>
+      ) : null}
+      {loading && <span className="iquji-button__spinner" aria-hidden="true" />}
+    </>
+  );
+}
+
 export const IqujiButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, IqujiButtonProps>(
   function IqujiButton(
     {
@@ -109,38 +156,23 @@ export const IqujiButton = /* @__PURE__ */ forwardRef<HTMLButtonElement, IqujiBu
     ]
       .filter(Boolean)
       .join(" ");
-    const content =
-      typeof children === "string" || typeof children === "number" ? (
-        <span className="iquji-button__label">{children}</span>
-      ) : (
-        children
-      );
-
-    const button = (
+    return (
       <button
         {...buttonProps}
         aria-busy={loading || undefined}
         className={names}
         disabled={disabled || loading}
+        onClick={
+          ariaDisabled(buttonProps) ? blockActivation : buttonProps.onClick
+        }
         ref={ref}
         type={type}
       >
-        {loading ? (
-          <span className="iquji-button__spinner" aria-hidden="true" />
-        ) : iconStart ? (
-          <span className="iquji-button__icon" aria-hidden="true">
-            {iconStart}
-          </span>
-        ) : null}
-        {content}
-        {!loading && iconEnd ? (
-          <span className="iquji-button__icon" aria-hidden="true">
-            {iconEnd}
-          </span>
-        ) : null}
+        <ButtonContent iconStart={iconStart} iconEnd={iconEnd} loading={loading}>
+          {children}
+        </ButtonContent>
       </button>
     );
-    return button;
   },
 );
 
@@ -189,13 +221,6 @@ export function IqujiButtonLink({
     .filter(Boolean)
     .join(" ");
 
-  const content =
-    typeof children === "string" || typeof children === "number" ? (
-      <span className="iquji-button__label">{children}</span>
-    ) : (
-      children
-    );
-
   return (
     <a
       {...anchorProps}
@@ -205,29 +230,12 @@ export function IqujiButtonLink({
       data-loading={loading || undefined}
       href={blocked ? undefined : href}
       role={anchorProps.role ?? (blocked ? "link" : undefined)}
-      onClick={(event) => {
-        if (blocked) {
-          event.preventDefault();
-          event.stopPropagation();
-          return;
-        }
-        onClick?.(event);
-      }}
+      onClick={blocked ? blockActivation : onClick}
       tabIndex={blocked ? -1 : tabIndex}
     >
-      {loading ? (
-        <span className="iquji-button__spinner" aria-hidden="true" />
-      ) : iconStart ? (
-        <span className="iquji-button__icon" aria-hidden="true">
-          {iconStart}
-        </span>
-      ) : null}
-      {content}
-      {!loading && iconEnd ? (
-        <span className="iquji-button__icon" aria-hidden="true">
-          {iconEnd}
-        </span>
-      ) : null}
+      <ButtonContent iconStart={iconStart} iconEnd={iconEnd} loading={loading}>
+        {children}
+      </ButtonContent>
     </a>
   );
 }

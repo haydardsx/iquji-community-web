@@ -1,4 +1,16 @@
-import { cloneElement, type ReactElement, type ReactNode, useId } from "react";
+import { Tooltip } from "@base-ui/react/tooltip";
+import {
+  cloneElement,
+  type ReactElement,
+  type ReactNode,
+  useId,
+  useState,
+} from "react";
+import {
+  ActionTooltipContext,
+  TooltipLayer,
+  useTooltipHost,
+} from "../internal/action-tooltip.js";
 import { classNames } from "../utils.js";
 
 type TooltipTriggerProps = {
@@ -19,20 +31,43 @@ export function IqujiTooltip({
   placement = "top",
 }: IqujiTooltipProps) {
   const tooltipId = useId();
-  const describedBy = [children.props["aria-describedby"], tooltipId]
-    .filter(Boolean)
-    .join(" ");
+  const [open, setOpen] = useState(false);
+  const { container, triggerRef } = useTooltipHost();
+  const repeatsLabel =
+    typeof content === "string" &&
+    "aria-label" in children.props &&
+    children.props["aria-label"] === content;
+  const trigger = repeatsLabel
+    ? children
+    : cloneElement(children, {
+        "aria-describedby": [children.props["aria-describedby"], tooltipId]
+          .filter(Boolean)
+          .join(" "),
+      });
   return (
-    <span className={classNames("iquji-tooltip", className)}>
-      {cloneElement(children, { "aria-describedby": describedBy })}
-      <span
-        className="iquji-tooltip__content"
-        data-placement={placement}
-        id={tooltipId}
-        role="tooltip"
+    <Tooltip.Root open={open} onOpenChange={setOpen}>
+      <Tooltip.Trigger
+        ref={triggerRef}
+        delay={320}
+        render={<span className={classNames("iquji-tooltip", className)} />}
+      >
+        <ActionTooltipContext.Provider value="explicit">
+          {trigger}
+        </ActionTooltipContext.Provider>
+      </Tooltip.Trigger>
+      {/* 首次聚焦前和关闭后也保留可读取的说明。 */}
+      {!open && !repeatsLabel && (
+        <span hidden id={tooltipId} role="tooltip">
+          {content}
+        </span>
+      )}
+      <TooltipLayer
+        container={container}
+        side={placement}
+        id={open ? tooltipId : undefined}
       >
         {content}
-      </span>
-    </span>
+      </TooltipLayer>
+    </Tooltip.Root>
   );
 }

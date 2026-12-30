@@ -76,6 +76,28 @@ describe("通用控件正式行为", () => {
     expect(markup).toContain('aria-label="Information"');
   });
 
+  test("选择控件转发未定义的名称时仍能分离名称和说明，并尊重显式命名", () => {
+    const markup = renderToStaticMarkup(
+      <>
+        <span id="external">接收提醒</span>
+        <IqujiCheckbox label="提醒" description="新消息" aria-labelledby={undefined} />
+        <IqujiCheckbox label="提醒" description="新消息" aria-labelledby="external" />
+        <IqujiCheckbox label="提醒" description="新消息" aria-label="消息提醒" />
+      </>,
+    );
+    const rendered = new DOMParser().parseFromString(markup, "text/html");
+    const [automatic, linked, named] = rendered.querySelectorAll("input");
+    const label = rendered.querySelector(".iquji-choice__label");
+    const description = rendered.querySelector(".iquji-choice__description");
+    expect(label?.id).toBeTruthy();
+    expect(description?.id).toBeTruthy();
+    expect(automatic?.getAttribute("aria-labelledby")).toBe(label?.id);
+    expect(automatic?.getAttribute("aria-describedby")).toBe(description?.id);
+    expect(linked?.getAttribute("aria-labelledby")).toBe("external");
+    expect(named?.hasAttribute("aria-labelledby")).toBe(false);
+    expect(named?.getAttribute("aria-label")).toBe("消息提醒");
+  });
+
   test("renders the canonical Select contract without native option children", () => {
     const markup = renderToStaticMarkup(
       <>

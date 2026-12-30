@@ -37,6 +37,16 @@ export function Save({ onSave }: { onSave: () => void }) {
 - Check each preset in light and dark mode. Test narrow windows, long translations, keyboard access, reduced motion, reduced transparency and forced colors. Verify normal, hover, focus, pressed, selected, disabled, pending, error and empty states. Preserve state when switching styles.
 - Measure contrast on the rendered background. Require 4.5∶1 for body text and 3∶1 for essential outlines and focus indicators. Provide touch targets of at least 40px or equivalent hit areas with 8px separation.
 
+## State and layout decisions
+
+| Role | Choice |
+| --- | --- |
+| Content | Use display for page introductions, title sizes for headings, body for reading and medium weight for labels. Keep captions for metadata. Put help and errors next to the field. Use start alignment and allow mixed scripts to wrap. |
+| Density and shape | Start with 4, 8, 12, 16 and 24 for inline detail, icon gaps, controls, groups and sections. Use density-aware spacing in controls. Use control corners for inputs and buttons, panel corners for cards and overlay corners for dialogs and menus. |
+| Interaction | Retain an indicator for a selected item after pointer release. Keep disabled semantics and a readable fill. A pending control reserves its original space. Use a visible error message linked to the field. |
+| Overlays | Attach portals to their owning scope. Use popover, tooltip, modal and toast layers. Restore focus when closing a keyboard interaction. Give every icon action an accessible name and keep decorative icons out of the accessibility tree. |
+| Workbench | Preserve drafts and selection when resizing or changing styles. Offer keyboard resizing and a visible alternative to dragging or context menus. Keep editing shortcuts local to the active editor or terminal. |
+
 ## Presets
 
 - iquji `iquji`
@@ -96,6 +106,16 @@ export function Save({ onSave }: { onSave: () => void }) {
 - 默认风格采用紧凑分组、克制的表面与精细的浮层投影。品牌红 `#8C1C21` 用于强调。可用的红底按钮使用白字或白色图标，禁用时用灰底灰色内容并保留原生禁用语义。危险操作须明确写出后果。
 - 逐风格检查明暗模式、窄窗口、长译文、键盘、减少动效、降低透明度与强制颜色。覆盖默认、悬停、聚焦、按下、选中、禁用、加载、错误与空态，切换风格保留当前操作。
 - 按实际背景测量对比度。正文至少 4.5∶1，必要边界和焦点至少 3∶1。触控目标至少 40px，或提供等效命中区并保持 8px 间隔。
+
+## 状态与布局决策
+
+| 用途 | 采用方式 |
+| --- | --- |
+| 阅读 | 展示字用于页首，标题按章节分级，正文承担阅读，中等字重标识标签，说明字用于元数据。帮助和错误紧邻字段。内容按行首对齐，允许中英文混排换行。 |
+| 密度与形状 | 行内细节、图文间隔、控件、组内留白和分区依次从 4、8、12、16、24 起选。控件间距跟随密度。输入框和按钮用控件圆角，卡片用面板圆角，弹窗和菜单用浮层圆角。 |
+| 状态 | 指针松开后选中项保留标记。禁用保留语义及可辨认的底色。加载保留原占位。错误文字可见并与对应字段关联。 |
+| 浮层 | 浮层挂到所属作用域。分别使用弹出层、提示、模态框和通知层级。键盘关闭后恢复焦点。图标操作提供可访问名称，装饰图标从辅助技术树中隐藏。 |
+| 工作台 | 调整尺寸或切换风格时保留草稿与选择。分栏提供键盘调节，拖放与右键菜单提供可见替代入口。编辑器和终端只在激活时处理自己的快捷键。 |
 
 ## 风格目录
 

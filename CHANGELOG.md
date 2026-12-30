@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0
+
+- Keep all ten packages together. Type sizes follow the root font. Small and medium icon sizes and the tooltip layer now use theme tokens.
+- Keep pending labels in the layout, distinguish selection from press, and prevent nested controls from activating their parent row. Use Escape to dismiss tooltips. A drawer without a visible title accepts an optional `aria-label`.
+- Improve glass contrast and fall back to opaque surfaces with forced colors, reduced transparency or missing blur support. Keep the same 16 preset IDs.
+- Switch light and dark modes directly or choose the system setting from the arrow. Override material, density, radius, shadow and accent across examples. Copy the resulting CSS from Appearance.
+
+### 简体中文
+
+- 十个包统一升级。字号跟随根字体，常用图标尺寸和提示层级从主题读取。
+- 加载时保留标签占位，选中与按压分开表达。行内控件不再误触发行操作，提示可用 Escape 关闭。无可见标题的抽屉可传入可选的 `aria-label`。
+- 提升玻璃表面的对比度。在强制色、减少透明度或无法模糊时回落实色，保留 16 个风格 ID。
+- 点日月图标切换明暗，展开箭头可跟随系统。外观面板支持单独调整材质、密度、圆角、阴影和主色，可复制 CSS。
+
 ## 1.1.1
 
 - Choose from 16 presets in `@iquji-community/web-theme`. Import `tokens.css`, set `preset` on `IqujiThemeProvider` or `IqujiThemeScope`, and switch with `useIqujiTheme().setPreset`. Existing themes default to `iquji`.

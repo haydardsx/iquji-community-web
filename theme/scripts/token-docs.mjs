@@ -19,6 +19,7 @@ const families = [
   ["Terminal", "终端", /^(color-terminal-|font-size-terminal)/],
   ["Surfaces, text and dividers", "表面、文字与分隔线", /^color-/],
   ["Typography", "字体与排版", /^(font|line-height|tracking)-/],
+  ["Icon sizes", "图标尺寸", /^icon-/],
   ["Spacing", "间距", /^space-/],
   ["Control sizes and density", "控件尺寸与密度", /^(control-height|density-)/],
   [

@@ -119,8 +119,12 @@
   color: var(--iquji-color-accent-strong);
   background: var(--iquji-color-accent-soft);
 }
+:is(.iquji-tree__row, .iquji-tree-table tbody tr)[aria-selected="true"] .iquji-tree__label,
+.iquji-tree__row[aria-selected="true"] .iquji-tree__name {
+  font-weight: var(--iquji-font-weight-semibold);
+}
 :is(.iquji-tree__row, .iquji-tree-table tbody tr)[aria-disabled="true"] {
-  color: var(--iquji-color-subtle);
+  color: var(--iquji-color-disabled-text);
   background: transparent;
   cursor: not-allowed;
 }

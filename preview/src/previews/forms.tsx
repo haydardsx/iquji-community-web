@@ -23,6 +23,7 @@ import { usePreviewText } from "../i18n/use-preview-text";
 
 function FieldPreview() {
   const text = usePreviewText();
+  const [invalid, setInvalid] = useState(true);
   return (
     <div className="catalog-preview-stack">
       <IqujiField
@@ -36,10 +37,17 @@ function FieldPreview() {
         <IqujiInput defaultValue="hello@example.com" type="email" />
       </IqujiField>
       <IqujiField
-        error={text("请输入有效的邮箱地址。", "Enter a valid email address.")}
+        error={
+          invalid &&
+          text("请输入有效的邮箱地址。", "Enter a valid email address.")
+        }
         label={text("备用邮箱", "Backup email")}
       >
-        <IqujiInput defaultValue="not-an-email" type="email" />
+        <IqujiInput
+          defaultValue="not-an-email"
+          onChange={(event) => setInvalid(!event.currentTarget.validity.valid)}
+          type="email"
+        />
       </IqujiField>
       <IqujiField
         description={text(

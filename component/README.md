@@ -18,6 +18,14 @@ export function SaveButton() {
 }
 ```
 
+Keep the button label stable while `loading` is true. Announce progress and the result in a nearby status region. Use a visible `title` for dialogs and drawers when possible. For an untitled drawer, name the panel and its close action separately.
+
+```tsx
+<IqujiDrawer open={open} onOpenChange={setOpen} aria-label="Preview" closeLabel="Close preview">
+  {content}
+</IqujiDrawer>
+```
+
 ## Choose the smallest entry
 
 Import common controls and IqujiNavigationRail from the root. Import IqujiPageHeader and form, settings and search combinations from `/patterns`. Use `/layouts` for IqujiAppShell or IqujiSettingsLayout. Import IqujiWorkbench, IqujiSplitView and IqujiDocumentTabs from `/workbench`. Add optional window decorations from `/window` and log display from `/log-viewer`. Install @tanstack/react-table 8.21.3 for `/data-table`.
