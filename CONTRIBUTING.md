@@ -44,3 +44,7 @@ Use `python3 -B .github/scripts/community_guard.py --worktree --locations` to in
 Use a descriptive Conventional Commits title for each commit and the pull request, up to 100 characters. For example, `fix(terminal): refresh dimensions after a pane reopens`. Supported types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` and `revert`. Use a package directory as the scope or choose `web`, `docs`, `deps`, `ci`, `test` or `build`.
 
 Target `main`. Describe the problem, the change, test results and any remaining limitations. Read-only checks run for external contributions. Maintainers review and merge changes. Leave package identities, versions and publication settings unchanged. Protected release branches, version changes, tags and npm publication are managed by maintainers. Contributors do not need publishing credentials, paid models or external design tools.
+
+## Recover a failed release check
+
+A merged release branch stays closed unless its latest merge into main failed the full push check. A maintainer can open one same-repository `fix/*` pull request from the unchanged release tip if the tag and release record are both absent. Only CI and contribution guidance may have changed on main since the failed merge. Keep package identities and versions intact. Merge the fix through the release branch, open a new release pull request to main and wait for the full check on the new merge before requesting the tag. Published tags are immutable.
