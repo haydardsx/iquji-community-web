@@ -40,6 +40,35 @@ for (const [name, route] of [
   });
 }
 
+for (const [width, path] of [
+  [1440, "/example-button"],
+  [390, "/zh/example-button"],
+] as const) {
+  test(`@browser ${width}px 保存提示换行和内容变化时操作保持原位`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(path);
+    const example = page.locator(".catalog-preview");
+    const save = example.getByRole("button", { name: /Save changes|保存更改/ });
+    const edit = example.getByRole("button", { name: /Edit again|重新编辑/ });
+    const feedback = example.getByRole("status");
+    await expect(save).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const bounds = () => Promise.all([save.boundingBox(), edit.boundingBox()]);
+    const initial = await bounds();
+    expect(initial).not.toContain(null);
+    await save.click();
+    await expect(feedback).toHaveText(/Saving|正在保存/);
+    expect(await bounds()).toEqual(initial);
+    await expect(feedback).toHaveText(/Saved\.|已保存/);
+    expect(await bounds()).toEqual(initial);
+    await edit.click();
+    await expect(save).toBeEnabled();
+    expect(await bounds()).toEqual(initial);
+  });
+}
+
 test("@browser docs main sections and sidebar groups retain navigation state", async ({
   page,
 }) => {
