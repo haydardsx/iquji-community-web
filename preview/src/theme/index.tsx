@@ -1,10 +1,5 @@
 import { IqujiIcon } from "@iquji-community/web-icons";
-import {
-  socialLinks,
-  ThemeContext,
-  useLang,
-  useLocation,
-} from "@rspress/core/runtime";
+import { socialLinks, useLang, useLocation } from "@rspress/core/runtime";
 import {
   DocContent,
   type DocLayoutProps,
@@ -14,7 +9,7 @@ import {
   useDynamicToc,
   useLinkNavigate,
 } from "@rspress/core/theme-original";
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import data from "web-docs-directory";
 import type { Section } from "../navigation";
 import { AppearancePanel, StyleSheet } from "./appearance-panel";
@@ -360,8 +355,6 @@ export function Nav() {
   const drawer = useRef<HTMLDialogElement>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const versions = useRef<HTMLDetailsElement>(null);
-  const { theme, setTheme } = useContext(ThemeContext);
-  const dark = theme === "dark";
   const close = zh ? "关闭目录" : "Close navigation";
   useEffect(() => {
     const hide = (event: Event) => {
@@ -417,30 +410,18 @@ export function Nav() {
         <Sections />
         <div className="web-tools">
           <Search />
-          <AppearancePanel zh={zh} />
           <Link
             aria-label={zh ? "English" : "简体中文"}
             href={(zh ? "/" : "/zh/") + id + anchor}
           >
             <IqujiIcon name="languages" decorative size={19} />
           </Link>
-          <button
-            type="button"
-            aria-label={
-              dark
-                ? zh
-                  ? "浅色主题"
-                  : "Light theme"
-                : zh
-                  ? "深色主题"
-                  : "Dark theme"
-            }
-            onClick={() => setTheme?.(dark ? "light" : "dark")}
-          >
-            <IqujiIcon name={dark ? "sun" : "moon"} decorative size={18} />
-          </button>
           <details ref={versions}>
-            <summary>
+            <summary
+              aria-label={
+                zh ? `版本 ${data.version}` : `Version ${data.version}`
+              }
+            >
               {data.version}
               <IqujiIcon name="chevron-down" size={14} decorative />
             </summary>
@@ -464,6 +445,7 @@ export function Nav() {
               height={19}
             />
           </a>
+          <AppearancePanel zh={zh} />
         </div>
       </div>
       <dialog

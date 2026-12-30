@@ -90,7 +90,7 @@
   --iquji-line-height-relaxed: 1.75;
   --iquji-tracking-label: 0.04em;
   --iquji-tracking-title: -0.025em;
-  --iquji-tracking-display: -0.045em;
+  --iquji-tracking-display: -0.04em;
   --iquji-tracking-body: -0.01em;
   --iquji-z-local: 2;
   --iquji-z-local-raised: 3;
@@ -99,19 +99,21 @@
   --iquji-motion-pulse: 1.6s;
   --iquji-motion-notification: 320ms;
   --iquji-ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
-  --iquji-font-size-micro: 11px;
-  --iquji-font-size-caption: 12px;
-  --iquji-font-size-body-sm: 13px;
-  --iquji-font-size-body-md: 14px;
-  --iquji-font-size-body-lg: 16px;
-  --iquji-font-size-title-sm: 18px;
-  --iquji-font-size-title-md: 21px;
-  --iquji-font-size-title-lg: 24px;
-  --iquji-font-size-display-sm: 28px;
-  --iquji-font-size-display-md: 34px;
-  --iquji-font-size-display-lg: 42px;
-  --iquji-font-size-display-xl: 56px;
-  --iquji-font-size-display-2xl: 64px;
+  --iquji-icon-sm: 16px;
+  --iquji-icon-md: 18px;
+  --iquji-font-size-micro: 0.6875rem;
+  --iquji-font-size-caption: 0.75rem;
+  --iquji-font-size-body-sm: 0.8125rem;
+  --iquji-font-size-body-md: 0.875rem;
+  --iquji-font-size-body-lg: 1rem;
+  --iquji-font-size-title-sm: 1.125rem;
+  --iquji-font-size-title-md: 1.3125rem;
+  --iquji-font-size-title-lg: 1.5rem;
+  --iquji-font-size-display-sm: 1.75rem;
+  --iquji-font-size-display-md: 2.125rem;
+  --iquji-font-size-display-lg: 2.625rem;
+  --iquji-font-size-display-xl: 3.5rem;
+  --iquji-font-size-display-2xl: 4rem;
   --iquji-line-height-micro: 1.45;
   --iquji-line-height-caption: 1.5;
   --iquji-line-height-body-sm: 1.6;
@@ -209,6 +211,7 @@
   --iquji-z-skip-link: 100;
   --iquji-z-window: 1000;
   --iquji-z-popover: 1200;
+  --iquji-z-tooltip: 1300;
   --iquji-z-toast: 2100;
   --iquji-color-focus: #8c1c21;
 }
@@ -300,10 +303,10 @@
   --iquji-shadow-surface: inset 0 1px 1px #ffffffd9,0 2px 9px #24315126;
   --iquji-shadow-raised: inset 0 1px 1px #ffffffd9,0 2px 9px #24315126;
   --iquji-canvas-image: radial-gradient(ellipse at 8% 0%,#f5c8764f,transparent 55%),radial-gradient(ellipse at 90% 20%,#e08c5033,transparent 55%);
-  --iquji-appearance-surface: color-mix(in srgb,var(--iquji-color-surface) 85%,transparent);
+  --iquji-appearance-surface: color-mix(in srgb,var(--iquji-color-surface) 93%,transparent);
   --iquji-appearance-surface-raised: color-mix(in srgb,var(--iquji-color-surface-raised) 94%,transparent);
   --iquji-surface-backdrop-filter: blur(16px) saturate(1.15);
-  --iquji-surface-sheen: linear-gradient(135deg,#ffffffd9, transparent 42%, #e08c5033);
+  --iquji-surface-sheen: linear-gradient(135deg,#ffffffd9, transparent 42%, #e08c500d);
   --iquji-control-sheen: linear-gradient(150deg,#ffffff16,transparent 60%);
   --iquji-control-shadow: inset 0 1px 1px #ffffffd9,0 2px 9px #24315126;
   --iquji-field-shadow: inset 0 1px 2px #ffffffd9,0 1px 5px #24315126;
@@ -349,10 +352,10 @@
   --iquji-shadow-surface: inset 0 1px 1px #ffffffd9,inset 0 -2px 3px #446aab52,0 5px 16px #24315126;
   --iquji-shadow-raised: inset 0 1px 1px #ffffffd9,inset 0 -2px 3px #446aab52,0 5px 16px #24315126;
   --iquji-canvas-image: radial-gradient(ellipse at 8% 0%,#98dbfe66,transparent 55%),radial-gradient(ellipse at 90% 20%,#bb94ff42,transparent 55%);
-  --iquji-appearance-surface: color-mix(in srgb,var(--iquji-color-surface) 76%,transparent);
+  --iquji-appearance-surface: color-mix(in srgb,var(--iquji-color-surface) 91%,transparent);
   --iquji-appearance-surface-raised: color-mix(in srgb,var(--iquji-color-surface-raised) 94%,transparent);
   --iquji-surface-backdrop-filter: blur(22px) saturate(1.5);
-  --iquji-surface-sheen: linear-gradient(135deg,#ffffffd9, transparent 42%, #bb94ff42);
+  --iquji-surface-sheen: linear-gradient(135deg,#ffffffd9, transparent 42%, #bb94ff12);
   --iquji-control-sheen: linear-gradient(168deg,#ffffff29,transparent 42%,#17418618 64%,#ffffff21);
   --iquji-control-shadow: inset 0 1px 1px #ffffffd9,inset 0 -2px 3px #446aab52,0 5px 16px #24315126;
   --iquji-field-shadow: inset 0 1px 2px #ffffffd9,0 1px 5px #24315126;
@@ -1032,7 +1035,10 @@
   --iquji-shadow-control: inset 0 1px 1px #ffffff24,0 2px 9px #04060c78;
   --iquji-shadow-surface: inset 0 1px 1px #ffffff24,0 2px 9px #04060c78;
   --iquji-shadow-raised: inset 0 1px 1px #ffffff24,0 2px 9px #04060c78;
-  --iquji-surface-sheen: linear-gradient(135deg,#ffffff24, transparent 42%, #e08c5033);
+  --iquji-appearance-surface: color-mix(in srgb,var(--iquji-color-surface) 96%,transparent);
+  --iquji-appearance-surface-raised: color-mix(in srgb,var(--iquji-color-surface-raised) 97%,transparent);
+  --iquji-surface-sheen: linear-gradient(135deg,#ffffff08, transparent 42%, #e08c500d);
+  --iquji-control-sheen: linear-gradient(150deg,#ffffff0a,transparent 60%);
   --iquji-control-shadow: inset 0 1px 1px #ffffff24,0 2px 9px #04060c78;
   --iquji-field-shadow: inset 0 1px 2px #ffffff24,0 1px 5px #04060c78;
 }
@@ -1062,7 +1068,10 @@
   --iquji-shadow-control: inset 0 1px 1px #ffffff24,inset 0 -2px 3px #446aab52,0 5px 16px #04060c78;
   --iquji-shadow-surface: inset 0 1px 1px #ffffff24,inset 0 -2px 3px #446aab52,0 5px 16px #04060c78;
   --iquji-shadow-raised: inset 0 1px 1px #ffffff24,inset 0 -2px 3px #446aab52,0 5px 16px #04060c78;
-  --iquji-surface-sheen: linear-gradient(135deg,#ffffff24, transparent 42%, #bb94ff42);
+  --iquji-appearance-surface: color-mix(in srgb,var(--iquji-color-surface) 94%,transparent);
+  --iquji-appearance-surface-raised: color-mix(in srgb,var(--iquji-color-surface-raised) 97%,transparent);
+  --iquji-surface-sheen: linear-gradient(135deg,#ffffff08, transparent 42%, #bb94ff12);
+  --iquji-control-sheen: linear-gradient(168deg,#ffffff0b,transparent 42%,#17418618 64%,#ffffff08);
   --iquji-control-shadow: inset 0 1px 1px #ffffff24,inset 0 -2px 3px #446aab52,0 5px 16px #04060c78;
   --iquji-field-shadow: inset 0 1px 2px #ffffff24,0 1px 5px #04060c78;
 }
@@ -1553,7 +1562,10 @@
     --iquji-shadow-control: inset 0 1px 1px #ffffff24,0 2px 9px #04060c78;
     --iquji-shadow-surface: inset 0 1px 1px #ffffff24,0 2px 9px #04060c78;
     --iquji-shadow-raised: inset 0 1px 1px #ffffff24,0 2px 9px #04060c78;
-    --iquji-surface-sheen: linear-gradient(135deg,#ffffff24, transparent 42%, #e08c5033);
+    --iquji-appearance-surface: color-mix(in srgb,var(--iquji-color-surface) 96%,transparent);
+    --iquji-appearance-surface-raised: color-mix(in srgb,var(--iquji-color-surface-raised) 97%,transparent);
+    --iquji-surface-sheen: linear-gradient(135deg,#ffffff08, transparent 42%, #e08c500d);
+    --iquji-control-sheen: linear-gradient(150deg,#ffffff0a,transparent 60%);
     --iquji-control-shadow: inset 0 1px 1px #ffffff24,0 2px 9px #04060c78;
     --iquji-field-shadow: inset 0 1px 2px #ffffff24,0 1px 5px #04060c78;
   }
@@ -1583,7 +1595,10 @@
     --iquji-shadow-control: inset 0 1px 1px #ffffff24,inset 0 -2px 3px #446aab52,0 5px 16px #04060c78;
     --iquji-shadow-surface: inset 0 1px 1px #ffffff24,inset 0 -2px 3px #446aab52,0 5px 16px #04060c78;
     --iquji-shadow-raised: inset 0 1px 1px #ffffff24,inset 0 -2px 3px #446aab52,0 5px 16px #04060c78;
-    --iquji-surface-sheen: linear-gradient(135deg,#ffffff24, transparent 42%, #bb94ff42);
+    --iquji-appearance-surface: color-mix(in srgb,var(--iquji-color-surface) 94%,transparent);
+    --iquji-appearance-surface-raised: color-mix(in srgb,var(--iquji-color-surface-raised) 97%,transparent);
+    --iquji-surface-sheen: linear-gradient(135deg,#ffffff08, transparent 42%, #bb94ff12);
+    --iquji-control-sheen: linear-gradient(168deg,#ffffff0b,transparent 42%,#17418618 64%,#ffffff08);
     --iquji-control-shadow: inset 0 1px 1px #ffffff24,inset 0 -2px 3px #446aab52,0 5px 16px #04060c78;
     --iquji-field-shadow: inset 0 1px 2px #ffffff24,0 1px 5px #04060c78;
   }
@@ -1953,6 +1968,21 @@
 @media (prefers-reduced-transparency: reduce) {
   :root:is([data-preset="glassmorphism"],[data-preset="liquid-glass"]),
   [data-iquji-theme-scope]:is([data-preset="glassmorphism"],[data-preset="liquid-glass"]) {
+    --iquji-surface-sheen: none;
+    --iquji-control-sheen: none;
+    --iquji-appearance-surface: var(--iquji-color-surface);
+    --iquji-appearance-surface-raised: var(--iquji-color-surface-raised);
+    --iquji-appearance-surface-muted: var(--iquji-color-surface-muted);
+    --iquji-appearance-surface-hover: var(--iquji-color-surface-hover);
+    --iquji-surface-backdrop-filter: none;
+  }
+}
+
+@media (forced-colors: active) {
+  :root:is([data-preset="glassmorphism"],[data-preset="liquid-glass"]),
+  [data-iquji-theme-scope]:is([data-preset="glassmorphism"],[data-preset="liquid-glass"]) {
+    --iquji-surface-sheen: none;
+    --iquji-control-sheen: none;
     --iquji-appearance-surface: var(--iquji-color-surface);
     --iquji-appearance-surface-raised: var(--iquji-color-surface-raised);
     --iquji-appearance-surface-muted: var(--iquji-color-surface-muted);
@@ -1964,6 +1994,21 @@
 @supports not (backdrop-filter: blur(1px)) {
 :root:is([data-preset="glassmorphism"],[data-preset="liquid-glass"]),
 [data-iquji-theme-scope]:is([data-preset="glassmorphism"],[data-preset="liquid-glass"]) {
+  --iquji-surface-sheen: none;
+  --iquji-control-sheen: none;
+  --iquji-appearance-surface: var(--iquji-color-surface);
+  --iquji-appearance-surface-raised: var(--iquji-color-surface-raised);
+  --iquji-appearance-surface-muted: var(--iquji-color-surface-muted);
+  --iquji-appearance-surface-hover: var(--iquji-color-surface-hover);
+  --iquji-surface-backdrop-filter: none;
+}
+}
+
+@supports not (color: color-mix(in srgb, black, white)) {
+:root:is([data-preset="glassmorphism"],[data-preset="liquid-glass"]),
+[data-iquji-theme-scope]:is([data-preset="glassmorphism"],[data-preset="liquid-glass"]) {
+  --iquji-surface-sheen: none;
+  --iquji-control-sheen: none;
   --iquji-appearance-surface: var(--iquji-color-surface);
   --iquji-appearance-surface-raised: var(--iquji-color-surface-raised);
   --iquji-appearance-surface-muted: var(--iquji-color-surface-muted);

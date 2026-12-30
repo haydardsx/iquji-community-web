@@ -66,3 +66,7 @@ These eleven scenes cover the new navigation, bilingual component guides, page e
 - In `tablet`, the 309 changed pixels occur on glyph edges. Pane widths, line breaks, tree positions and actions match the previous reference.
 
 Both references were inspected and updated individually. The appearance tests also cover draft retention, cross-tab preferences, CSS export, scoped overlays and contrast in both color modes.
+
+## 1.2.0 visual review
+
+Inspect the expected, rendered and difference images for each of the 18 scenes in pinned Chromium. Each approved scene was updated separately and checked again with read-only snapshots. The eleven documentation images show the updated toolbar with direct light/dark switching and a separate system menu. The narrow header keeps the brand icon and version. In `docs-appearance`, check the four material choices, density, individual resets and CSS export above the 16 swatches. The seven workbench images show the selected file weight, navigation marker and the frosted surface in `tablet`. Pane layout, text wrapping and actions remained usable. See the [design system audit](../docs/visual-review.md).

@@ -25,5 +25,14 @@ test("frosted preset uses shared glass, elevation, and blur tokens", () => {
     "--iquji-blur-md: blur(",
     "--iquji-surface-backdrop-filter:",
   ]) expect(css).toContain(token);
-  expect(css).toContain("prefers-reduced-transparency: reduce");
+  for (const condition of [
+    "prefers-reduced-transparency: reduce",
+    "forced-colors: active",
+    "@supports not (backdrop-filter: blur(1px))",
+    "@supports not (color: color-mix(in srgb, black, white))",
+  ]) {
+    const fallback = css.split(condition)[1]?.split("}")[0];
+    expect(fallback).toContain("--iquji-appearance-surface: var(--iquji-color-surface)");
+    expect(fallback).toContain("--iquji-surface-backdrop-filter: none");
+  }
 });

@@ -1,6 +1,16 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+async function chooseMode(page: Page, mode: "light" | "dark" | "system") {
+  await page.locator(".mode-options").click();
+  const menu = page.locator("#web-modes");
+  await expect(menu).toBeVisible();
+  const option = menu.locator(`[data-mode="${mode}"]`);
+  await option.click();
+  await expect(menu).toBeHidden();
+  await expect(option).toHaveAttribute("aria-pressed", "true");
+}
+
 async function appearance(page: Page, dark = false) {
   await page.goto("/zh/example-theme-appearance");
   const field = page.locator(".catalog-preview .iquji-input");
@@ -35,8 +45,8 @@ test("@browser switching styles preserves form state and uses the same settings 
   await select("液态玻璃");
   await select("宽松");
   await expect(field).toHaveCSS("height", "52px");
-  await panel.locator('input[type="color"]').fill("#164591");
-  await panel.getByRole("slider").first().press("ArrowLeft");
+  await panel.locator("#web-accent").fill("#164591");
+  await panel.locator("#web-radius").press("ArrowLeft");
   await expect(field).toHaveCSS("border-radius", "21px");
   await expect(field).toHaveValue("Unfinished draft");
   await page.keyboard.press("Escape");
@@ -70,8 +80,8 @@ test("@browser an explicit mode survives OS changes until system mode is restore
   const { trigger, panel } = await appearance(page);
   const preview = page.locator(".catalog-preview");
   await expect(preview).toHaveAttribute("data-theme", "dark");
+  await chooseMode(page, "light");
   await trigger.click();
-  await panel.locator('[data-mode="light"]').click();
   await panel.locator('[data-preset-id="linear"]').click();
   await expect(preview).toHaveAttribute("data-theme", "light");
   await page.emulateMedia({ colorScheme: "light" });
@@ -79,12 +89,100 @@ test("@browser an explicit mode survives OS changes until system mode is restore
   await page.reload();
   await expect(preview).toHaveAttribute("data-theme", "light");
   await expect(preview).toHaveAttribute("data-preset", "linear");
-  await trigger.click();
-  await panel.locator('[data-mode="system"]').click();
+  await chooseMode(page, "system");
   await expect(preview).toHaveAttribute("data-theme", "dark");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(preview).toHaveAttribute("data-theme", "light");
   await expect(preview).toHaveAttribute("data-preset", "linear");
+});
+
+test("@browser 四档材质可独立于风格切换并持久化，恢复外观保留明暗选择", async ({
+  page,
+}) => {
+  const { field, trigger, panel, select } = await appearance(page);
+  const preview = page.locator(".catalog-preview");
+  const material = panel.getByRole("group", { name: "材质" });
+  await field.fill("保留未提交的标题");
+  await chooseMode(page, "dark");
+  await trigger.click();
+  await select("液态玻璃");
+  await expect(material.locator('[data-material="preset"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(panel).toHaveCSS("backdrop-filter", /blur\(22px\)/);
+  await select("实色");
+  await expect(panel).toHaveCSS("backdrop-filter", "none");
+  await expect(field).toHaveCSS("--iquji-surface-sheen", "none");
+  await select("磨砂");
+  await expect(panel).toHaveCSS("backdrop-filter", /blur\(16px\)/);
+  await expect(field).toHaveCSS("--iquji-surface-sheen", "none");
+  await select("玻璃");
+  await expect(panel).toHaveCSS("backdrop-filter", /blur\(22px\)/);
+  await expect(field).toHaveCSS("--iquji-surface-sheen", /linear-gradient/);
+  await select("线性风格");
+  await expect(field).toHaveCSS(
+    "--iquji-surface-backdrop-filter",
+    /blur\(22px\)/,
+  );
+  await expect(field).toHaveValue("保留未提交的标题");
+  await page.reload();
+  await expect(preview).toHaveAttribute("data-preset", "linear");
+  await expect(field).toHaveCSS(
+    "--iquji-surface-backdrop-filter",
+    /blur\(22px\)/,
+  );
+  await trigger.click();
+  await expect(material.locator('[data-material="glass"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await select("随风格");
+  await expect(panel).toHaveCSS("backdrop-filter", "none");
+  await select("磨砂");
+  await select("恢复默认");
+  await expect(preview).toHaveAttribute("data-preset", "iquji");
+  await expect(material.locator('[data-material="preset"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(panel).toHaveCSS("backdrop-filter", "none");
+  await expect(preview).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(preview).toHaveAttribute("data-theme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-material", "preset");
+});
+
+test("@browser 风格切换保留手动设置，圆角、阴影、主色可单独恢复", async ({
+  page,
+}) => {
+  const { field, trigger, panel, select } = await appearance(page);
+  await trigger.click();
+  const radius = panel.locator("#web-radius");
+  const shadow = panel.locator("#web-shadow");
+  const accent = panel.locator("#web-accent");
+  await radius.press("Home");
+  await shadow.press("Home");
+  await accent.fill("#164591");
+  await select("宽松");
+  await select("液态玻璃");
+  await expect(radius).toHaveAttribute("aria-valuetext", "0 px");
+  await expect(shadow).toHaveAttribute("aria-valuetext", "关闭");
+  await expect(field).toHaveCSS("border-radius", "0px");
+  await expect(field).toHaveCSS("box-shadow", "none");
+  await expect(field).toHaveCSS("--iquji-color-action-primary", "#164591");
+  for (const name of ["圆角随风格", "阴影随风格", "主色随风格"]) {
+    const reset = panel.getByRole("button", { name, exact: true });
+    await expect(reset).toHaveAttribute("aria-pressed", "false");
+    await reset.click();
+    await expect(reset).toHaveAttribute("aria-pressed", "true");
+  }
+  await expect(radius).toHaveValue("22");
+  await expect(shadow).toHaveValue("5");
+  await expect(accent).toHaveValue("#095b94");
+  await expect(field).toHaveCSS("box-shadow", /inset/);
+  await expect(field).toHaveCSS("border-radius", "22px");
+  await expect(field).toHaveCSS("height", "52px");
 });
 
 test("@browser clipboard contains public CSS variables only", async ({
@@ -102,11 +200,40 @@ test("@browser clipboard contains public CSS variables only", async ({
   });
   await trigger.click();
   await select("新拟态");
+  await select("玻璃");
   await select("复制 CSS");
   const css = await page.evaluate(() => navigator.clipboard.readText());
   expect(css).toContain("--iquji-field-shadow: inset");
+  expect(css).toContain("--iquji-surface-backdrop-filter: blur(22px)");
+  expect(css).toContain("@media (prefers-reduced-transparency: reduce)");
   expect(css).not.toMatch(/\.iquji-|\.web-|@import/);
   expect(css).toBe(await page.locator("#web-style").textContent());
+});
+
+test("@browser 剪贴板不可用时可手动复制当前材质和密度，调整后清除旧内容", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined });
+  });
+  const { trigger, panel, select } = await appearance(page);
+  await trigger.click();
+  await select("磨砂");
+  await select("紧凑");
+  await select("复制 CSS");
+  const manual = panel.getByRole("textbox", { name: "CSS" });
+  await expect(manual).toHaveJSProperty("readOnly", true);
+  await expect(manual).toHaveValue(/--iquji-control-height: 36px;/);
+  await expect(manual).toHaveValue(/--iquji-surface-backdrop-filter: saturate/);
+  await manual.focus();
+  expect(
+    await manual.evaluate(
+      (node: HTMLTextAreaElement) =>
+        node.selectionStart === 0 && node.selectionEnd === node.value.length,
+    ),
+  ).toBe(true);
+  await select("实色");
+  await expect(manual).toBeHidden();
 });
 
 test("@browser scrolling stays at the requested position before and after search", async ({
@@ -172,8 +299,8 @@ for (const mode of ["light", "dark"] as const) {
   test(`@a11y every appearance preset in ${mode} mode`, async ({ page }) => {
     test.setTimeout(90000);
     const { trigger, panel } = await appearance(page);
+    await chooseMode(page, mode);
     await trigger.click();
-    await panel.locator(`[data-mode="${mode}"]`).click();
     const scope = page.locator(".catalog-preview");
     await expect(scope).toHaveAttribute("data-theme", mode);
     const samples = panel.locator("[data-preset-id]");
@@ -235,3 +362,113 @@ for (const [width, path, cancel, remove] of [
     await expect(trigger).toBeFocused();
   });
 }
+
+test("@browser 窄屏大字下可切换密度，输入行和面板不裁切", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 750 });
+  const { field, trigger, panel } = await appearance(page);
+  await field.fill("设计 Design");
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  await expect(field).toHaveCSS("font-size", "28px");
+  await trigger.click();
+  for (const [density, name] of [
+    ["compact", "紧凑"],
+    ["spacious", "宽松"],
+    ["standard", "标准"],
+  ] as const) {
+    await panel.getByRole("button", { name, exact: true }).click();
+    await expect(page.locator(".catalog-preview")).toHaveAttribute(
+      "data-density",
+      density,
+    );
+    expect(
+      await panel.evaluate((node) => node.scrollWidth - node.clientWidth),
+    ).toBeLessThanOrEqual(1);
+    expect(
+      await field.evaluate(
+        (node) =>
+          node.clientHeight >=
+          Math.floor(parseFloat(getComputedStyle(node).lineHeight)),
+      ),
+    ).toBe(true);
+    await expect(field).toHaveValue("设计 Design");
+  }
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});
+
+test("@a11y 强制色和减少动效在明暗玻璃预设下保持可见焦点和实色表面", async ({
+  page,
+}) => {
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  const { field, trigger, panel } = await appearance(page);
+  for (const mode of ["light", "dark"] as const) {
+    await chooseMode(page, mode);
+    await trigger.click();
+    for (const preset of ["liquid-glass", "glassmorphism"]) {
+      await panel.locator(`[data-preset-id="${preset}"]`).click();
+      await expect(page.locator(".catalog-preview")).toHaveAttribute(
+        "data-preset",
+        preset,
+      );
+      for (const token of [
+        "surface-backdrop-filter",
+        "control-sheen",
+        "surface-sheen",
+      ])
+        await expect(field).toHaveCSS("--iquji-" + token, "none");
+      await expect(field).toHaveCSS("--iquji-motion-control", /^0?\.01ms$/);
+      await expect(field).toHaveCSS("background-image", "none");
+    }
+    await page.keyboard.press("Escape");
+    await field.focus();
+    await expect(field).toHaveCSS("outline-style", "solid");
+    await expect(field).toHaveCSS("outline-width", "2px");
+  }
+});
+
+test("@a11y 减少透明度时自定义深色玻璃回退到同一主题的实底", async ({
+  page,
+}) => {
+  const { field, trigger, panel } = await appearance(page, true);
+  await trigger.click();
+  await panel.locator('[data-preset-id="liquid-glass"]').click();
+  await panel.locator("#web-accent").fill("#164591");
+  await expect(field).toHaveCSS("--iquji-surface-backdrop-filter", /blur/);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-transparency", value: "reduce" }],
+  });
+  await page.reload();
+  await expect(field).toHaveCSS("--iquji-surface-backdrop-filter", "none");
+  await expect(field).toHaveCSS("--iquji-surface-sheen", "none");
+  await expect(field).toHaveCSS("--iquji-color-action-primary", "#164591");
+  await trigger.click();
+  for (const material of ["preset", "frosted", "glass"]) {
+    if (material === "frosted")
+      await panel.locator('[data-preset-id="linear"]').click();
+    const choice = panel.locator(`button[data-material="${material}"]`);
+    await choice.click();
+    await expect(choice).toHaveAttribute("aria-pressed", "true");
+    await expect(panel).toHaveCSS("backdrop-filter", "none");
+    await expect(field).toHaveCSS("--iquji-surface-sheen", "none");
+    await expect(field).toHaveCSS("--iquji-color-action-primary", "#164591");
+    const surfaces = await field.evaluate((node) => {
+      const css = getComputedStyle(node);
+      return ["surface", "surface-raised"].map((name) =>
+        ["appearance", "color"].map((kind) =>
+          css.getPropertyValue(`--iquji-${kind}-${name}`).trim(),
+        ),
+      );
+    });
+    for (const [surface, solid] of surfaces) {
+      expect(surface).toBeTruthy();
+      expect(surface).toBe(solid);
+    }
+  }
+  await cdp.send("Emulation.setEmulatedMedia", { features: [] });
+  await expect(panel).toHaveCSS("backdrop-filter", /blur\(22px\)/);
+  await expect(field).toHaveCSS("--iquji-surface-sheen", /linear-gradient/);
+  await cdp.detach();
+});

@@ -105,21 +105,21 @@ The defaults use light mode, standard density and the base appearance. Values pr
 | `--iquji-line-height-relaxed` | `1.75` |
 | `--iquji-tracking-label` | `0.04em` |
 | `--iquji-tracking-title` | `-0.025em` |
-| `--iquji-tracking-display` | `-0.045em` |
+| `--iquji-tracking-display` | `-0.04em` |
 | `--iquji-tracking-body` | `-0.01em` |
-| `--iquji-font-size-micro` | `11px` |
-| `--iquji-font-size-caption` | `12px` |
-| `--iquji-font-size-body-sm` | `13px` |
-| `--iquji-font-size-body-md` | `14px` |
-| `--iquji-font-size-body-lg` | `16px` |
-| `--iquji-font-size-title-sm` | `18px` |
-| `--iquji-font-size-title-md` | `21px` |
-| `--iquji-font-size-title-lg` | `24px` |
-| `--iquji-font-size-display-sm` | `28px` |
-| `--iquji-font-size-display-md` | `34px` |
-| `--iquji-font-size-display-lg` | `42px` |
-| `--iquji-font-size-display-xl` | `56px` |
-| `--iquji-font-size-display-2xl` | `64px` |
+| `--iquji-font-size-micro` | `0.6875rem` |
+| `--iquji-font-size-caption` | `0.75rem` |
+| `--iquji-font-size-body-sm` | `0.8125rem` |
+| `--iquji-font-size-body-md` | `0.875rem` |
+| `--iquji-font-size-body-lg` | `1rem` |
+| `--iquji-font-size-title-sm` | `1.125rem` |
+| `--iquji-font-size-title-md` | `1.3125rem` |
+| `--iquji-font-size-title-lg` | `1.5rem` |
+| `--iquji-font-size-display-sm` | `1.75rem` |
+| `--iquji-font-size-display-md` | `2.125rem` |
+| `--iquji-font-size-display-lg` | `2.625rem` |
+| `--iquji-font-size-display-xl` | `3.5rem` |
+| `--iquji-font-size-display-2xl` | `4rem` |
 | `--iquji-line-height-micro` | `1.45` |
 | `--iquji-line-height-caption` | `1.5` |
 | `--iquji-line-height-body-sm` | `1.6` |
@@ -137,6 +137,13 @@ The defaults use light mode, standard density and the base appearance. Values pr
 | `--iquji-font-weight-medium` | `500` |
 | `--iquji-font-weight-semibold` | `600` |
 | `--iquji-font-weight-bold` | `700` |
+
+## Icon sizes
+
+| CSS variable | Declared value |
+| --- | --- |
+| `--iquji-icon-sm` | `16px` |
+| `--iquji-icon-md` | `18px` |
 
 ## Spacing
 
@@ -274,6 +281,7 @@ The defaults use light mode, standard density and the base appearance. Values pr
 | `--iquji-z-skip-link` | `100` |
 | `--iquji-z-window` | `1000` |
 | `--iquji-z-popover` | `1200` |
+| `--iquji-z-tooltip` | `1300` |
 | `--iquji-z-toast` | `2100` |
 
 ## Workbench
@@ -451,6 +459,8 @@ Set `preset` on `IqujiThemeProvider` or `IqujiThemeScope`. The root defaults to 
 
 | CSS variable | Declared value |
 | --- | --- |
+| `--iquji-surface-sheen` | `none` |
+| `--iquji-control-sheen` | `none` |
 | `--iquji-control-outline-radius` | `var(--iquji-radius-control)` |
 | `--iquji-radius-xs` | `6px` |
 | `--iquji-radius-sm` | `8px` |
@@ -461,10 +471,10 @@ Set `preset` on `IqujiThemeProvider` or `IqujiThemeScope`. The root defaults to 
 | `--iquji-radius-control` | `var(--iquji-radius-md)` |
 | `--iquji-radius-panel` | `var(--iquji-radius-lg)` |
 | `--iquji-radius-overlay` | `var(--iquji-radius-xl)` |
-| `--iquji-appearance-surface` | `color-mix(in srgb, var(--iquji-color-surface) 92%, transparent)` |
+| `--iquji-appearance-surface` | `color-mix(in srgb, var(--iquji-color-surface) 95%, transparent)` |
 | `--iquji-appearance-surface-raised` | `color-mix(in srgb, var(--iquji-color-surface-raised) 96%, transparent)` |
-| `--iquji-appearance-surface-muted` | `color-mix(in srgb, var(--iquji-color-surface-muted) 94%, transparent)` |
-| `--iquji-appearance-surface-hover` | `color-mix(in srgb, var(--iquji-color-surface-hover) 94%, transparent)` |
+| `--iquji-appearance-surface-muted` | `var(--iquji-color-surface-muted)` |
+| `--iquji-appearance-surface-hover` | `var(--iquji-color-surface-hover)` |
 | `--iquji-appearance-border` | `color-mix(in srgb, var(--iquji-color-border) 70%, var(--iquji-color-text) 30%)` |
 | `--iquji-appearance-border-strong` | `var(--iquji-color-border-strong)` |
 | `--iquji-shadow-surface` | `0 8px 24px color-mix(in srgb, var(--iquji-color-text) 8%, transparent)` |
@@ -483,6 +493,8 @@ Set `preset` on `IqujiThemeProvider` or `IqujiThemeScope`. The root defaults to 
 
 | CSS variable | Declared value |
 | --- | --- |
+| `--iquji-surface-sheen` | `none` |
+| `--iquji-control-sheen` | `none` |
 | `--iquji-appearance-surface` | `var(--iquji-color-surface)` |
 | `--iquji-appearance-surface-raised` | `var(--iquji-color-surface-raised)` |
 | `--iquji-appearance-surface-muted` | `var(--iquji-color-surface-muted)` |

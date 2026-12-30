@@ -6,8 +6,8 @@
     var(--iquji-appearance-border-strong);
   border-radius: var(--iquji-radius-control);
   overflow: clip;
-  background: var(--iquji-appearance-surface, #ffffff);
-  color: var(--iquji-color-text, #222428);
+  background: var(--iquji-appearance-surface);
+  color: var(--iquji-color-text);
 }
 .iquji-editor {
   display: flex;
@@ -23,7 +23,7 @@
   gap: var(--iquji-density-space-2);
   padding: var(--iquji-density-space-1-5) var(--iquji-density-space-3);
   border-bottom: var(--iquji-border-width) var(--iquji-border-style)
-    var(--iquji-appearance-border, rgb(0 0 0 / 6%));
+    var(--iquji-appearance-border);
 }
 .iquji-editor-body {
   flex: 1;
@@ -52,8 +52,8 @@
 .iquji-text-editor .cm-gutters {
   height: auto;
   align-self: stretch;
-  background: var(--iquji-appearance-surface-muted, #f5f5f4);
-  color: var(--iquji-color-muted, #5a5f68);
+  background: var(--iquji-appearance-surface-muted);
+  color: var(--iquji-color-muted);
   border-inline-end: var(--iquji-border-width) var(--iquji-border-style)
     var(--iquji-appearance-border);
 }
@@ -93,7 +93,7 @@
   overflow: auto;
   padding: var(--iquji-density-space-4);
   border-radius: var(--iquji-radius-control);
-  background: var(--iquji-appearance-surface-muted, #f5f5f4);
+  background: var(--iquji-appearance-surface-muted);
 }
 .iquji-editor-preview table {
   border-collapse: collapse;
@@ -102,12 +102,12 @@
 .iquji-editor-preview td,
 .iquji-editor-preview th {
   border: var(--iquji-border-width) var(--iquji-border-style)
-    var(--iquji-appearance-border, rgb(0 0 0 / 6%));
+    var(--iquji-appearance-border);
   padding: var(--iquji-density-space-1-5) var(--iquji-density-space-2-5);
 }
 .iquji-editor-error {
   padding: var(--iquji-density-space-2) var(--iquji-density-space-4);
-  color: var(--iquji-color-critical-text, #8e2029);
+  color: var(--iquji-color-critical-text);
 }
 
 .iquji-rich-content .ProseMirror mark {
@@ -116,19 +116,19 @@
 }
 .iquji-rich-content .ProseMirror mark:not([data-editor-highlight]),
 .iquji-rich-content [data-editor-highlight="yellow"] {
-  background-color: var(--iquji-color-highlight-yellow, #fef08a);
+  background-color: var(--iquji-color-highlight-yellow);
 }
 .iquji-rich-content [data-editor-highlight="green"] {
-  background-color: var(--iquji-color-highlight-green, #bbf7d0);
+  background-color: var(--iquji-color-highlight-green);
 }
 .iquji-rich-content [data-editor-highlight="blue"] {
-  background-color: var(--iquji-color-highlight-blue, #bfdbfe);
+  background-color: var(--iquji-color-highlight-blue);
 }
 .iquji-rich-content [data-editor-highlight="purple"] {
-  background-color: var(--iquji-color-highlight-purple, #ddd6fe);
+  background-color: var(--iquji-color-highlight-purple);
 }
 .iquji-rich-content [data-editor-highlight="pink"] {
-  background-color: var(--iquji-color-highlight-pink, #fbcfe8);
+  background-color: var(--iquji-color-highlight-pink);
 }
 .iquji-editor-workspace {
   display: flex;

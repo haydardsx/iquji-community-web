@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import type { IqujiAsyncState } from "../feedback/feedback.js";
+import { rowClickTarget } from "../internal/selection/row.js";
 
 export type IqujiTreeProps<Row> = {
   label: string;
@@ -294,18 +295,11 @@ export function useTree<Row>(props: IqujiTreeProps<Row>) {
       onKeyDown: (event: KeyboardEvent<HTMLElement>) =>
         keyDown(event, node, grid),
       onClick(event: MouseEvent<HTMLElement>) {
-        if (
-          node.disabled ||
-          event.defaultPrevented ||
-          !(event.target instanceof Element) ||
-          event.target.closest(
-            'button, a, input, select, textarea, [role="button"], [contenteditable], [data-tree-actions]',
-          )
-        )
-          return;
+        const target = rowClickTarget(event);
+        if (node.disabled || !target) return;
         event.currentTarget.focus();
-        if (event.target.closest("[data-tree-toggle]")) expand(node);
-        else if (event.target.closest("[data-tree-check]")) select(node);
+        if (target.closest("[data-tree-toggle]")) expand(node);
+        else if (target.closest("[data-tree-check]")) select(node);
         else activate(node);
       },
     };

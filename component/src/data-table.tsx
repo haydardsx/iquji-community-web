@@ -11,6 +11,7 @@ import { type IqujiTreeProps, useTree } from "./navigation/tree-model.js";
 import { TreeContent, TreeLabel, TreeSearch } from "./navigation/tree.js";
 import { IqujiEmptyState } from "./feedback/states.js";
 import { IqujiTableFrame } from "./data-display/layout.js";
+import { rowClickTarget } from "./internal/selection/row.js";
 import { classNames } from "./utils.js";
 
 export type IqujiDataTableColumn<Row, Value = unknown> = ColumnDef<Row, Value>;
@@ -76,7 +77,7 @@ export function IqujiDataTable<Row>({
       ) : empty ? (
         <IqujiEmptyState body={emptyBody} title={emptyTitle} />
       ) : (
-        <table className="iquji-data-table">
+        <table aria-label={label} className="iquji-data-table">
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
@@ -93,6 +94,7 @@ export function IqujiDataTable<Row>({
                   return (
                     <th
                       className={classNames(pinnedClass)}
+                      colSpan={header.colSpan}
                       key={header.id}
                       scope="col"
                     >
@@ -116,33 +118,26 @@ export function IqujiDataTable<Row>({
                 onClick={
                   onRowClick
                     ? (event) => {
-                        const target = event.target as HTMLElement | null;
-                        if (
-                          target?.closest(
-                            'button, a, input, select, textarea, [role="button"], [role="menuitem"], [role="option"], [data-no-row-click]',
-                          )
-                        ) {
-                          return;
-                        }
-                        onRowClick(row.original);
+                        if (rowClickTarget(event)) onRowClick(row.original);
                       }
                     : undefined
                 }
                 onKeyDown={
                   onRowClick
                     ? (event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          const target = event.target as HTMLElement | null;
-                          if (
-                            target?.closest(
-                              'button, a, input, select, textarea, [role="button"], [role="menuitem"], [role="option"], [data-no-row-click]',
-                            )
-                          ) {
-                            return;
-                          }
-                          event.preventDefault();
-                          onRowClick(row.original);
-                        }
+                        if (
+                          event.target !== event.currentTarget ||
+                          (event.key !== "Enter" && event.key !== " ") ||
+                          event.defaultPrevented ||
+                          event.nativeEvent.isComposing ||
+                          event.keyCode === 229 ||
+                          event.altKey ||
+                          event.ctrlKey ||
+                          event.metaKey ||
+                          event.shiftKey
+                        ) return;
+                        event.preventDefault();
+                        onRowClick(row.original);
                       }
                     : undefined
                 }

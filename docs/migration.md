@@ -1,4 +1,10 @@
-# Upgrading to 1.1.1
+# Upgrading to 1.2.0
+
+## From 1.1.1
+
+Upgrade all ten packages together. Existing imports, controlled values, callbacks and preset IDs remain valid. A titleless `IqujiDrawer` accepts an optional `aria-label`. Give its close action a `closeLabel`. Keep the visible title when one exists.
+
+Type sizes now use rem. At the default 16px root they retain their previous size. If the application changes the root size, review navigation, fields and text wrapping. Read the element’s computed font size when measuring pixels. Export saved appearance CSS again to include forced color and transparency fallbacks. Upgrade the theme even when using the standalone frosted appearance.
 
 ## From 1.0.0
 

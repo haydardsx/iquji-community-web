@@ -33,7 +33,7 @@
   color: var(--iquji-color-action-contrast);
 }
 
-.iquji-button--primary:not(:disabled):hover,
+.iquji-button--primary:not(:disabled, [aria-disabled="true"]):hover,
 .iquji-button-link--primary:not([aria-disabled="true"]):hover {
   background-color: var(--iquji-color-action-primary-hover);
 }
@@ -45,7 +45,7 @@
   color: var(--iquji-color-text);
 }
 
-.iquji-button--secondary:not(:disabled):hover,
+.iquji-button--secondary:not(:disabled, [aria-disabled="true"]):hover,
 .iquji-button-link--secondary:not([aria-disabled="true"]):hover {
   background-color: var(--iquji-appearance-surface-muted);
   border-color: var(--iquji-color-control-border);
@@ -57,7 +57,7 @@
   color: var(--iquji-color-text);
 }
 
-.iquji-button--ghost:not(:disabled):hover,
+.iquji-button--ghost:not(:disabled, [aria-disabled="true"]):hover,
 .iquji-button-link--ghost:not([aria-disabled="true"]):hover {
   background: var(--iquji-appearance-surface-hover);
 }
@@ -68,7 +68,7 @@
   color: var(--iquji-color-accent-strong);
 }
 
-.iquji-button--text:not(:disabled):hover,
+.iquji-button--text:not(:disabled, [aria-disabled="true"]):hover,
 .iquji-button-link--text:not([aria-disabled="true"]):hover {
   background: var(--iquji-color-accent-soft);
 }
@@ -79,7 +79,7 @@
   color: var(--iquji-color-accent-strong);
 }
 
-.iquji-button--inverse:not(:disabled):hover,
+.iquji-button--inverse:not(:disabled, [aria-disabled="true"]):hover,
 .iquji-button-link--inverse:not([aria-disabled="true"]):hover {
   background: var(--iquji-color-accent-soft);
 }
@@ -90,12 +90,12 @@
   color: var(--iquji-color-action-contrast);
 }
 
-.iquji-button--danger:not(:disabled):hover,
+.iquji-button--danger:not(:disabled, [aria-disabled="true"]):hover,
 .iquji-button-link--danger:not([aria-disabled="true"]):hover {
   background-color: var(--iquji-color-action-danger-hover);
 }
 
-.iquji-button:disabled,
+.iquji-button:is(:disabled, [aria-disabled="true"]),
 .iquji-button-link[aria-disabled="true"] {
   background: var(--iquji-color-disabled-fill);
   border-color: transparent;
@@ -144,8 +144,8 @@
   border-radius: var(--iquji-radius-circle);
   border-top-color: transparent;
   flex: 0 0 auto;
-  height: 16px;
-  width: 16px;
+  height: var(--iquji-icon-sm);
+  width: var(--iquji-icon-sm);
 }
 
 .iquji-button:focus-visible,
@@ -156,7 +156,7 @@
 
 /* 图标按钮的边长与文字按钮的高度相同。 */
 .iquji-icon-button {
-  --iquji-icon-button-glyph: 18px;
+  --iquji-icon-button-glyph: var(--iquji-icon-md);
   box-sizing: border-box;
   align-items: center;
   background: transparent;
@@ -176,7 +176,7 @@
 }
 
 .iquji-icon-button--compact {
-  --iquji-icon-button-glyph: 16px;
+  --iquji-icon-button-glyph: var(--iquji-icon-sm);
   height: var(--iquji-density-control-height-compact);
   width: var(--iquji-density-control-height-compact);
 }
@@ -216,22 +216,22 @@
   width: 100%;
 }
 
-.iquji-icon-button:hover:not(:disabled) {
+.iquji-icon-button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--iquji-appearance-surface-hover);
   color: var(--iquji-color-text);
 }
 
-.iquji-icon-button--primary:hover:not(:disabled) {
+.iquji-icon-button--primary:hover:not(:disabled, [aria-disabled="true"]) {
   background-color: var(--iquji-color-action-primary-hover);
   color: var(--iquji-color-action-contrast);
 }
 
-.iquji-icon-button--danger:hover:not(:disabled) {
+.iquji-icon-button--danger:hover:not(:disabled, [aria-disabled="true"]) {
   background-color: var(--iquji-color-action-danger-hover);
   color: var(--iquji-color-action-contrast);
 }
 
-.iquji-icon-button:disabled {
+.iquji-icon-button:is(:disabled, [aria-disabled="true"]) {
   background: transparent;
   border-color: transparent;
   color: var(--iquji-color-disabled-text);
@@ -241,9 +241,9 @@
 }
 
 /* 有色变体保留禁用填充；ghost 图标按钮只降低前景色，避免工具栏出现灰底药丸。 */
-.iquji-icon-button--secondary:disabled,
-.iquji-icon-button--primary:disabled,
-.iquji-icon-button--danger:disabled {
+.iquji-icon-button--secondary:is(:disabled, [aria-disabled="true"]),
+.iquji-icon-button--primary:is(:disabled, [aria-disabled="true"]),
+.iquji-icon-button--danger:is(:disabled, [aria-disabled="true"]) {
   background: var(--iquji-color-disabled-fill);
 }
 
@@ -280,8 +280,40 @@
   background: var(--iquji-color-selection);
 }
 
-:is(.iquji-button, .iquji-icon-button)[aria-busy="true"] {
+:is(.iquji-button, .iquji-button-link, .iquji-icon-button)[aria-busy="true"] {
   cursor: progress;
+}
+
+/* 子元素和直接混排的文字都保留布局和可访问名称，只显示加载标记。 */
+:is(.iquji-button, .iquji-button-link)[aria-busy="true"] {
+  color: transparent;
+  position: relative;
+  text-shadow: none;
+}
+
+:is(.iquji-button, .iquji-button-link)[aria-busy="true"] > :not(.iquji-button__spinner) {
+  opacity: 0;
+}
+
+:is(.iquji-button, .iquji-button-link)[aria-busy="true"] > .iquji-button__spinner {
+  color: var(--iquji-color-disabled-text);
+  inset: 0;
+  margin: auto;
+  position: absolute;
+}
+
+@media (forced-colors: active) {
+  /* 避免系统重绘透明文字和加载环的缺口，仍使用用户的系统配色。 */
+  :is(.iquji-button, .iquji-button-link)[aria-busy="true"] {
+    forced-color-adjust: none;
+    background: ButtonFace;
+    border-color: GrayText;
+  }
+
+  :is(.iquji-button, .iquji-button-link, .iquji-icon-button)[aria-busy="true"] > .iquji-button__spinner {
+    forced-color-adjust: none;
+    color: ButtonText;
+  }
 }
 
 :is(
@@ -306,4 +338,10 @@
   .iquji-button--danger, .iquji-button-link--danger, .iquji-icon-button--danger
 ):not(:disabled, [aria-disabled="true"]):active {
   box-shadow: var(--iquji-control-pressed-shadow);
+}
+
+/* 无阴影与强制颜色主题仍能辨认按压，外侧焦点环单独保留。 */
+:is(.iquji-button, .iquji-button-link, .iquji-icon-button):not(:disabled, [aria-disabled="true"]):active {
+  border-color: currentcolor;
+  transition: none;
 }
